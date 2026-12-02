@@ -10,12 +10,12 @@
   "stock_params": {
     "fast": 10,
     "slow": 30,
-    "min_slope": 0.0,
+    "min_slope": 5e-05,
     "stop_loss_pct": 0.5,
     "take_profit_pct": 0.8,
-    "exit_buffer_pct": 0.02,
-    "min_hold_min": 10,
-    "cooldown_min": 15,
+    "exit_buffer_pct": 0.08,
+    "min_hold_min": 30,
+    "cooldown_min": 30,
     "flat_before_close_min": 5,
     "no_entry_before_close_min": 15,
     "no_entry_after_open_min": 15
