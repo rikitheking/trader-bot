@@ -1,0 +1,18 @@
+{
+  "mode": "momentum",
+  "stocks": [],
+  "crypto": "all",
+  "exclude": ["USDC/USD", "USDT/USD", "USDG/USD"],
+  "max_spread_pct": 0.25,
+  "max_positions": 3,
+  "position_usd": 32.0,
+  "fast": 5,
+  "slow": 20,
+  "mom_minutes": 5,
+  "entry_mom_pct": 0.4,
+  "take_profit_pct": 1.2,
+  "stop_loss_pct": 0.8,
+  "min_hold_min": 2,
+  "max_hold_min": 60,
+  "cooldown_min": 15
+}

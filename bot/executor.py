@@ -183,6 +183,8 @@ def main(argv=None):
 
     strategy = load_strategy()
     params = guard.load("strategy/params.json", {})
+    if params.get("crypto") == "all":  # every tradable crypto/USD pair, minus params["exclude"]
+        params = dict(params, crypto=[s for s in alpaca.crypto_pairs() if s not in params.get("exclude", [])])
     memory = guard.load("state/memory.json", {})
     assets = {}
     sent = []
@@ -256,6 +258,7 @@ def main(argv=None):
                 "minutes_to_close": ((guard.parse(clock["next_close"]) - guard.now_utc()).total_seconds() / 60.0
                                      if market_open else None),
                 "equity": view["equity"], "cash": view["cash"], "positions": view["positions"],
+                "available": view.get("available", view["cash"]),
                 "prices": prices, "quotes": quotes, "bars": bars, "ticks": ticks,
                 "params": params, "rules": rules, "memory": memory, "pending": pending,
             }

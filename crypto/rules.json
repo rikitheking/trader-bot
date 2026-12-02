@@ -1,0 +1,30 @@
+{
+  "_comment": "Pravila igre za Kripto bota. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
+  "start_equity": 100.0,
+  "death_equity": 80.0,
+  "milestones": {
+    "period_days": 1,
+    "first_cents": 10,
+    "growth": 2
+  },
+  "tick_seconds": 2,
+  "max_orders_per_minute": 10,
+  "max_orders_per_day": 5000,
+  "min_order_usd": {
+    "us_equity": 1.0,
+    "crypto": 10.0
+  },
+  "fee_pct_per_order": {
+    "us_equity": 0.0,
+    "crypto": 0.25
+  },
+  "allowed_asset_classes": [
+    "crypto"
+  ],
+  "stocks_only_when_market_open": true,
+  "allow_options": false,
+  "allow_short": false,
+  "allow_margin": false,
+  "account_poll_seconds": 6,
+  "tick_history_seconds": 900
+}

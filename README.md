@@ -24,19 +24,20 @@ Milestoni: tjedan 1 $100,10 · 2 $100,20 · 3 $100,40 · 4 $100,80 · 5 $101,60 
 Rastu eksponencijalno, pa je smrt ugrađena u igru. Pitanje je koliko dugo
 preživi.
 
-## Trend bot i Scalping bot
+## Trend bot, Scalping bot i Kripto bot
 
-| | **Trend bot** (korijen repozitorija) | **Scalping bot** (mapa `fast/`) |
-| --- | --- | --- |
-| račun | Alpaca paper `PA3KCFCXB` | Alpaca paper `PA3YJ6HZV` |
-| otkucaj | svakih 6 s | svake 1 s, povijest cijena po sekundama |
-| osnovna strategija | trend na minutnim grafovima | scalping SPY/QQQ |
-| radi | 0–24 (kripto noću, ako ga strateg uključi) | samo dok je burza dionica otvorena |
-| pokretač | „Trend bot pokretač”, svaka 2 sata | „Scalping bot pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku |
-| okruženje | Default | trader-bot-scalping (`BOT_HOME=fast`) |
+| | **Trend bot** (korijen repozitorija) | **Scalping bot** (mapa `fast/`) | **Kripto bot** (mapa `crypto/`) |
+| --- | --- | --- | --- |
+| račun | Alpaca paper `PA3KCFCXB` | Alpaca paper `PA3YJ6HZV` | Alpaca paper `PA3KK5R1Z` |
+| otkucaj | svakih 6 s | svake 1 s, povijest cijena po sekundama | svake 2 s, minutni grafovi |
+| osnovna strategija | trend na minutnim grafovima | scalping SPY/QQQ | minutni momentum na svim kripto/USD parovima |
+| radi | 0–24 (kripto noću, ako ga strateg uključi) | samo dok je burza dionica otvorena | 0–24, samo kripto |
+| pokretač | „Trend bot pokretač”, svaka 2 sata | „Scalping bot pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku | „Kripto bot pokretač”, svaka 2 sata |
+| okruženje | Default | trader-bot-scalping (`BOT_HOME=fast`) | trader-bot-crypto (`BOT_HOME=crypto`) |
 
-Pravila su ista: $100, smrt ispod $80, isti milestoni. Natječu se tko dulje
-preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md).
+Pravila su ista ($100, smrt ispod $80), ali Kripto bot ima milestone svaki dan,
+a ne svaki tjedan. Natječu se tko dulje preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md), a Kripto bota u
+[crypto/STRATEGIST.md](crypto/STRATEGIST.md).
 
 ## Kako radi
 

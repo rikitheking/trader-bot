@@ -95,6 +95,12 @@ def asset(symbol):
     return _call("GET", TRADING, "/v2/assets/" + urllib.parse.quote(symbol, safe=""))
 
 
+def crypto_pairs():
+    """Every active, tradable crypto pair quoted in USD, e.g. BTC/USD."""
+    assets = _call("GET", TRADING, "/v2/assets", {"asset_class": "crypto", "status": "active"}) or []
+    return sorted(a["symbol"] for a in assets if a.get("tradable") and a["symbol"].endswith("/USD"))
+
+
 def submit(symbol, side, notional=None, qty=None, client_order_id=None):
     """A market order (day for stocks, gtc for crypto). Never retried: a retry could double it."""
     body = {"symbol": symbol, "side": side, "type": "market",
