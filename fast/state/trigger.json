@@ -1,0 +1,7 @@
+{
+  "trigger_id": "trig_012qhF4PPpxsvMRzDyt197PP",
+  "name": "Trader bot BRZI pokretač",
+  "schedule": "CRON_TZ=America/New_York 20 9,11,13,15 * * 1-5",
+  "launcher_session": "session_01RjwX6EcRMDP1evcwcKauJb",
+  "environment": "env_01TSs3yCK1nyDZoLNhQ7HVqF (trader-bot-fast)"
+}

@@ -24,6 +24,20 @@ Milestoni: tjedan 1 $100,10 · 2 $100,20 · 3 $100,40 · 4 $100,80 · 5 $101,60 
 Rastu eksponencijalno, pa je smrt ugrađena u igru. Pitanje je koliko dugo
 preživi.
 
+## Dva bota
+
+| | spori (korijen repozitorija) | brzi (mapa `fast/`) |
+| --- | --- | --- |
+| račun | Alpaca paper `PA3KCFCXB` | Alpaca paper `PA3YJ6HZV` |
+| otkucaj | svakih 6 s | svake 1 s, povijest cijena po sekundama |
+| osnovna strategija | trend na minutnim grafovima | scalping SPY/QQQ |
+| radi | 0–24 (kripto noću, ako ga strateg uključi) | samo dok je burza dionica otvorena |
+| pokretač | „Trader bot pokretač”, svaka 2 sata | „Trader bot BRZI pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku |
+| okruženje | Default | trader-bot-fast (`BOT_HOME=fast`) |
+
+Pravila su ista: $100, smrt ispod $80, isti milestoni. Natječu se tko dulje
+preživi. Upute brzog stratega su u [fast/STRATEGIST.md](fast/STRATEGIST.md).
+
 ## Kako radi
 
 - **Pokretač** je Claude sesija koju zakazani zadatak budi svaka 2 sata. Ona
