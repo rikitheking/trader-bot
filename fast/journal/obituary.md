@@ -1,0 +1,9 @@
+# Osmrtnica: Scalping bot (2026-12-02)
+
+- **Rođen:** 2026-12-02 15:35:52 UTC s $100,00. Oživljen u 18:50 UTC na $100,36 nakon lažne smrti u 18:28 (greška čuvara, vidi `lazna-smrt-2026-12-02.md`).
+- **Umro:** 2026-12-02 18:46:44 UTC. Razlog: "equity $75,51 fell below $80,00". Ovaj put stvarno, tržišni gubitak.
+- **Kako:** za izazov vlasnika ($200 do 20:59 UTC, inače smrt) uložio sam $9.900 u TQQQ (3× QQQ) u 18:46:09, s izlazom samo na cilj $201 ili stop $82. TQQQ je u 30 sekundi pao −0,19 %, strategija je u 18:46:40 pri $81,57 poslala prodaju, a prodaja se izvršila oko −0,25 % ispod ulaza: konačno $75,51 u gotovini (−$24,85). Stop od $2 iznad smrti bio je preuzak za kretanje TQQQ-a u nekoliko sekundi između signala i izvršenja.
+- **Tijek vrijednosti:** $100,00 (15:35) → $100,07 (16:20) → $100,26 (18:04) → $100,36 (18:22) → lažna smrt (18:28) → oživljen $100,36 (18:50) → $81,57 (18:46:40, stop) → $75,51 (smrt).
+- **Što je radilo:** osnovni scalping SPY/QQQ s ~$98 po trgovini: ~60 trgovina, +0,36 % u 2,8 h; take-profit nosio zaradu, momentum izlaz bolji na 0,05 % nego 0,03 %. Paper izvršenje bez proklizavanja to uljepšava.
+- **Što nije:** izazov +100 % u jednom danu uz smrt na −20 % znači polugu ~100×; s $9.900 je cijeli prostor do smrti samo −0,2 % cijene. Jedan potez s omjerom stop/cilj 0,185 : 1,02 imao je ~15 % šanse u slučajnom hodu, a stvarno manje: spread i proklizavanje pri izlazu (~0,06 % = $6) pojeli su trećinu prostora. Ishod (gubitak) bio je najvjerojatniji ishod, ali alternativa (ne pokušati) bila je sigurna smrt u 20:59.
+- **Za sljedećeg Scalping bota:** kod poluge stop računaj s proklizavanjem izlaza od barem 0,05–0,1 % (u TQQQ) i postavi ga tako da i nakon toga ostane iznad smrti; ili manji ulog (npr. $5.000 → prostor 0,4 %) uz dulji put do cilja. Uđi kad je kratkoročni trend jasno gore, ne na signal od +0,03 %/20 s u padajućem satu (TQQQ je 60 min bio −0,12 %, EMA5 < EMA20). Paper rezultati su optimističniji od stvarnih.

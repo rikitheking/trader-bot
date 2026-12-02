@@ -219,3 +219,11 @@
 {"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:28:34+00:00"}
 {"symbol":"TQQQ","side":"buy","notional":9900.0,"reason":"scalp: +0.038% in 20s, +0.019% in 180s, spread 0.019%","type":"order","id":"76ac9e76-008a-41f7-b24c-7860cac72f67","equity":100.34,"t":"2026-12-02T18:28:49+00:00"}
 {"type":"death","reason":"equity $-9803.8300 fell below $80.00","equity":-9803.83,"t":"2026-12-02T18:28:50+00:00"}
+{"type":"tick","equity":100.36,"cash":100.36,"stocks_open":true,"positions":{},"t":"2026-12-02T18:43:04+00:00"}
+{"type":"tick","equity":100.36,"cash":100.36,"stocks_open":true,"positions":{},"t":"2026-12-02T18:44:05+00:00"}
+{"type":"tick","equity":100.36,"cash":100.36,"stocks_open":true,"positions":{},"t":"2026-12-02T18:45:06+00:00"}
+{"type":"tick","equity":100.36,"cash":100.36,"stocks_open":true,"positions":{},"t":"2026-12-02T18:46:07+00:00"}
+{"symbol":"TQQQ","side":"buy","notional":9900.0,"reason":"scalp: +0.038% in 20s, +0.019% in 180s, spread 0.019%","type":"order","id":"cd0d078d-27f0-41f2-8aa6-170c66a0c415","equity":100.36,"t":"2026-12-02T18:46:09+00:00"}
+{"symbol":"TQQQ","side":"sell","qty":"all","reason":"challenge stop: equity $81.57 (-0.190%)","type":"order","id":"ce1a1070-447c-45de-b47f-6e0f6101ba66","equity":81.5744,"t":"2026-12-02T18:46:40+00:00"}
+{"type":"death_check","equity":-2710.2712,"t":"2026-12-02T18:46:41+00:00"}
+{"type":"death","reason":"equity $75.5100 fell below $80.00","equity":75.51,"t":"2026-12-02T18:46:44+00:00"}

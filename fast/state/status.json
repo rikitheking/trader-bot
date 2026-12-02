@@ -1,5 +1,5 @@
 {
-  "alive": true,
+  "alive": false,
   "born": "2026-12-02T15:35:52+00:00",
   "milestones_passed": 0,
   "history": [
@@ -14,8 +14,10 @@
     }
   ],
   "last_check": {
-    "at": "2026-12-02T18:28:50+00:00",
-    "equity": -9803.83
+    "at": "2026-12-02T18:46:44+00:00",
+    "equity": 75.51
   },
-  "challenges_done": []
+  "challenges_done": [],
+  "died_at": "2026-12-02T18:46:44+00:00",
+  "reason": "equity $75.5100 fell below $80.00"
 }
