@@ -35,9 +35,10 @@ preživi.
 | pokretač | „Trend bot pokretač”, svaka 2 sata | „Scalping bot pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku | „Kripto bot pokretač”, svaka 2 sata |
 | okruženje | Default | trader-bot-scalping (`BOT_HOME=fast`) | trader-bot-crypto (`BOT_HOME=crypto`) |
 
-Svi kreću s $100 i umiru ispod $80. Trend bot od 3. 12. ima dnevne ciljeve $101, $102, $104, $108 … do
-zatvaranja burze, a svaki dosegnuti cilj (minus 0,5 %) postaje njegova nova smrt. Kripto bot ima
-milestone svaki dan, a Scalping bot svaki tjedan. Natječu se tko dulje preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md), a Kripto bota u
+Svi kreću s $100 i umiru ispod $80. Od 3. 12. svi imaju dnevne ciljeve $101, $102, $104, $108 …
+do 20:59 UTC, a svaki dosegnuti cilj (minus 0,5 %) postaje njihova nova smrt. Trend i Scalping bot
+imaju rokove samo radnim danima, Kripto bot svaki dan. Scalping bot je u drugom životu (prvi je umro
+na $75,51 nakon izazova $200 u danu). Natječu se tko dulje preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md), a Kripto bota u
 [crypto/STRATEGIST.md](crypto/STRATEGIST.md).
 
 ## Kako radi

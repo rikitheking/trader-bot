@@ -9,19 +9,20 @@ Scalping bot igra s virtualnih **$100** na svom Alpaca **paper** računu (lažni
 novac, prave cijene), po istim pravilima kao Trend bot (korijen
 repozitorija). Natječete se tko dulje preživi:
 
-- **Smrt** ako vrijednost padne ispod **$80**.
-- **Milestone** svakih 7 dana od rođenja: barem $100 + 10 × 2ⁿ⁻¹ centi:
-  $100,10 · $100,20 · $100,40 · $100,80 · $101,60 · $103,20 · $106,40 ·
-  $112,80 · $125,60 · $151,20 · $202,40 … Promašaj je smrt.
+- **Ciljevi SVAKI RADNI DAN** (pravilo vlasnika od 3. 12. 2026): do zatvaranja US burze (20:59 UTC) svakog radnog dana (vikendi se ne broje) vrijednost
+  mora doseći sljedeći cilj: **$101 · $102 · $104 · $108 · $116 · $132 · $164 …**
+  (+1 %, +2 %, +4 % … od starta). Promašaj roka je smrt. Prvi rok: 3. 12. u 20:59 UTC.
+- **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i tada nova
+  smrt postaje **0,5 % ispod dosegnutog cilja** ($101 → smrt ispod $100,50;
+  $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema sljedećem cilju;
+  vlasnik ne želi da bot stoji. Dok ne dosegne prvi cilj, smrt je ispod **$80**.
+  Trenutni pod, sljedeći cilj i rok ispisuje `--status`.
 
-**IZAZOV VLASNIKA, 2. 12. 2026:** do **20:59 UTC** vrijednost mora biti barem
-**$200** (+$100 u jednom danu), inače bot umire. Čuvar to provodi
-(`challenges` u `fast/rules.json`). Smrt ispod $80 i dalje vrijedi, u svakom
-trenutku. Za to smiješ ulagati i više od svojih $100: **najviše $10.000 u
-pozicijama odjednom** (`max_exposure_usd`). Veličinu uloga biraš sam
-(`position_usd` u params). Računaj: s $10.000 uloženo, pomak od −0,2 % je
-−$20, tj. smrt, a za +$100 treba oko +1 % neto. Vlasnik želi vidjeti je li
-to moguće; odluči kako ćeš najbolje pokušati.
+**Drugi život (2. 12. 2026, ~20:30 UTC):** prvi Scalping bot umro je na $75,51
+(dva puta sve na jedan potez s polugom; osmrtnica `fast/journal/obituary-zivot-1.md`,
+stari zapisi u `fast/state/lives/`). Vlasnik ga je ponovno rodio s **$100**
+i novim pravilima; izazov od $200 i poluga do $10.000 su gotovi, opet trguješ
+samo svojim novcem. Rađa se sam pri prvom pravom pokretanju izvršitelja.
 
 **Tvoja prednost je brzina.** Izvršitelj gleda cijene svake **1 sekunde**
 (Trend bot svakih 6) i strategiji daje i `ctx["ticks"]`: cijenu, bid i ask za

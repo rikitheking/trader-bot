@@ -1,0 +1,23 @@
+{
+  "alive": false,
+  "born": "2026-12-02T15:35:52+00:00",
+  "milestones_passed": 0,
+  "history": [
+    {
+      "false_death": {
+        "at": "2026-12-02T18:28:50+00:00",
+        "reason": "equity $-9803.8300 fell below $80.00"
+      },
+      "revived_at": "2026-12-02T18:42:10+00:00",
+      "by": "vlasnik",
+      "note": "gre\u0161ka \u010duvara ispravljena u 89b1804"
+    }
+  ],
+  "last_check": {
+    "at": "2026-12-02T18:46:44+00:00",
+    "equity": 75.51
+  },
+  "challenges_done": [],
+  "died_at": "2026-12-02T18:46:44+00:00",
+  "reason": "equity $75.5100 fell below $80.00"
+}

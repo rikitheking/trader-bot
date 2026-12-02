@@ -8,7 +8,7 @@ Bot igra s virtualnih **$100** na Alpaca **paper** računu (lažni novac, prave
 cijene). Cilj je preživjeti što dulje:
 
 - **Milestone SVAKI DAN** (od 3. 12. 2026, pravilo vlasnika): do zatvaranja US
-  burze (20:59 UTC) svakog dana vrijednost mora doseći sljedeći cilj:
+  burze (20:59 UTC) svakog radnog dana vrijednost mora doseći sljedeći cilj:
   **$101 · $102 · $104 · $108 · $116 · $132 · $164 …** (+1 %, +2 %, +4 % …
   od starta). Promašaj roka je smrt. Prvi rok: 3. 12. u 20:59 UTC.
 - **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i
@@ -16,8 +16,7 @@ cijene). Cilj je preživjeti što dulje:
   $100,50; $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema
   sljedećem cilju; vlasnik ne želi da bot stoji. Dok ne dosegne prvi cilj,
   smrt je ispod **$80**. Trenutni pod i sljedeći cilj ispisuje `--status`.
-- Vikendom je burza zatvorena, a rok vrijedi i tada: za vikend računaj na
-  kripto ili na cilj dosegnut unaprijed (cilj se računa čim ga dosegneš).
+- Rokovi su samo radnim danima (pon–pet); vikendi se ne broje.
 
 **Troškovi i ograničenja** (provodi ih čuvar):
 

@@ -3,9 +3,12 @@
   "start_equity": 100.0,
   "death_equity": 80.0,
   "milestones": {
-    "period_days": 7,
-    "first_cents": 10,
-    "growth": 2
+    "period_days": 1,
+    "first_pct": 1.0,
+    "growth": 2,
+    "anchor": "2026-12-02T20:59:00+00:00",
+    "floor_below_pct": 0.5,
+    "weekdays_only": true
   },
   "tick_seconds": 1,
   "max_orders_per_minute": 10,
@@ -25,15 +28,7 @@
   "stocks_only_when_market_open": true,
   "allow_options": false,
   "allow_short": false,
-  "allow_margin": true,
+  "allow_margin": false,
   "account_poll_seconds": 3,
-  "tick_history_seconds": 600,
-  "max_exposure_usd": 10000.0,
-  "challenges": [
-    {
-      "name": "dnevni izazov 2026-12-02",
-      "by": "2026-12-02T20:59:00+00:00",
-      "min_equity": 200.0
-    }
-  ]
+  "tick_history_seconds": 600
 }

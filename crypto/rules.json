@@ -4,8 +4,10 @@
   "death_equity": 80.0,
   "milestones": {
     "period_days": 1,
-    "first_cents": 10,
-    "growth": 2
+    "first_pct": 1.0,
+    "growth": 2,
+    "anchor": "2026-12-02T20:59:00+00:00",
+    "floor_below_pct": 0.5
   },
   "tick_seconds": 2,
   "max_orders_per_minute": 10,

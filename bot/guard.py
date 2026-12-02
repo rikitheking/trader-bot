@@ -146,7 +146,14 @@ def milestone_deadline(g, k):
     """Every period_days from milestones.anchor if set, else from the bot's birth."""
     m = RULES["milestones"]
     base = parse(m["anchor"]) if m.get("anchor") else parse(g["created_at"])
-    return base + dt.timedelta(days=m["period_days"] * k)
+    if not m.get("weekdays_only"):
+        return base + dt.timedelta(days=m["period_days"] * k)
+    t, steps = base, 0  # count only Monday-Friday (stock bots cannot trade at weekends)
+    while steps < k * m["period_days"]:
+        t += dt.timedelta(days=1)
+        if t.weekday() < 5:
+            steps += 1
+    return t
 
 
 def death_floor(status):

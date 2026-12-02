@@ -1,7 +1,8 @@
 {
   "mode": "scalp",
   "stocks": [
-    "TQQQ"
+    "SPY",
+    "QQQ"
   ],
   "crypto": [],
   "position_fraction": 0.98,
@@ -15,12 +16,7 @@
   "min_hold_s": 10,
   "max_hold_s": 300,
   "cooldown_s": 30,
-  "max_spread_pct": 0.05,
-  "flat_before_close_min": 1,
-  "no_entry_after_open_min": 5,
-  "position_usd": 9900.0,
-  "challenge_mode": true,
-  "target_equity": 201.0,
-  "stop_equity": 82.0,
-  "min_room_usd": 5.0
+  "max_spread_pct": 0.03,
+  "flat_before_close_min": 3,
+  "no_entry_after_open_min": 5
 }
