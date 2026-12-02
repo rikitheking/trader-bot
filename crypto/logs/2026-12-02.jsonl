@@ -1,0 +1,12 @@
+{"type":"genesis","offset":99900.0,"account_equity":100000.0,"t":"2026-12-02T18:54:27+00:00"}
+{"symbol":"CRV/USD","side":"buy","notional":32.0,"reason":"momentum +1.97% in 5 min, spread 0.167%","type":"order","id":"ebdb5322-fbe9-4775-bcf9-f16dc540e7fa","equity":100.0,"t":"2026-12-02T18:54:28+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-02T18:54:28+00:00"}
+{"symbol":"AAVE/USD","side":"buy","notional":32.0,"reason":"momentum +1.36% in 5 min, spread 0.180%","type":"order","id":"4348170f-c550-44f9-8f36-bbcfbad9bef4","equity":100.4153,"t":"2026-12-02T18:54:30+00:00"}
+{"symbol":"AAVE/USD","side":"sell","qty":"all","reason":"stop-loss -1.05%","type":"order","id":"2ee3aced-19fa-4c60-bdf2-c053830ef7ce","equity":100.678,"t":"2026-12-02T18:54:31+00:00"}
+{"symbol":"SKY/USD","side":"buy","notional":32.0,"reason":"momentum +1.18% in 5 min, spread 0.153%","type":"order","id":"40289f25-e72c-49bd-abf0-5430977841d9","equity":100.678,"t":"2026-12-02T18:54:32+00:00"}
+{"symbol":"SKY/USD","side":"sell","qty":"all","reason":"stop-loss -1.10%","type":"order","id":"bbfcbfa0-5064-44b6-a7d5-6f9f490dfadb","equity":100.4349,"t":"2026-12-02T18:54:34+00:00"}
+{"symbol":"YFI/USD","side":"buy","notional":32.0,"reason":"momentum +0.87% in 5 min, spread 0.200%","type":"order","id":"83c556ff-07f5-4bdb-a75a-44a19d563150","equity":100.4349,"t":"2026-12-02T18:54:34+00:00"}
+{"symbol":"YFI/USD","side":"sell","qty":"all","reason":"stop-loss -1.70%","type":"order","id":"eea6eaa8-8719-4707-8fd9-6cd6e4e7ee92","equity":100.0117,"t":"2026-12-02T18:54:35+00:00"}
+{"symbol":"UNI/USD","side":"buy","notional":32.0,"reason":"momentum +0.58% in 5 min, spread 0.166%","type":"order","id":"cc604c57-2c29-490e-a7f7-1d9850ae6b16","equity":100.0117,"t":"2026-12-02T18:54:36+00:00"}
+{"symbol":"UNI/USD","side":"sell","qty":"all","reason":"stop-loss -1.96%","type":"order","id":"656567e8-0b8c-4815-87af-8a43246c5875","equity":99.6793,"t":"2026-12-02T18:54:37+00:00"}
+{"type":"tick","equity":99.4453,"cash":67.61,"stocks_open":true,"positions":{"CRV/USD":31.8353},"t":"2026-12-02T18:55:30+00:00"}
