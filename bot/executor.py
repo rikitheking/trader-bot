@@ -120,6 +120,7 @@ def summary(view, status, g, start_equity=None):
     parts.append("positions: " + (held or "none"))
     if nm:
         parts.append("next milestone #%d: $%.2f by %s" % (nm["number"], nm["required"], nm["deadline"]))
+        parts.append("death below $%.2f" % guard.death_floor(status))
         for ch in guard.RULES.get("challenges", []):
             if ch["name"] not in status.get("challenges_done", []):
                 parts.append("CHALLENGE %s: $%.2f by %s" % (ch["name"], ch["min_equity"], ch["by"]))

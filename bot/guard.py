@@ -134,12 +134,24 @@ def bot_view(acct, positions, g, open_orders=()):
 # ---------------------------------------------------------------- death and milestones
 
 def milestone_required(k):
+    """Milestone k's target: start + first_cents x growth^(k-1) cents, or with
+    first_pct, start x (1 + first_pct x growth^(k-1) / 100)."""
     m = RULES["milestones"]
+    if "first_pct" in m:
+        return round(RULES["start_equity"] * (1 + m["first_pct"] * (m["growth"] ** (k - 1)) / 100.0), 2)
     return round(RULES["start_equity"] + m["first_cents"] * (m["growth"] ** (k - 1)) / 100.0, 2)
 
 
 def milestone_deadline(g, k):
-    return parse(g["created_at"]) + dt.timedelta(days=RULES["milestones"]["period_days"] * k)
+    """Every period_days from milestones.anchor if set, else from the bot's birth."""
+    m = RULES["milestones"]
+    base = parse(m["anchor"]) if m.get("anchor") else parse(g["created_at"])
+    return base + dt.timedelta(days=m["period_days"] * k)
+
+
+def death_floor(status):
+    """Death line: death_equity, raised by every milestone reached when floor_below_pct is set."""
+    return max(RULES["death_equity"], status.get("floor", 0.0))
 
 
 def next_milestone(g, status):
@@ -153,9 +165,21 @@ def evaluate(g, equity, when=None, persist=True):
     if not status.get("alive", True):
         return status
     when = when or now_utc()
-    if equity < RULES["death_equity"]:
+    if equity < death_floor(status):
         status.update(alive=False, died_at=iso(when),
-                      reason="equity $%.4f fell below $%.2f" % (equity, RULES["death_equity"]))
+                      reason="equity $%.4f fell below $%.2f" % (equity, death_floor(status)))
+    below = RULES["milestones"].get("floor_below_pct")
+    while below is not None and status.get("alive", True):
+        # Ratchet: a milestone counts the moment it is reached, and its level
+        # (minus floor_below_pct) becomes the new death line.
+        k = status.get("milestones_passed", 0) + 1
+        need = milestone_required(k)
+        if equity < need or when >= milestone_deadline(g, k):
+            break
+        status["milestones_passed"] = k
+        status["floor"] = round(need * (1 - below / 100.0), 2)
+        status.setdefault("history", []).append({"milestone": k, "required": need, "equity": round(equity, 4),
+                                                 "at": iso(when), "passed": True, "new_floor": status["floor"]})
     for ch in RULES.get("challenges", []):
         done = status.setdefault("challenges_done", [])
         if not status.get("alive", True) or ch["name"] in done or when < parse(ch["by"]):
@@ -176,6 +200,9 @@ def evaluate(g, equity, when=None, persist=True):
             entry = {"milestone": k, "required": need, "equity": round(equity, 4), "at": iso(when)}
             if equity >= need:
                 status["milestones_passed"] = k
+                if below is not None:
+                    status["floor"] = round(need * (1 - below / 100.0), 2)
+                    entry["new_floor"] = status["floor"]
                 status.setdefault("history", []).append(dict(entry, passed=True))
             else:
                 status.setdefault("history", []).append(dict(entry, passed=False))

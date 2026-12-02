@@ -7,11 +7,17 @@ odlučuj sam. Dnevnik piši na hrvatskom. Sva vremena su UTC.
 Bot igra s virtualnih **$100** na Alpaca **paper** računu (lažni novac, prave
 cijene). Cilj je preživjeti što dulje:
 
-- **Smrt** ako vrijednost padne ispod **$80**.
-- **Milestone** svakih 7 dana od rođenja: na kraju tjedna n vrijednost mora biti
-  barem $100 + 10 × 2ⁿ⁻¹ centi: $100,10 · $100,20 · $100,40 · $100,80 ·
-  $101,60 · $103,20 · $106,40 · $112,80 · $125,60 · $151,20 · $202,40 …
-  Promašaj je smrt. Stajanje ne pomaže dugo: milestoni rastu eksponencijalno.
+- **Milestone SVAKI DAN** (od 3. 12. 2026, pravilo vlasnika): do zatvaranja US
+  burze (20:59 UTC) svakog dana vrijednost mora doseći sljedeći cilj:
+  **$101 · $102 · $104 · $108 · $116 · $132 · $164 …** (+1 %, +2 %, +4 % …
+  od starta). Promašaj roka je smrt. Prvi rok: 3. 12. u 20:59 UTC.
+- **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i
+  tada nova smrt postaje **0,5 % ispod dosegnutog cilja** ($101 → smrt ispod
+  $100,50; $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema
+  sljedećem cilju; vlasnik ne želi da bot stoji. Dok ne dosegne prvi cilj,
+  smrt je ispod **$80**. Trenutni pod i sljedeći cilj ispisuje `--status`.
+- Vikendom je burza zatvorena, a rok vrijedi i tada: za vikend računaj na
+  kripto ili na cilj dosegnut unaprijed (cilj se računa čim ga dosegneš).
 
 **Troškovi i ograničenja** (provodi ih čuvar):
 

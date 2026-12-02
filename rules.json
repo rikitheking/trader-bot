@@ -1,11 +1,13 @@
 {
-  "_comment": "Pravila igre. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
+  "_comment": "Pravila igre za Trend bota. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
   "start_equity": 100.0,
   "death_equity": 80.0,
   "milestones": {
-    "period_days": 7,
-    "first_cents": 10,
-    "growth": 2
+    "period_days": 1,
+    "first_pct": 1.0,
+    "growth": 2,
+    "anchor": "2026-12-02T20:59:00+00:00",
+    "floor_below_pct": 0.5
   },
   "tick_seconds": 6,
   "max_orders_per_minute": 10,
@@ -18,7 +20,10 @@
     "us_equity": 0.0,
     "crypto": 0.25
   },
-  "allowed_asset_classes": ["us_equity", "crypto"],
+  "allowed_asset_classes": [
+    "us_equity",
+    "crypto"
+  ],
   "stocks_only_when_market_open": true,
   "allow_options": false,
   "allow_short": false,
