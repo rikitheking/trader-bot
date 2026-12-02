@@ -68,7 +68,12 @@ def decide(ctx):
     sl = p.get("stop_loss_pct", 0.8)
     orders = []
     for s, pos in ctx["positions"].items():
-        basis = paid.get(s) or pos["cost"]
+        if s in ctx["pending"]:
+            continue  # the buy is still filling: the position is not all there yet
+        # paid includes the buy fee; right after a buy the position can be partly
+        # filled (seen 19:13: a false -2.2% stop 2 s after buying ETH), so never
+        # measure against more than the filled cost plus the fee.
+        basis = min(paid.get(s) or 1e18, pos["cost"] * 1.0025) if pos.get("cost") else paid.get(s)
         q = ctx["quotes"].get(s)
         value = pos["qty"] * q[0] if q else pos["market_value"]  # what selling now would get
         if not basis:
@@ -84,7 +89,7 @@ def decide(ctx):
             why = "trailing stop %.2f%% (peak %.2f%%)" % (pnl, peak[s])
         elif False:
             why = "take-profit %.2f%%" % pnl
-        elif pnl <= -2 * sl or (pnl <= -sl and held_s >= p.get("min_hold_s", 60)):
+        elif held_s >= 10 and (pnl <= -2.5 * sl or (pnl <= -sl and held_s >= p.get("min_hold_s", 60))):
             why = "stop-loss %.2f%%" % pnl
         elif held_s >= 60 * p.get("max_hold_min", 60):
             why = "time stop after %.0f min (%.2f%%)" % (held_s / 60, pnl)
