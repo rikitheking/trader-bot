@@ -5,7 +5,15 @@
   python3 -m bot.executor --holder ID --minutes 9.5      # trade (needs the lease)
 
 Crypto trades around the clock; stocks only while the US market is open.
-Exit codes: 0 ran, 3 the bot is dead, 4 lease not held or expired, 5 guard or setup error.
+Exit codes: 0 ran, 3 the bot is dead, 4 lease not held or expired, 5 guard or setup
+error, 6 an event the strategist should look at now (a drop, closeness to the death
+line, a target reached, an order or strategy error).
+
+Orders: market (default) or limit ({"type": "limit", "limit_price": ...}); open limit
+orders the bot placed are cancelled after params limit_ttl_s (default 60 s). When a
+chunk ends, the guard leaves protective stop orders on Alpaca for every position
+(rules protective_stops), so positions stay protected between sessions; the next
+chunk cancels them first.
 """
 import argparse
 import datetime as dt
@@ -14,6 +22,7 @@ import json
 import os
 import sys
 import time
+import uuid
 
 from bot import alpaca, guard, lease
 
@@ -105,6 +114,45 @@ def load_ticks(keep_seconds):
         return {}
     cutoff = time.time() - keep_seconds
     return {s: [t for t in rows if t[0] >= cutoff] for s, rows in saved.get("ticks", {}).items()}
+
+
+GUARD_STOP = "guard-stop-"
+BOT_LIMIT = "bot-lim-"
+
+
+def cancel_guard_stops():
+    for o in alpaca.open_orders():
+        if (o.get("client_order_id") or "").startswith(GUARD_STOP):
+            try:
+                alpaca.cancel_order(o["id"])
+            except alpaca.AlpacaError as e:
+                log({"type": "protect_error", "symbol": o.get("symbol"), "error": "cancel: %s" % e})
+
+
+def place_guard_stops(view, floor, params, quotes):
+    """Protective stops on Alpaca for every position, so that if all of them fired the bot
+    would still keep about 20% of its room above the death line."""
+    total = sum(p["market_value"] for p in view["positions"].values())
+    if total <= 0:
+        return
+    pct = 0.8 * (view["equity"] - floor) / total
+    if params.get("protective_stop_pct"):
+        pct = min(pct, params["protective_stop_pct"] / 100.0)
+    pct = max(pct, 0.002)
+    for s, p in view["positions"].items():
+        bid = (quotes.get(s) or (p["price"], p["price"]))[0] or p["price"]
+        stop = bid * (1 - pct)
+        cid = GUARD_STOP + uuid.uuid4().hex[:12]
+        try:
+            if alpaca.is_crypto(s):
+                alpaca.submit(s, "sell", qty=fmt_qty(p["qty"]), type="stop_limit", stop_price=stop,
+                              limit_price=stop * 0.99, time_in_force="gtc", client_order_id=cid)
+            else:
+                alpaca.submit(s, "sell", qty=fmt_qty(p["qty"]), type="stop", stop_price=stop,
+                              time_in_force="day", client_order_id=cid)
+            log({"type": "protect", "symbol": s, "stop": round(stop, 6), "pct": round(pct * 100, 3)})
+        except alpaca.AlpacaError as e:
+            log({"type": "protect_error", "symbol": s, "error": str(e)})
 
 
 def fmt_qty(q):
@@ -208,6 +256,10 @@ def main(argv=None):
     base_view, pending = view, set()
     n_orders = n_blocked = n_errors = 0
     exit_code = 0
+    event = None
+    passed_at_start = status.get("milestones_passed", 0)
+    if not DRY and rules.get("protective_stops"):
+        cancel_guard_stops()
 
     while guard.now_utc() < end:
         t0 = time.time()
@@ -220,6 +272,15 @@ def main(argv=None):
                 acct = alpaca.account()
                 pos = alpaca.positions()
                 oo = alpaca.open_orders()
+                if not DRY:  # the bot's own limit orders expire after limit_ttl_s
+                    for o in oo:
+                        age = (guard.now_utc() - guard.parse(o["submitted_at"])).total_seconds()
+                        if (o.get("client_order_id") or "").startswith(BOT_LIMIT) and age > params.get("limit_ttl_s", 60):
+                            try:
+                                alpaca.cancel_order(o["id"])
+                                log({"type": "limit_expired", "symbol": o["symbol"], "side": o["side"]})
+                            except alpaca.AlpacaError:
+                                pass
                 pending = {o["symbol"] for o in oo}
                 pending |= {s.replace("/", "") for s in pending}
                 base_view = guard.bot_view(acct, pos, g, oo)
@@ -261,6 +322,20 @@ def main(argv=None):
                     alpaca.close_all()
                 exit_code = 3
                 break
+            floor = guard.death_floor(status)
+            view["floor"] = floor
+            if not DRY:
+                wake = rules.get("wake", {})
+                if view["equity"] < start_equity * (1 - wake.get("drop_pct", 0.5) / 100.0):
+                    event = "equity down %.2f%% in this chunk" % ((1 - view["equity"] / start_equity) * 100)
+                elif floor > rules["death_equity"] and view["equity"] - floor < wake.get("room_usd", 0.3):
+                    event = "only $%.2f above the death line" % (view["equity"] - floor)
+                elif status.get("milestones_passed", 0) > passed_at_start:
+                    event = "target #%d reached, death line now $%.2f" % (status["milestones_passed"], floor)
+                if event:
+                    log({"type": "event", "event": event, "equity": view["equity"]})
+                    exit_code = 6
+                    break
             ctx = {
                 "now": guard.now_utc(),
                 "market_open": market_open,
@@ -277,6 +352,7 @@ def main(argv=None):
                 log({"type": "strategy_error", "error": "%s: %s" % (type(e).__name__, e)})
                 n_errors += 1
                 orders = []
+                event = event or "strategy error: %s" % e
             for o in orders:
                 sym = o.get("symbol") or ""
                 if sym in pending or sym.replace("/", "") in pending:
@@ -292,7 +368,8 @@ def main(argv=None):
                     except alpaca.AlpacaError:
                         assets[sym] = None
                 why = guard.check_order(o, view, assets[sym], market_open)
-                record = {k: o.get(k) for k in ("symbol", "side", "notional", "qty", "reason") if o.get(k) is not None}
+                record = {k: o.get(k) for k in ("symbol", "side", "notional", "qty", "type", "limit_price", "reason")
+                          if o.get(k) is not None}
                 if why:
                     n_blocked += 1
                     log(dict(record, type="blocked", why=why))
@@ -301,7 +378,18 @@ def main(argv=None):
                     log(dict(record, type="would_order", equity=view["equity"]))
                     continue
                 try:
-                    if o["side"] == "sell" and o.get("qty") == "all":
+                    if o.get("type") == "limit":
+                        lp = float(o["limit_price"])
+                        cid = BOT_LIMIT + uuid.uuid4().hex[:12]
+                        if o["side"] == "buy":
+                            amount = int(o["notional"] * 100) / 100.0
+                            q = int(amount / lp * 1e9) / 1e9
+                            r = alpaca.submit(sym, "buy", qty=fmt_qty(q), type="limit", limit_price=lp, client_order_id=cid)
+                            view["available"] = view.get("available", view["cash"]) - amount
+                        else:
+                            q = view["positions"][sym]["qty"] if o.get("qty") == "all" else o["qty"]
+                            r = alpaca.submit(sym, "sell", qty=fmt_qty(q), type="limit", limit_price=lp, client_order_id=cid)
+                    elif o["side"] == "sell" and o.get("qty") == "all":
                         r = alpaca.close_position(sym)
                     elif o["side"] == "sell":
                         r = alpaca.submit(sym, "sell", qty=fmt_qty(o["qty"]))
@@ -318,6 +406,7 @@ def main(argv=None):
                 except alpaca.AlpacaError as e:
                     n_errors += 1
                     log(dict(record, type="order_error", error=str(e)))
+                    event = event or "order error on %s: %s" % (sym, str(e)[:120])
             if time.time() - last_tick_log >= 60:
                 log({"type": "tick", "equity": view["equity"], "cash": view["cash"], "stocks_open": market_open,
                      "positions": {s: round(p["market_value"], 4) for s, p in view["positions"].items()}})
@@ -326,6 +415,10 @@ def main(argv=None):
             n_errors += 1
             log({"type": "api_error", "error": str(e)})
         if DRY:
+            break
+        if event and exit_code == 0:
+            log({"type": "event", "event": event})
+            exit_code = 6
             break
         time.sleep(max(0.0, rules["tick_seconds"] - (time.time() - t0)))
 
@@ -336,6 +429,12 @@ def main(argv=None):
     pos = alpaca.positions()
     view = guard.bot_view(acct, pos, g)
     status = guard.evaluate(g, view["equity"], persist=not DRY)
+    if not DRY and rules.get("protective_stops") and status.get("alive", True) and pos:
+        p2, q2 = latest(sorted(view["positions"]))
+        quotes.update(q2)
+        place_guard_stops(view, guard.death_floor(status), params, quotes)
+    if event:
+        print("EVENT: %s" % event)
     print("Done: %d orders, %d blocked, %d errors | %s" % (n_orders, n_blocked, n_errors,
                                                           summary(view, status, g, start_equity)))
     if exit_code == 0 and not status.get("alive", True):

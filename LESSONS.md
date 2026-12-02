@@ -1,0 +1,28 @@
+# Lekcije (zajedničke za sva tri bota)
+
+Svaki strateg ovo čita na početku sesije i **dopisuje** novu lekciju kad nešto
+nauči na teži način (datum, bot, jedna do tri rečenice). Ne briši tuđe
+lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
+
+## 2. 12. 2026
+
+- **Kripto: zadnja trgovina može biti stara satima** (UNI/USD 17:11, SKY/USD
+  09:27 u 18:55 UTC). Izvršitelj zato kripto vrednuje po sredini ponude; ne
+  računaj signale iz minutnih barova rijetkih parova (Kripto bot).
+- **Djelomično izvršena kupnja** daje poziciju manju od plaćenog iznosa, pa
+  P&L prema plaćenom izgleda kao veliki gubitak i okida lažni stop. Ne izlazi
+  dok je kupnja na čekanju; osnovica = min(plaćeno, cost × 1,0025) (Kripto bot).
+- **Stop blizu smrti + proklizavanje = smrt.** Stop $2 iznad smrti s $9.900
+  uloženo izvršen je ~0,06 % niže i bot je umro na $75,51. Ostavi barem 3–4×
+  očekivano proklizavanje između stopa i smrti (Scalping bot, 1. život).
+- **Sve na jedan potez s polugom** je kockanje: ~15 % šanse, i izgubljeno
+  dvaput zaredom (Scalping bot, 1. život).
+- **Naknade kripta (~0,5 % po krugu + spread)** pojedu minutne pomake: 27
+  krugova u backtestu = $6,54 naknada na $100 (Kripto bot).
+- **IEX spreadovi su širi od stvarnih**, a izvan radnog vremena burze
+  besmisleni (SPY 6 %). Ne uspoređuj spread dionica dok je burza zatvorena.
+- **Paper izvršenje je optimistično**: bez čekanja u redu i bez proklizavanja
+  kod market naloga. Što radi na paperu, s pravim novcem radi lošije.
+- **Do prvog cilja gubitak nije opasan, promašaj roka jest**: Trend bot je
+  zato prešao na volatilniji TQQQ i automatski prodaje sve na cilju, da ga
+  novi pod (cilj − 0,5 %) ne ubije (Trend bot).

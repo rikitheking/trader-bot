@@ -111,9 +111,16 @@ def bot_view(acct, positions, g, open_orders=()):
     cash = float(acct["cash"]) - g["offset"]
     reserved = 0.0
     for o in open_orders:
-        if o.get("side") == "buy" and o.get("notional"):
-            filled = float(o.get("filled_qty") or 0) * float(o.get("filled_avg_price") or 0)
-            reserved += max(0.0, float(o["notional"]) - filled)
+        if o.get("side") != "buy":
+            continue
+        filled = float(o.get("filled_qty") or 0) * float(o.get("filled_avg_price") or 0)
+        if o.get("notional"):
+            total = float(o["notional"])
+        elif o.get("qty") and o.get("limit_price"):
+            total = float(o["qty"]) * float(o["limit_price"])
+        else:
+            continue
+        reserved += max(0.0, total - filled)
     pos = {}
     value = 0.0
     for p in positions:
@@ -224,6 +231,30 @@ def evaluate(g, equity, when=None, persist=True):
 
 # ---------------------------------------------------------------- orders
 
+def shock_pct(sym, cls):
+    """The drop the risk rule assumes for a symbol: per asset class, times leveraged_mult for leveraged ETFs."""
+    risk = RULES.get("risk") or {}
+    pct = risk.get("shock_pct", {}).get(cls, 1.0)
+    return pct * (risk.get("leveraged_mult", 3) if sym in risk.get("leveraged", []) else 1)
+
+
+def risk_check(sym, cls, notional, view):
+    """Size against the death line: if every position (and this buy) fell by its shock_pct,
+    the loss must stay within max_floor_risk of the room left above the death line."""
+    risk = RULES.get("risk")
+    if not risk or "floor" not in view:
+        return None
+    room = view["equity"] - view["floor"]
+    at_risk = notional * shock_pct(sym, cls) / 100.0
+    for s, p in view["positions"].items():
+        at_risk += p["market_value"] * shock_pct(s, "crypto" if "/" in s else "us_equity") / 100.0
+    allowed = risk.get("max_floor_risk", 0.5) * room
+    if at_risk > allowed:
+        return ("risk: a %.1f%% drop would cost $%.2f, more than %.0f%% of the $%.2f left above the death line"
+                % (shock_pct(sym, cls), at_risk, risk.get("max_floor_risk", 0.5) * 100, room))
+    return None
+
+
 def check_order(order, view, asset_info, market_open):
     """None if the order may go, otherwise the reason it may not."""
     sym = order.get("symbol") or ""
@@ -238,10 +269,18 @@ def check_order(order, view, asset_info, market_open):
         return "%s is not an active, tradable US stock, ETF or crypto pair" % sym
     if cls == "us_equity" and RULES.get("stocks_only_when_market_open") and not market_open:
         return "the stock market is closed"
+    otype = order.get("type", "market")
+    if otype not in ("market", "limit"):
+        return "order type %r is not allowed (market or limit)" % otype
+    if otype == "limit" and not (isinstance(order.get("limit_price"), (int, float)) and order["limit_price"] > 0):
+        return "a limit order needs a positive limit_price"
     if side == "buy":
         notional = order.get("notional")
         if not isinstance(notional, (int, float)):
             return "a buy needs a dollar amount (notional)"
+        why = risk_check(sym, cls, notional, view)
+        if why:
+            return why
         if not a.get("fractionable"):
             return "%s cannot be bought in fractions" % sym
         minimum = RULES["min_order_usd"][cls]

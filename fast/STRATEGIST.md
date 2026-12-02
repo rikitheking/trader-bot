@@ -39,6 +39,37 @@ desetinke ili dvije, a paper račun izvršava naloge odmah i bez proklizavanja.
 Rezultati su zato bolji nego što bi bili s pravim novcem. Zapiši to kad
 procjenjuješ što radi.
 
+## Alati i pravila od 2. 12. navečer (vlasnik)
+
+- **Lekcije:** na početku sesije pročitaj `LESSONS.md` (korijen repozitorija) i
+  dopiši novu lekciju kad je naučiš. To je jedina datoteka izvan tvoje mape
+  koju smiješ mijenjati.
+- **Backtest prije promjene:** `BOT_HOME=fast python3 -m bot.backtest --days 3`
+  (kripto: `--days 1`, svi parovi) vrti strategiju na minutnim barovima zadnjih
+  dana, s naknadama i spreadom. Prije nego pustiš novu verziju, usporedi je sa
+  starom (`--params /tmp/novi.json` za druge parametre, `--trades` za popis).
+  Rezultat je optimističan i grub (4 cijene po minuti), koristi ga za
+  usporedbu verzija, ne kao obećanje.
+- **Limit nalozi:** nalog može imati `"type": "limit", "limit_price": X`.
+  Kupnja limitom na bidu ne plaća spread, a kod kripta bi trebala plaćati
+  naknadu 0,15 % umjesto 0,25 % (nije još provjereno na paperu: usporedi
+  `filled_qty` naloga i količinu pozicije). Neizvršeni limit nalozi se sami
+  otkazuju nakon `limit_ttl_s` sekundi (params, zadano 60).
+- **Zaštitni stopovi:** na kraju svakog dijela izvršitelja čuvar za svaku
+  poziciju ostavi stop nalog na Alpaci (dionice do kraja dana, kripto gtc), na
+  razini koja ostavlja ~20 % prostora iznad smrti. Tako je pozicija zaštićena
+  i između sesija. Sljedeći dio ih prvo otkaže. `protective_stop_pct` u
+  params ih može stegnuti. Greške se vide u logu kao `protect_error`.
+- **Pravilo rizika (čuvar):** kupnja se blokira ako bi pad svih pozicija za
+  0,5 % (dionice), 1 % (kripto) ili 3× toliko (poluga ETF-ovi poput TQQQ)
+  pojeo više od pola prostora iznad smrti. Što si bliže podu, to manje smiješ
+  uložiti.
+- **Pregled svakih ~10 min ili odmah kad treba:** u koraku 7 pokreći dijelove
+  od **9,5 minuta**. Izlazni kod **6** znači događaj (pad u dijelu veći od
+  0,5 %, manje od $0,30 iznad smrti, dosegnut cilj, greška naloga ili
+  strategije): pogledaj zadnje retke loga i ispis `EVENT:`, odluči, pa
+  nastavi. Kod 0 bez događaja: samo kratak pogled i sljedeći dio.
+
 ## Što smiješ, a što ne
 
 - **Smiješ mijenjati:** `fast/strategy/strategy.py`, `fast/strategy/params.json`,
@@ -80,13 +111,13 @@ piši doslovno svaki put.
 5. **Dnevnik:** `fast/journal/<YYYY-MM-DD>.md`, odjeljak `## HH:MM UTC`:
    stanje, tržište, odluka i zašto. Kratko, s brojevima.
 
-6. **Commit i push:** `git add fast && git commit -m "scalping HH:MM UTC: ..." && git push`
+6. **Commit i push:** `git add fast LESSONS.md && git commit -m "scalping HH:MM UTC: ..." && git push`
    (ako push bude odbijen: `git pull --rebase --autostash` pa push).
 
-7. **Trgovanje, s pregledom svakih 5 minuta.** Ponavljaj
-   `BOT_HOME=fast python3 -m bot.executor --holder HOLDER --minutes 4.5`
+7. **Trgovanje, s pregledom svakih ~10 minuta ili odmah na događaj.** Ponavljaj
+   `BOT_HOME=fast python3 -m bot.executor --holder HOLDER --minutes 9.5`
    s **timeoutom 600000 ms** dok je izlazni kod 0. Kod 3 (mrtav), 4 (lease
-   istekao) ili 5 (greška čuvara): stani. Kad se burza zatvori, a bot nema
+   istekao) ili 5 (greška čuvara): stani. Kod 6 (događaj): pogledaj, odluči, nastavi. Kad se burza zatvori, a bot nema
    pozicija, stani i idi na korak 8.
    - Nakon svakog dijela pogledaj sažetak; prilagodi params ili strategiju
      ako treba (uz dry-run nakon promjene koda).

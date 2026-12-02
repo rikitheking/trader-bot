@@ -101,17 +101,34 @@ def crypto_pairs():
     return sorted(a["symbol"] for a in assets if a.get("tradable") and a["symbol"].endswith("/USD"))
 
 
-def submit(symbol, side, notional=None, qty=None, client_order_id=None):
-    """A market order (day for stocks, gtc for crypto). Never retried: a retry could double it."""
-    body = {"symbol": symbol, "side": side, "type": "market",
-            "time_in_force": "gtc" if is_crypto(symbol) else "day"}
+def fmt_price(symbol, price):
+    """Stocks take whole cents from $1 up (4 decimals below); crypto takes up to 9 decimals."""
+    if not is_crypto(symbol):
+        return "%.2f" % price if price >= 1 else "%.4f" % price
+    return ("%.9f" % price).rstrip("0").rstrip(".")
+
+
+def submit(symbol, side, notional=None, qty=None, client_order_id=None, type="market",
+           limit_price=None, stop_price=None, time_in_force=None):
+    """Place an order (market by default; day for stocks, gtc for crypto). Never retried:
+    a retry could double it."""
+    body = {"symbol": symbol, "side": side, "type": type,
+            "time_in_force": time_in_force or ("gtc" if is_crypto(symbol) else "day")}
     if notional is not None:
         body["notional"] = "%.2f" % notional
     else:
         body["qty"] = qty
+    if limit_price is not None:
+        body["limit_price"] = fmt_price(symbol, limit_price)
+    if stop_price is not None:
+        body["stop_price"] = fmt_price(symbol, stop_price)
     if client_order_id:
         body["client_order_id"] = client_order_id
     return _call("POST", TRADING, "/v2/orders", body=body, retries=0)
+
+
+def cancel_order(order_id):
+    return _call("DELETE", TRADING, "/v2/orders/" + order_id, retries=0)
 
 
 def close_position(symbol):

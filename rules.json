@@ -28,5 +28,40 @@
   "stocks_only_when_market_open": true,
   "allow_options": false,
   "allow_short": false,
-  "allow_margin": false
+  "allow_margin": false,
+  "protective_stops": true,
+  "risk": {
+    "max_floor_risk": 0.5,
+    "shock_pct": {
+      "us_equity": 0.5,
+      "crypto": 1.0
+    },
+    "leveraged": [
+      "TQQQ",
+      "SQQQ",
+      "SOXL",
+      "SOXS",
+      "UPRO",
+      "SPXU",
+      "SPXL",
+      "SPXS",
+      "TNA",
+      "TZA",
+      "TECL",
+      "TECS",
+      "FNGU",
+      "LABU",
+      "LABD",
+      "UVXY"
+    ],
+    "leveraged_mult": 3
+  },
+  "wake": {
+    "drop_pct": 0.5,
+    "room_usd": 0.3
+  },
+  "maker_fee_pct_per_order": {
+    "us_equity": 0.0,
+    "crypto": 0.15
+  }
 }
