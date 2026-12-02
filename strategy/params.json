@@ -17,7 +17,8 @@
     "min_hold_min": 10,
     "cooldown_min": 15,
     "flat_before_close_min": 5,
-    "no_entry_before_close_min": 15
+    "no_entry_before_close_min": 15,
+    "no_entry_after_open_min": 15
   },
   "crypto_params": {
     "fast": 10,

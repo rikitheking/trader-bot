@@ -104,8 +104,11 @@ def decide(ctx):
 
     if ctx["market_open"] and p.get("prefer_stocks_when_open", True):
         universe = p.get("stocks", [])
-        if ctx["minutes_to_close"] is not None and ctx["minutes_to_close"] <= p.get("stock_params", {}).get("no_entry_before_close_min", 15):
-            universe = p.get("crypto", [])
+        sp = p.get("stock_params", {})
+        mtc = ctx["minutes_to_close"]
+        if mtc is not None and (mtc <= sp.get("no_entry_before_close_min", 15)
+                                or mtc >= 390 - sp.get("no_entry_after_open_min", 0)):
+            universe = p.get("crypto", [])  # no stock entries right after the open or near the close
     else:
         universe = p.get("crypto", [])
     best, best_t = None, None
