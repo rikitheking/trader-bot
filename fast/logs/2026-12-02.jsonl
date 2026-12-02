@@ -209,3 +209,13 @@
 {"type":"tick","equity":100.25,"cash":100.25,"stocks_open":true,"positions":{},"t":"2026-12-02T18:02:17+00:00"}
 {"type":"tick","equity":100.25,"cash":100.25,"stocks_open":true,"positions":{},"t":"2026-12-02T18:03:18+00:00"}
 {"symbol":"QQQ","side":"buy","notional":98.23,"reason":"scalp: +0.057% in 20s, +0.003% in 180s, spread 0.024%","type":"order","id":"af66ebd3-8ef9-400d-98c8-7a1f993a1433","equity":100.25,"t":"2026-12-02T18:03:38+00:00"}
+{"symbol":"QQQ","side":"sell","qty":"all","reason":"challenge: clear QQQ for the all-in shot (0.091%)","type":"order","id":"19207233-55e2-444d-b273-687cb9bbe8d9","equity":100.3395,"t":"2026-12-02T18:22:56+00:00"}
+{"type":"tick","equity":100.3395,"cash":2.03,"stocks_open":true,"positions":{"QQQ":98.3095},"t":"2026-12-02T18:22:56+00:00"}
+{"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:23:57+00:00"}
+{"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:24:58+00:00"}
+{"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:25:59+00:00"}
+{"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:27:00+00:00"}
+{"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:27:33+00:00"}
+{"type":"tick","equity":100.34,"cash":100.34,"stocks_open":true,"positions":{},"t":"2026-12-02T18:28:34+00:00"}
+{"symbol":"TQQQ","side":"buy","notional":9900.0,"reason":"scalp: +0.038% in 20s, +0.019% in 180s, spread 0.019%","type":"order","id":"76ac9e76-008a-41f7-b24c-7860cac72f67","equity":100.34,"t":"2026-12-02T18:28:49+00:00"}
+{"type":"death","reason":"equity $-9803.8300 fell below $80.00","equity":-9803.83,"t":"2026-12-02T18:28:50+00:00"}
