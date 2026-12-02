@@ -31,7 +31,8 @@ preživi.
   ugasi raspored kad bot umre.
 - **Strateg** (Claude) pročita dnevnik, rezultate, tržište i vijesti, odluči
   treba li strategiju zadržati ili promijeniti, zapiše odluku u dnevnik i pusti
-  izvršitelja da trguje do kraja svoja 2 sata. Postupak je u
+  izvršitelja da trguje do kraja svoja 2 sata, a svakih 5 minuta pogleda
+  rezultat i po potrebi prilagodi strategiju. Postupak je u
   [STRATEGIST.md](STRATEGIST.md).
 - **Izvršitelj** (`bot/executor.py`) vrti strategiju svakih 6 sekundi i svaki
   nalog šalje kroz **čuvara** (`bot/guard.py`), koji provodi pravila iz

@@ -75,15 +75,17 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
 6. **Commit i push:** `git add -A && git commit -m "strateg HH:MM UTC: ..." && git push`
    (ako push bude odbijen: `git pull --rebase --autostash` pa push).
 
-7. **Trgovanje.** Ponavljaj
-   `python3 -m bot.executor --holder HOLDER --minutes 9.5`
-   s **timeoutom 600000 ms**, sve dok izlazni kod nije 0:
-   - 0: dio gotov, pokreni opet,
-   - 3: bot mrtav, 4: lease istekao, 5: greška čuvara: stani.
-   Između dijelova pogledaj sažetak. Otprilike na pola sesije ponovno pogledaj
-   tržište i log. Ako nešto ne valja (greške, gubitak brži od očekivanog,
-   strategija stoji dok se tržište miče), promijeni params ili strategiju
-   (opet uz dry-run) i nastavi. Parametri se učitavaju na početku svakog dijela.
+7. **Trgovanje, s pregledom svakih 5 minuta.** Ponavljaj
+   `python3 -m bot.executor --holder HOLDER --minutes 4.5`
+   s **timeoutom 600000 ms** dok je izlazni kod 0. Kod 3 (bot mrtav),
+   4 (lease istekao) ili 5 (greška čuvara): stani.
+   - Nakon svakog dijela (svakih ~5 minuta) pogledaj sažetak i odluči:
+     nastavi isto ili prilagodi params ili strategiju (uz dry-run nakon
+     promjene koda). Parametri se učitavaju na početku svakog dijela.
+   - Svakih ~30 minuta pogledaj i `python3 -m bot.market` i zadnje retke loga.
+   - Kad nema razloga za promjenu, pregled neka bude kratak (jedan redak
+     razmišljanja, odmah sljedeći dio): svaka provjera troši kvotu.
+   - Svaku promjenu zapiši jednim retkom u dnevnik (vrijeme, što, zašto).
 
 8. **Kraj:** `python3 -m bot.lease release --holder HOLDER`, dopiši odjeljku u
    dnevniku redak `Rezultat:` (promjena vrijednosti, broj naloga, što si
