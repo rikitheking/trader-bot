@@ -13,6 +13,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TICKER = re.compile(r"^[A-Z]{1,5}(\.[A-Z])?$")
+PAIR = re.compile(r"^[A-Z0-9]{2,10}/USD$")
 
 
 class GuardError(Exception):
@@ -158,25 +159,29 @@ def evaluate(g, equity, when=None, persist=True):
 
 # ---------------------------------------------------------------- orders
 
-def check_order(order, view, asset_info):
+def check_order(order, view, asset_info, market_open):
     """None if the order may go, otherwise the reason it may not."""
     sym = order.get("symbol") or ""
     side = order.get("side")
-    if not TICKER.match(sym):
-        return "bad symbol %r" % sym
+    if not (TICKER.match(sym) or PAIR.match(sym)):
+        return "bad symbol %r (stocks like SPY, crypto like BTC/USD)" % sym
     if side not in ("buy", "sell"):
         return "bad side %r" % side
     a = asset_info or {}
-    if a.get("class") != RULES["allowed_asset_class"] or not a.get("tradable") or a.get("status") != "active":
-        return "%s is not an active, tradable US stock or ETF" % sym
+    cls = a.get("class")
+    if cls not in RULES["allowed_asset_classes"] or not a.get("tradable") or a.get("status") != "active":
+        return "%s is not an active, tradable US stock, ETF or crypto pair" % sym
+    if cls == "us_equity" and RULES.get("stocks_only_when_market_open") and not market_open:
+        return "the stock market is closed"
     if side == "buy":
         notional = order.get("notional")
         if not isinstance(notional, (int, float)):
             return "a buy needs a dollar amount (notional)"
         if not a.get("fractionable"):
             return "%s cannot be bought in fractions" % sym
-        if notional < RULES["min_order_usd"]:
-            return "under the $%.2f minimum order" % RULES["min_order_usd"]
+        minimum = RULES["min_order_usd"][cls]
+        if notional < minimum:
+            return "under the $%.2f minimum order for %s" % (minimum, cls)
         if notional > view["cash"] - 0.005:
             return "not enough of the bot's cash ($%.2f), and margin is off" % view["cash"]
         return None

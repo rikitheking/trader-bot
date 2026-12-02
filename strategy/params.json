@@ -1,15 +1,29 @@
 {
   "mode": "trend",
-  "symbols": ["SPY", "QQQ"],
-  "fast": 5,
-  "slow": 20,
-  "min_slope": 0.0,
-  "stop_loss_pct": 0.4,
-  "take_profit_pct": 0.6,
-  "exit_buffer_pct": 0.02,
-  "min_hold_min": 3,
-  "cooldown_min": 5,
-  "flat_before_close_min": 0,
-  "min_trade_usd": 1.0,
-  "targets": {"SPY": 1.0}
+  "stocks": ["SPY", "QQQ"],
+  "crypto": ["BTC/USD", "ETH/USD"],
+  "prefer_stocks_when_open": true,
+  "position_fraction": 0.98,
+  "stock_params": {
+    "fast": 5,
+    "slow": 20,
+    "min_slope": 0.0,
+    "stop_loss_pct": 0.4,
+    "take_profit_pct": 0.6,
+    "exit_buffer_pct": 0.02,
+    "min_hold_min": 3,
+    "cooldown_min": 5,
+    "flat_before_close_min": 5,
+    "no_entry_before_close_min": 15
+  },
+  "crypto_params": {
+    "fast": 10,
+    "slow": 40,
+    "min_slope": 0.00002,
+    "stop_loss_pct": 1.5,
+    "take_profit_pct": 2.0,
+    "exit_buffer_pct": 0.1,
+    "min_hold_min": 15,
+    "cooldown_min": 30
+  }
 }

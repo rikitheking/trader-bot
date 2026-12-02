@@ -1,11 +1,11 @@
 """The executor: runs the strategy in a loop, every order through the guard.
 
   python3 -m bot.executor --status                       # alive? equity, next milestone
-  python3 -m bot.executor --dry-run --minutes 0.2        # decide, but send nothing, write nothing
+  python3 -m bot.executor --dry-run                      # one decision, nothing sent, nothing written
   python3 -m bot.executor --holder ID --minutes 9.5      # trade (needs the lease)
 
-Exit codes: 0 ran, 2 market closed, 3 the bot is dead, 4 lease not held or
-expired, 5 guard or setup error.
+Crypto trades around the clock; stocks only while the US market is open.
+Exit codes: 0 ran, 3 the bot is dead, 4 lease not held or expired, 5 guard or setup error.
 """
 import argparse
 import datetime as dt
@@ -48,20 +48,31 @@ def load_strategy():
     return mod
 
 
-def market_data(symbols, is_open):
-    """1-minute bars (last 120 per symbol) and the latest trade and quote."""
-    lookback = dt.timedelta(minutes=150) if is_open else dt.timedelta(days=5)
-    raw = alpaca.bars(symbols, guard.iso(guard.now_utc() - lookback))
+def market_data(symbols, market_open):
+    """1-minute bars (last 120 per symbol) and the latest trade and quote, stocks and crypto."""
+    now = guard.now_utc()
+    pairs = [s for s in symbols if alpaca.is_crypto(s)]
+    stocks = [s for s in symbols if not alpaca.is_crypto(s)]
+    raw = {}
+    if pairs:
+        raw.update(alpaca.bars(pairs, guard.iso(now - dt.timedelta(minutes=150))))
+    if stocks:
+        back = dt.timedelta(minutes=150) if market_open else dt.timedelta(days=5)
+        raw.update(alpaca.bars(stocks, guard.iso(now - back)))
     bars = {s: [{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in rows][-120:] for s, rows in raw.items()}
-    snaps = alpaca.snapshots(symbols)
+    prices, quotes = latest(symbols)
+    return bars, prices, quotes
+
+
+def latest(symbols):
     prices, quotes = {}, {}
-    for s, snap in snaps.items():
+    for s, snap in alpaca.snapshots(symbols).items():
         if snap and snap.get("latestTrade"):
             prices[s] = float(snap["latestTrade"]["p"])
         q = (snap or {}).get("latestQuote") or {}
         if q.get("bp") and q.get("ap"):
             quotes[s] = (float(q["bp"]), float(q["ap"]))
-    return bars, prices, quotes
+    return prices, quotes
 
 
 def fmt_qty(q):
@@ -73,7 +84,7 @@ def summary(view, status, g, start_equity=None):
     parts = ["equity $%.4f" % view["equity"], "cash $%.4f" % view["cash"]]
     if start_equity is not None:
         parts.append("change %+.4f" % (view["equity"] - start_equity))
-    held = ", ".join("%s %.6f ($%.2f)" % (s, p["qty"], p["market_value"]) for s, p in view["positions"].items())
+    held = ", ".join("%s %.8f ($%.2f)" % (s, p["qty"], p["market_value"]) for s, p in view["positions"].items())
     parts.append("positions: " + (held or "none"))
     if nm:
         parts.append("next milestone #%d: $%.2f by %s" % (nm["number"], nm["required"], nm["deadline"]))
@@ -103,10 +114,10 @@ def main(argv=None):
                  "offset": round(float(acct["equity"]) - rules["start_equity"], 2),
                  "start_equity": rules["start_equity"]}
             print("No genesis yet: the bot has not been born. Showing a fresh $%.2f." % rules["start_equity"])
-        elif not clock["is_open"]:
-            print("Market closed (next open %s). The bot is born on its first live run." % clock["next_open"])
-            return 2
         else:
+            if not (args.holder and lease.held_until(args.holder)):
+                print("No lease held by %r. Acquire it first: python3 -m bot.lease acquire --holder ID" % args.holder)
+                return 4
             try:
                 g = guard.init_genesis(acct, pos)
             except guard.GuardError as e:
@@ -122,7 +133,8 @@ def main(argv=None):
 
     view = guard.bot_view(acct, pos, g)
     status = guard.evaluate(g, view["equity"], persist=not DRY)
-    print(("Market OPEN" if clock["is_open"] else "Market closed, next open %s" % clock["next_open"])
+    print(("Stocks OPEN until %s" % clock["next_close"][11:16] if clock["is_open"]
+           else "Stocks closed (next open %s), crypto only" % clock["next_open"][:16])
           + " | " + summary(view, status, g))
     if args.status:
         return 0 if status.get("alive", True) else 3
@@ -130,13 +142,8 @@ def main(argv=None):
         if not DRY and pos:
             alpaca.close_all()
         return 3
-    if not clock["is_open"] and not DRY:
-        return 2
 
-    now = guard.now_utc()
-    end = now + dt.timedelta(minutes=args.minutes)
-    if clock["is_open"]:
-        end = min(end, guard.parse(clock["next_close"]) - dt.timedelta(seconds=30))
+    end = guard.now_utc() + dt.timedelta(minutes=args.minutes)
     if not DRY:
         lease_end = lease.held_until(args.holder) if args.holder else None
         if not lease_end:
@@ -144,9 +151,8 @@ def main(argv=None):
             return 4
         end = min(end, lease_end - dt.timedelta(seconds=60))
         if end <= guard.now_utc():
-            closing = guard.parse(clock["next_close"]) - guard.now_utc() < dt.timedelta(minutes=1)
-            print("Market closes in under a minute." if closing else "The lease ends in under a minute.")
-            return 2 if closing else 4
+            print("The lease ends in under a minute.")
+            return 4
 
     strategy = load_strategy()
     params = guard.load("strategy/params.json", {})
@@ -156,17 +162,21 @@ def main(argv=None):
     today = orders_logged_today()
     start_equity = view["equity"]
     bars, prices, quotes = {}, {}, {}
-    last_bars = 0.0
-    last_tick_log = 0.0
+    last_bars = last_tick_log = last_clock = 0.0
     n_orders = n_blocked = n_errors = 0
     exit_code = 0
 
     while guard.now_utc() < end:
         t0 = time.time()
         try:
+            if time.time() - last_clock >= 60:
+                clock = alpaca.clock()
+                last_clock = time.time()
+            market_open = bool(clock["is_open"])
             acct = alpaca.account()
             pos = alpaca.positions()
             pending = {o["symbol"] for o in alpaca.open_orders()}
+            pending |= {s.replace("/", "") for s in pending}
             view = guard.bot_view(acct, pos, g)
             status = guard.evaluate(g, view["equity"], persist=not DRY)
             if not status.get("alive", True):
@@ -175,21 +185,22 @@ def main(argv=None):
                     alpaca.close_all()
                 exit_code = 3
                 break
-            symbols = sorted(set(params.get("symbols", [])) | set(view["positions"]))
+            symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(view["positions"]))
             if time.time() - last_bars >= 60:
-                bars, prices, quotes = market_data(symbols, clock["is_open"])
+                bars, prices, quotes = market_data(symbols, market_open)
                 last_bars = time.time()
             else:
-                snaps = alpaca.snapshots(symbols)
-                for s, snap in snaps.items():
-                    if snap and snap.get("latestTrade"):
-                        prices[s] = float(snap["latestTrade"]["p"])
+                p2, q2 = latest(symbols)
+                prices.update(p2)
+                quotes.update(q2)
             ctx = {
                 "now": guard.now_utc(),
-                "minutes_to_close": (guard.parse(clock["next_close"]) - guard.now_utc()).total_seconds() / 60.0,
+                "market_open": market_open,
+                "minutes_to_close": ((guard.parse(clock["next_close"]) - guard.now_utc()).total_seconds() / 60.0
+                                     if market_open else None),
                 "equity": view["equity"], "cash": view["cash"], "positions": view["positions"],
                 "prices": prices, "quotes": quotes, "bars": bars,
-                "params": params, "memory": memory, "pending": pending,
+                "params": params, "rules": rules, "memory": memory, "pending": pending,
             }
             try:
                 orders = strategy.decide(ctx) or []
@@ -198,8 +209,8 @@ def main(argv=None):
                 n_errors += 1
                 orders = []
             for o in orders:
-                sym = o.get("symbol")
-                if sym in pending:
+                sym = o.get("symbol") or ""
+                if sym in pending or sym.replace("/", "") in pending:
                     continue
                 now_s = time.time()
                 sent = [x for x in sent if now_s - x < 60]
@@ -211,7 +222,7 @@ def main(argv=None):
                         assets[sym] = alpaca.asset(sym)
                     except alpaca.AlpacaError:
                         assets[sym] = None
-                why = guard.check_order(o, view, assets[sym])
+                why = guard.check_order(o, view, assets[sym], market_open)
                 record = {k: o.get(k) for k in ("symbol", "side", "notional", "qty", "reason") if o.get(k) is not None}
                 if why:
                     n_blocked += 1
@@ -238,7 +249,7 @@ def main(argv=None):
                     n_errors += 1
                     log(dict(record, type="order_error", error=str(e)))
             if time.time() - last_tick_log >= 60:
-                log({"type": "tick", "equity": view["equity"], "cash": view["cash"],
+                log({"type": "tick", "equity": view["equity"], "cash": view["cash"], "stocks_open": market_open,
                      "positions": {s: round(p["market_value"], 4) for s, p in view["positions"].items()}})
                 last_tick_log = time.time()
         except alpaca.AlpacaError as e:

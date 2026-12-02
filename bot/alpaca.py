@@ -1,4 +1,7 @@
-"""Minimal Alpaca client: paper trading API and IEX market data. Standard library only.
+"""Minimal Alpaca client: paper trading API, IEX stock data and crypto data. Standard library only.
+
+Stock symbols look like "SPY"; crypto pairs look like "BTC/USD" (Alpaca reports
+crypto positions as "BTCUSD"; positions() turns them back into "BTC/USD").
 
 The base URL is the paper endpoint and nothing else, on purpose. The key ID comes
 from APCA_API_KEY_ID; the secret is injected by the session's network proxy, so
@@ -68,8 +71,20 @@ def clock():
     return _call("GET", TRADING, "/v2/clock")
 
 
+def is_crypto(symbol):
+    return "/" in symbol
+
+
+def _pair(p):
+    """Alpaca reports crypto positions as BTCUSD; the rest of the bot uses BTC/USD."""
+    sym = p["symbol"]
+    if p.get("asset_class") == "crypto" and "/" not in sym and sym.endswith("USD"):
+        sym = sym[:-3] + "/USD"
+    return dict(p, symbol=sym)
+
+
 def positions():
-    return _call("GET", TRADING, "/v2/positions") or []
+    return [_pair(p) for p in (_call("GET", TRADING, "/v2/positions") or [])]
 
 
 def open_orders():
@@ -77,12 +92,13 @@ def open_orders():
 
 
 def asset(symbol):
-    return _call("GET", TRADING, "/v2/assets/" + urllib.parse.quote(symbol))
+    return _call("GET", TRADING, "/v2/assets/" + urllib.parse.quote(symbol, safe=""))
 
 
 def submit(symbol, side, notional=None, qty=None, client_order_id=None):
-    """A market day order. Orders are never retried: a retry could double it."""
-    body = {"symbol": symbol, "side": side, "type": "market", "time_in_force": "day"}
+    """A market order (day for stocks, gtc for crypto). Never retried: a retry could double it."""
+    body = {"symbol": symbol, "side": side, "type": "market",
+            "time_in_force": "gtc" if is_crypto(symbol) else "day"}
     if notional is not None:
         body["notional"] = "%.2f" % notional
     else:
@@ -93,36 +109,51 @@ def submit(symbol, side, notional=None, qty=None, client_order_id=None):
 
 
 def close_position(symbol):
-    return _call("DELETE", TRADING, "/v2/positions/" + urllib.parse.quote(symbol), retries=0)
+    return _call("DELETE", TRADING, "/v2/positions/" + urllib.parse.quote(symbol.replace("/", ""), safe=""),
+                 retries=0)
 
 
 def close_all():
     return _call("DELETE", TRADING, "/v2/positions", {"cancel_orders": "true"}, retries=0)
 
 
-# ---------------------------------------------------------------- market data (IEX, free)
+# ---------------------------------------------------------------- market data (IEX stocks, crypto)
 
 def snapshots(symbols):
-    if not symbols:
-        return {}
-    return _call("GET", DATA, "/v2/stocks/snapshots",
-                 {"symbols": ",".join(symbols), "feed": "iex"}) or {}
+    """{symbol: snapshot} for stocks and crypto pairs together."""
+    stocks = [s for s in symbols if not is_crypto(s)]
+    pairs = [s for s in symbols if is_crypto(s)]
+    out = {}
+    if stocks:
+        out.update(_call("GET", DATA, "/v2/stocks/snapshots", {"symbols": ",".join(stocks), "feed": "iex"}) or {})
+    if pairs:
+        resp = _call("GET", DATA, "/v1beta3/crypto/us/snapshots", {"symbols": ",".join(pairs)}) or {}
+        out.update(resp.get("snapshots") or {})
+    return out
 
 
-def bars(symbols, start_iso, timeframe="1Min"):
-    """Bars for each symbol since start_iso, oldest first."""
+def _bars(path, symbols, params):
     out = {s: [] for s in symbols}
-    if not symbols:
-        return out
     token = None
     while True:
-        params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": start_iso,
-                  "feed": "iex", "limit": 10000}
+        p = dict(params, symbols=",".join(symbols), limit=10000)
         if token:
-            params["page_token"] = token
-        resp = _call("GET", DATA, "/v2/stocks/bars", params) or {}
+            p["page_token"] = token
+        resp = _call("GET", DATA, path, p) or {}
         for sym, rows in (resp.get("bars") or {}).items():
             out.setdefault(sym, []).extend(rows)
         token = resp.get("next_page_token")
         if not token:
             return out
+
+
+def bars(symbols, start_iso, timeframe="1Min"):
+    """Bars for each symbol (stocks and crypto) since start_iso, oldest first."""
+    stocks = [s for s in symbols if not is_crypto(s)]
+    pairs = [s for s in symbols if is_crypto(s)]
+    out = {}
+    if stocks:
+        out.update(_bars("/v2/stocks/bars", stocks, {"timeframe": timeframe, "start": start_iso, "feed": "iex"}))
+    if pairs:
+        out.update(_bars("/v1beta3/crypto/us/bars", pairs, {"timeframe": timeframe, "start": start_iso}))
+    return out

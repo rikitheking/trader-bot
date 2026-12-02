@@ -1,29 +1,36 @@
-"""The strategy. The strategist (Claude, every hour) may rewrite this file and
+"""The strategy. The strategist (Claude) may rewrite this file and
 strategy/params.json. The guard checks every order it returns, so a bad idea
 here can lose money but cannot break the rules of the game.
 
 decide(ctx) returns a list of orders:
-    {"symbol": "SPY", "side": "buy",  "notional": 9.95, "reason": "..."}
-    {"symbol": "SPY", "side": "sell", "qty": "all",     "reason": "..."}
-    {"symbol": "SPY", "side": "sell", "qty": 0.0123,    "reason": "..."}
+    {"symbol": "SPY",     "side": "buy",  "notional": 95.0, "reason": "..."}
+    {"symbol": "BTC/USD", "side": "sell", "qty": "all",     "reason": "..."}
+    {"symbol": "SPY",     "side": "sell", "qty": 0.0123,    "reason": "..."}
 
 ctx:
     now               UTC datetime
-    minutes_to_close  minutes until the market closes
-    equity, cash      the bot's own money (the $10 game, not the paper account)
+    market_open       True while the US stock market is open (stocks only then)
+    minutes_to_close  minutes until the stock market closes, or None when closed
+    equity, cash      the bot's own money (the $100 game, not the paper account)
     positions         {sym: {qty, market_value, avg_entry, cost, unrealized_pl, price}}
+                      (crypto as "BTC/USD"; Alpaca's cost leaves out the fee)
     prices            {sym: last trade price}
     quotes            {sym: (bid, ask)}
-    bars              {sym: [{t, o, h, l, c, v}, ...]} 1-minute bars, oldest first (IEX)
+    bars              {sym: [{t, o, h, l, c, v}, ...]} 1-minute bars, oldest first
     params            strategy/params.json
+    rules             rules.json (minimum orders and fees per asset class)
     memory            a dict kept between ticks and between runs (state/memory.json)
     pending           symbols with an order still open (orders for them are skipped)
 
+Costs: stocks have no commission; crypto pays 0.25% per order (0.5% per round
+trip) plus the spread, and needs at least $10 per buy.
+
 Version 1 (baseline, written before the first trade): one position at a time.
-Buy the symbol in the clearest short-term uptrend (fast EMA over slow EMA,
-price over the slow EMA, slow EMA rising). Sell on a stop-loss, a take-profit,
-or when the trend turns down. Wait a cooldown before buying the same symbol
-again. Modes: "trend" (this), "hold" (keep params.targets), "flat" (sell all).
+Stocks while the market is open, crypto otherwise. Buy the symbol in the
+clearest short-term uptrend (fast EMA over slow EMA, price over the slow EMA,
+slow EMA rising). Sell on a stop-loss, a take-profit, or when the trend turns
+down; stocks are sold shortly before the close. P&L is measured against the
+dollars actually paid, so crypto fees count.
 """
 
 
@@ -44,78 +51,78 @@ def trend(closes, fast, slow):
     return {"fast": f, "slow": s, "slope": (s - s_prev) / s_prev, "spread": (f - s) / s, "last": closes[-1]}
 
 
-def sell_all(ctx, reason):
-    return [{"symbol": s, "side": "sell", "qty": "all", "reason": reason} for s in ctx["positions"]]
+def is_crypto(sym):
+    return "/" in sym
+
+
+def cfg(params, sym):
+    return params.get("crypto_params" if is_crypto(sym) else "stock_params", {})
+
+
+def signal(ctx, sym):
+    c = cfg(ctx["params"], sym)
+    closes = [b["c"] for b in ctx["bars"].get(sym, [])]
+    if sym in ctx["prices"] and closes:
+        closes = closes + [ctx["prices"][sym]]
+    return trend(closes, c.get("fast", 5), c.get("slow", 20))
 
 
 def decide(ctx):
     p = ctx["params"]
     mem = ctx["memory"]
-    mode = p.get("mode", "trend")
     now = ctx["now"].timestamp()
     cooldown = mem.setdefault("cooldown_until", {})
     entered = mem.setdefault("entered_at", {})
-
-    if mode == "flat":
-        return sell_all(ctx, "mode flat")
-    if p.get("flat_before_close_min", 0) and ctx["minutes_to_close"] <= p["flat_before_close_min"]:
-        return sell_all(ctx, "flat before the close")
-
-    if mode == "hold":
-        targets = p.get("targets", {})
-        orders = [{"symbol": s, "side": "sell", "qty": "all", "reason": "not in hold targets"}
-                  for s in ctx["positions"] if s not in targets]
-        if not orders:
-            for s, w in targets.items():
-                have = ctx["positions"].get(s, {}).get("market_value", 0.0)
-                want = ctx["equity"] * w
-                amount = int(min(want - have, ctx["cash"] - 0.01) * 100) / 100.0
-                if amount >= p.get("min_trade_usd", 1.0):
-                    orders.append({"symbol": s, "side": "buy", "notional": amount, "reason": "hold target %.0f%%" % (w * 100)})
-        return orders
-
-    # trend mode
-    signals = {}
-    for s in set(p.get("symbols", [])) | set(ctx["positions"]):
-        closes = [b["c"] for b in ctx["bars"].get(s, [])]
-        if s in ctx["prices"] and closes:
-            closes = closes + [ctx["prices"][s]]
-        t = trend(closes, p.get("fast", 5), p.get("slow", 20))
-        if t:
-            signals[s] = t
+    paid = mem.setdefault("paid", {})
+    if p.get("mode") == "flat":
+        return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
 
     orders = []
     for s, pos in ctx["positions"].items():
-        pnl_pct = pos["unrealized_pl"] / pos["cost"] * 100 if pos["cost"] else 0.0
+        c = cfg(p, s)
+        basis = paid.get(s) or pos["cost"]
+        pnl_pct = (pos["market_value"] - basis) / basis * 100 if basis else 0.0
         held_min = (now - entered.get(s, 0)) / 60.0
-        t = signals.get(s)
+        t = signal(ctx, s)
         why = None
-        if pnl_pct <= -p.get("stop_loss_pct", 0.4):
+        if not is_crypto(s) and ctx["market_open"] and ctx["minutes_to_close"] is not None \
+                and ctx["minutes_to_close"] <= c.get("flat_before_close_min", 0):
+            why = "stocks out before the close (%.2f%%)" % pnl_pct
+        elif pnl_pct <= -c.get("stop_loss_pct", 0.5):
             why = "stop-loss %.2f%%" % pnl_pct
-        elif pnl_pct >= p.get("take_profit_pct", 0.6):
+        elif pnl_pct >= c.get("take_profit_pct", 1.0):
             why = "take-profit %.2f%%" % pnl_pct
-        elif t and held_min >= p.get("min_hold_min", 3) and t["fast"] < t["slow"] * (1 - p.get("exit_buffer_pct", 0.02) / 100):
+        elif t and held_min >= c.get("min_hold_min", 3) and t["fast"] < t["slow"] * (1 - c.get("exit_buffer_pct", 0.02) / 100):
             why = "trend turned down (%.2f%%)" % pnl_pct
-        if why:
+        if why and (is_crypto(s) or ctx["market_open"]):
             orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": why})
-            cooldown[s] = now + 60 * p.get("cooldown_min", 5)
+            cooldown[s] = now + 60 * c.get("cooldown_min", 5)
             entered.pop(s, None)
+            paid.pop(s, None)
     if ctx["positions"] or orders:
         return orders  # one position at a time
 
-    cash = ctx["cash"]
-    if cash < p.get("min_trade_usd", 1.0) + 0.01:
-        return orders
-    best = None
-    for s, t in signals.items():
-        if s not in p.get("symbols", []) or cooldown.get(s, 0) > now:
+    if ctx["market_open"] and p.get("prefer_stocks_when_open", True):
+        universe = p.get("stocks", [])
+        if ctx["minutes_to_close"] is not None and ctx["minutes_to_close"] <= p.get("stock_params", {}).get("no_entry_before_close_min", 15):
+            universe = p.get("crypto", [])
+    else:
+        universe = p.get("crypto", [])
+    best, best_t = None, None
+    for s in universe:
+        if cooldown.get(s, 0) > now:
             continue
-        if t["fast"] > t["slow"] and t["last"] > t["slow"] and t["slope"] > p.get("min_slope", 0.0):
-            if best is None or t["spread"] > signals[best]["spread"]:
-                best = s
+        t = signal(ctx, s)
+        c = cfg(p, s)
+        if t and t["fast"] > t["slow"] and t["last"] > t["slow"] and t["slope"] > c.get("min_slope", 0.0):
+            if best is None or t["spread"] > best_t["spread"]:
+                best, best_t = s, t
     if best:
-        t = signals[best]
-        orders.append({"symbol": best, "side": "buy", "notional": int((cash - 0.01) * 100) / 100.0,
-                       "reason": "uptrend: fast %.2f > slow %.2f, slope %.5f%%" % (t["fast"], t["slow"], t["slope"] * 100)})
-        entered[best] = now
+        cls = "crypto" if is_crypto(best) else "us_equity"
+        amount = int((ctx["cash"] - 0.01) * p.get("position_fraction", 0.98) * 100) / 100.0
+        if amount >= ctx["rules"]["min_order_usd"][cls]:
+            orders.append({"symbol": best, "side": "buy", "notional": amount,
+                           "reason": "uptrend: fast %.4f > slow %.4f, slope %.5f%%" % (best_t["fast"], best_t["slow"], best_t["slope"] * 100)})
+            entered[best] = now
+            paid[best] = amount
     return orders

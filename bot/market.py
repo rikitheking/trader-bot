@@ -1,11 +1,10 @@
-"""A quick market view for the strategist.
+"""A quick market view for the strategist, stocks and crypto.
 
-  python3 -m bot.market SPY QQQ
+  python3 -m bot.market SPY QQQ BTC/USD ETH/USD
 """
-import datetime as dt
 import sys
 
-from bot import alpaca, guard
+from bot import alpaca, executor
 
 
 def ema(values, n):
@@ -21,31 +20,30 @@ def pct(a, b):
 
 
 def main(argv=None):
-    symbols = [s.upper() for s in (argv if argv is not None else sys.argv[1:])] or ["SPY", "QQQ"]
+    symbols = [s.upper() for s in (argv if argv is not None else sys.argv[1:])] or ["SPY", "QQQ", "BTC/USD", "ETH/USD"]
     clock = alpaca.clock()
-    lookback = dt.timedelta(minutes=150) if clock["is_open"] else dt.timedelta(days=5)
-    bars = alpaca.bars(symbols, guard.iso(guard.now_utc() - lookback))
+    bars, prices, quotes = executor.market_data(symbols, clock["is_open"])
     snaps = alpaca.snapshots(symbols)
-    print("Market %s | now %s | next close %s | next open %s" % (
-        "OPEN" if clock["is_open"] else "closed", clock["timestamp"][:19], clock["next_close"][:16], clock["next_open"][:16]))
-    print("%-6s %10s %8s %8s %8s %8s %10s %s" % ("sym", "price", "day%", "15m%", "30m%", "60m%", "range", "EMA5 vs EMA20"))
+    print("Stocks %s | now %s UTC-5 | next open %s | next close %s" % (
+        "OPEN" if clock["is_open"] else "closed", clock["timestamp"][:19], clock["next_open"][:16], clock["next_close"][:16]))
+    print("%-8s %12s %8s %8s %8s %8s %8s  %s" % ("sym", "price", "day%", "15m%", "30m%", "60m%", "spread%", "EMA5 vs EMA20 (1-min)"))
     for s in symbols:
-        snap = snaps.get(s) or {}
         closes = [b["c"] for b in bars.get(s, [])]
-        if not closes or not snap.get("latestTrade"):
-            print("%-6s no data" % s)
+        last = prices.get(s)
+        if not closes or not last:
+            print("%-8s no data" % s)
             continue
-        last = float(snap["latestTrade"]["p"])
+        snap = snaps.get(s) or {}
         prev = float((snap.get("prevDailyBar") or {}).get("c") or 0)
-        day = snap.get("dailyBar") or {}
         ago = lambda n: closes[-n] if len(closes) >= n else None
+        bid, ask = quotes.get(s, (0, 0))
+        spread = (ask / bid - 1) * 100 if bid else float("nan")
         sig = ""
         if len(closes) >= 22:
             f, sl = ema(closes, 5), ema(closes, 20)
             sig = "%s (%.3f%%)" % ("UP" if f > sl else "DOWN", (f / sl - 1) * 100)
-        print("%-6s %10.2f %+8.2f %+8.2f %+8.2f %+8.2f %10s %s" % (
-            s, last, pct(last, prev), pct(last, ago(15)), pct(last, ago(30)), pct(last, ago(60)),
-            "%.2f-%.2f" % (day.get("l", 0), day.get("h", 0)), sig))
+        print("%-8s %12.4f %+8.2f %+8.2f %+8.2f %+8.2f %8.3f  %s" % (
+            s, last, pct(last, prev), pct(last, ago(15)), pct(last, ago(30)), pct(last, ago(60)), spread, sig))
     return 0
 
 

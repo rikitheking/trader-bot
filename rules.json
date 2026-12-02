@@ -1,19 +1,26 @@
 {
   "_comment": "Pravila igre. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
-  "start_equity": 10.0,
-  "death_equity": 8.0,
+  "start_equity": 100.0,
+  "death_equity": 80.0,
   "milestones": {
     "period_days": 7,
-    "first_cents": 1,
+    "first_cents": 10,
     "growth": 2
   },
   "tick_seconds": 6,
   "max_orders_per_minute": 10,
-  "max_orders_per_day": 1000,
-  "min_order_usd": 1.0,
-  "allowed_asset_class": "us_equity",
+  "max_orders_per_day": 2000,
+  "min_order_usd": {
+    "us_equity": 1.0,
+    "crypto": 10.0
+  },
+  "fee_pct_per_order": {
+    "us_equity": 0.0,
+    "crypto": 0.25
+  },
+  "allowed_asset_classes": ["us_equity", "crypto"],
+  "stocks_only_when_market_open": true,
   "allow_options": false,
-  "allow_crypto": false,
   "allow_short": false,
   "allow_margin": false
 }
