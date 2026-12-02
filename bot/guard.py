@@ -102,9 +102,18 @@ def check_account(acct, g):
 
 
 def bot_view(acct, positions, g, open_orders=()):
-    """The bot's cash, equity and positions. Buys still open are already spent."""
+    """The bot's cash, equity and positions.
+
+    Equity is cash plus positions, nothing else: an unfilled buy is not a loss.
+    The unfilled part of open buys is only taken off `available`, the cash that
+    new buys may still spend, so the same dollars cannot be spent twice.
+    """
     cash = float(acct["cash"]) - g["offset"]
-    cash -= sum(float(o.get("notional") or 0) for o in open_orders if o.get("side") == "buy")
+    reserved = 0.0
+    for o in open_orders:
+        if o.get("side") == "buy" and o.get("notional"):
+            filled = float(o.get("filled_qty") or 0) * float(o.get("filled_avg_price") or 0)
+            reserved += max(0.0, float(o["notional"]) - filled)
     pos = {}
     value = 0.0
     for p in positions:
@@ -118,7 +127,8 @@ def bot_view(acct, positions, g, open_orders=()):
             "price": float(p["current_price"]),
         }
         value += mv
-    return {"cash": round(cash, 4), "equity": round(cash + value, 4), "positions": pos}
+    return {"cash": round(cash, 4), "available": round(cash - reserved, 4),
+            "equity": round(cash + value, 4), "positions": pos}
 
 
 # ---------------------------------------------------------------- death and milestones
@@ -204,12 +214,14 @@ def check_order(order, view, asset_info, market_open):
         if notional < minimum:
             return "under the $%.2f minimum order for %s" % (minimum, cls)
         cap = RULES.get("max_exposure_usd")
+        available = view.get("available", view["cash"])
         if cap:
             exposure = sum(p.get("market_value", 0.0) for p in view["positions"].values())
+            exposure += view["cash"] - available  # buys still being filled
             if exposure + notional > cap:
                 return "exposure $%.2f + $%.2f would exceed the $%.0f cap" % (exposure, notional, cap)
-        elif notional > view["cash"] - 0.005:
-            return "not enough of the bot's cash ($%.2f), and margin is off" % view["cash"]
+        elif notional > available - 0.005:
+            return "not enough of the bot's cash ($%.2f available), and margin is off" % available
         return None
     held = view["positions"].get(sym, {}).get("qty", 0.0)
     if held <= 0:

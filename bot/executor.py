@@ -86,7 +86,8 @@ def revalue(view, prices):
             q["unrealized_pl"] = q["market_value"] - q["cost"]
         positions[s] = q
         value += q["market_value"]
-    return {"cash": view["cash"], "equity": round(view["cash"] + value, 4), "positions": positions}
+    return {"cash": view["cash"], "available": view.get("available", view["cash"]),
+            "equity": round(view["cash"] + value, 4), "positions": positions}
 
 
 def load_ticks(keep_seconds):
@@ -230,6 +231,18 @@ def main(argv=None):
                     rows.append([round(now_s, 2), prices[s], bid, ask])
                     while rows and rows[0][0] < now_s - keep_ticks:
                         rows.pop(0)
+            if view["equity"] < rules["death_equity"]:
+                # Confirm with a fresh look at the account before anything final:
+                # account and positions are separate requests and can disagree for a moment.
+                log({"type": "death_check", "equity": view["equity"]})
+                time.sleep(2)
+                acct, pos, oo = alpaca.account(), alpaca.positions(), alpaca.open_orders()
+                base_view = guard.bot_view(acct, pos, g, oo)
+                p2, q2 = latest(symbols)
+                prices.update(p2)
+                quotes.update(q2)
+                view = revalue(base_view, prices)
+                last_poll = time.time()
             status = guard.evaluate(g, view["equity"], persist=not DRY)
             if not status.get("alive", True):
                 log({"type": "death", "reason": status.get("reason"), "equity": view["equity"]})
@@ -283,7 +296,7 @@ def main(argv=None):
                     else:
                         amount = int(o["notional"] * 100) / 100.0
                         r = alpaca.submit(sym, "buy", notional=amount)
-                        view["cash"] -= amount
+                        view["available"] = view.get("available", view["cash"]) - amount
                     sent.append(now_s)
                     today += 1
                     n_orders += 1
