@@ -1,5 +1,6 @@
 {
-  "trigger_id": "trig_01PFvEyGoY9YtXGR6CZBcCRS",
-  "name": "Trader bot strateg",
-  "schedule": "CRON_TZ=America/New_York 35 9-15 * * 1-5"
+  "trigger_id": "trig_01ApAXanUnL1QN4b3tNG4hL8",
+  "name": "Trader bot pokretač",
+  "schedule": "every 2 hours (20 */2 * * * UTC)",
+  "launcher_session": "session_01RjwX6JUFaSx3sciEjPaqPJ"
 }
