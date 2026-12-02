@@ -52,7 +52,7 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    **Smrt** dolje.
 
 2. **Lease** (prije bilo kakve izmjene datoteka):
-   `python3 -m bot.lease acquire --holder HOLDER --minutes 115`
+   `python3 -m bot.lease acquire --holder HOLDER --minutes 105`
    Ako ispiše BUSY, druga sesija trguje: završi bez commita. Ako ispiše
    „Could not push”, javi grešku u zadnjoj poruci i završi.
 
