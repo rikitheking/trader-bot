@@ -1,6 +1,9 @@
 {
   "mode": "scalp",
-  "stocks": ["SPY", "QQQ"],
+  "stocks": [
+    "SPY",
+    "QQQ"
+  ],
   "crypto": [],
   "position_fraction": 0.98,
   "entry_lookback_s": 20,
@@ -15,5 +18,6 @@
   "cooldown_s": 30,
   "max_spread_pct": 0.03,
   "flat_before_close_min": 3,
-  "no_entry_after_open_min": 5
+  "no_entry_after_open_min": 5,
+  "position_usd": 9900.0
 }

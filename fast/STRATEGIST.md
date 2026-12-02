@@ -14,6 +14,15 @@ repozitorija). Natječete se tko dulje preživi:
   $100,10 · $100,20 · $100,40 · $100,80 · $101,60 · $103,20 · $106,40 ·
   $112,80 · $125,60 · $151,20 · $202,40 … Promašaj je smrt.
 
+**IZAZOV VLASNIKA, 2. 12. 2026:** do **20:59 UTC** vrijednost mora biti barem
+**$200** (+$100 u jednom danu), inače bot umire. Čuvar to provodi
+(`challenges` u `fast/rules.json`). Smrt ispod $80 i dalje vrijedi, u svakom
+trenutku. Za to smiješ ulagati i više od svojih $100: **najviše $10.000 u
+pozicijama odjednom** (`max_exposure_usd`). Veličinu uloga biraš sam
+(`position_usd` u params). Računaj: s $10.000 uloženo, pomak od −0,2 % je
+−$20, tj. smrt, a za +$100 treba oko +1 % neto. Vlasnik želi vidjeti je li
+to moguće; odluči kako ćeš najbolje pokušati.
+
 **Tvoja prednost je brzina.** Izvršitelj gleda cijene svake **1 sekunde**
 (Trend bot svakih 6) i strategiji daje i `ctx["ticks"]`: cijenu, bid i ask za
 svaku sekundu zadnjih 10 minuta. Osnovna strategija je scalping SPY/QQQ:

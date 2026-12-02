@@ -25,7 +25,15 @@
   "stocks_only_when_market_open": true,
   "allow_options": false,
   "allow_short": false,
-  "allow_margin": false,
+  "allow_margin": true,
   "account_poll_seconds": 3,
-  "tick_history_seconds": 600
+  "tick_history_seconds": 600,
+  "max_exposure_usd": 10000.0,
+  "challenges": [
+    {
+      "name": "dnevni izazov 2026-12-02",
+      "by": "2026-12-02T20:59:00+00:00",
+      "min_equity": 200.0
+    }
+  ]
 }

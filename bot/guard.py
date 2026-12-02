@@ -146,7 +146,18 @@ def evaluate(g, equity, when=None, persist=True):
     if equity < RULES["death_equity"]:
         status.update(alive=False, died_at=iso(when),
                       reason="equity $%.4f fell below $%.2f" % (equity, RULES["death_equity"]))
-    else:
+    for ch in RULES.get("challenges", []):
+        done = status.setdefault("challenges_done", [])
+        if not status.get("alive", True) or ch["name"] in done or when < parse(ch["by"]):
+            continue
+        done.append(ch["name"])
+        passed = equity >= ch["min_equity"]
+        status.setdefault("history", []).append({"challenge": ch["name"], "required": ch["min_equity"],
+                                                 "equity": round(equity, 4), "at": iso(when), "passed": passed})
+        if not passed:
+            status.update(alive=False, died_at=iso(when),
+                          reason="%s missed: $%.4f < $%.2f by %s" % (ch["name"], equity, ch["min_equity"], ch["by"]))
+    if status.get("alive", True):
         while True:
             k = status.get("milestones_passed", 0) + 1
             if when < milestone_deadline(g, k):
@@ -192,7 +203,12 @@ def check_order(order, view, asset_info, market_open):
         minimum = RULES["min_order_usd"][cls]
         if notional < minimum:
             return "under the $%.2f minimum order for %s" % (minimum, cls)
-        if notional > view["cash"] - 0.005:
+        cap = RULES.get("max_exposure_usd")
+        if cap:
+            exposure = sum(p.get("market_value", 0.0) for p in view["positions"].values())
+            if exposure + notional > cap:
+                return "exposure $%.2f + $%.2f would exceed the $%.0f cap" % (exposure, notional, cap)
+        elif notional > view["cash"] - 0.005:
             return "not enough of the bot's cash ($%.2f), and margin is off" % view["cash"]
         return None
     held = view["positions"].get(sym, {}).get("qty", 0.0)

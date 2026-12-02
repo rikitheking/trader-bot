@@ -100,7 +100,12 @@ def decide(ctx):
             best = (s, short, trend, spread)
     if best:
         s, short, trend, spread = best
-        amount = int((ctx["cash"] - 0.01) * p.get("position_fraction", 0.98) * 100) / 100.0
+        cap = ctx["rules"].get("max_exposure_usd")
+        if cap and p.get("position_usd"):  # leverage: invest up to position_usd, within the cap
+            exposure = sum(x["market_value"] for x in ctx["positions"].values())
+            amount = int(min(p["position_usd"], cap - exposure) * 100) / 100.0
+        else:
+            amount = int((ctx["cash"] - 0.01) * p.get("position_fraction", 0.98) * 100) / 100.0
         if amount >= ctx["rules"]["min_order_usd"]["us_equity"]:
             orders.append({"symbol": s, "side": "buy", "notional": amount,
                            "reason": "scalp: %+.3f%% in %ds, %+.3f%% in %ds, spread %.3f%%" % (
