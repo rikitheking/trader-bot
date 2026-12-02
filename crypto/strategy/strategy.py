@@ -9,67 +9,75 @@ decide(ctx) returns a list of orders:
     {"symbol": "SOL/USD", "side": "sell", "qty": "all",     "reason": "..."}
 
 ctx: now, equity, cash, available (cash not tied up in open buys), positions
-{sym: {qty, market_value, avg_entry, cost, unrealized_pl, price}}, prices,
-quotes {sym: (bid, ask)}, bars {sym: [{t,o,h,l,c,v}, ...]} 1-minute bars oldest
-first, ticks {sym: [[unix_time, last, bid, ask], ...]} every ~2 s, params,
-rules, memory (kept between ticks and runs), pending (symbols with open orders).
+{sym: {qty, market_value, avg_entry, cost, unrealized_pl, price}}, prices (crypto:
+quote mid), quotes {sym: (bid, ask)}, bars (1-minute; thin pairs have few,
+often hours-old bars, so do not trust them for timing), ticks
+{sym: [[unix_time, mid, bid, ask], ...]} every ~2 s for the last 15 min,
+params, rules, memory (kept between ticks and runs), pending (open orders).
 
 Costs: 0.25% per order (about 0.5% for a buy and a sell) plus the spread, and
-at least $10 per buy. Alpaca's position cost leaves the fee out, so P&L here is
-measured against the dollars actually paid (memory["paid"]).
+at least $10 per buy. P&L is the bid value of the position against the dollars
+actually paid (memory["paid"]), so fees and spread count.
 
-Version 1 (baseline, written before the first trade): up to max_positions
-positions of about position_usd each. Buy a pair whose 1-minute fast EMA is
-over its slow EMA, whose slow EMA is rising and which rose at least
-entry_mom_pct over the last mom_minutes minutes, with a spread no wider than
-max_spread_pct; strongest momentum first, one buy per tick. Sell on
-take-profit, stop-loss, a trend turn after min_hold_min, or after max_hold_min.
+Version 2 (after the first 90 seconds: version 1 read hours-old trade prices
+and stopped out within 2 s of every buy): momentum from live quote mids in
+ctx["ticks"]. Up to max_positions positions of about position_usd. Buy a pair
+whose mid rose at least entry_mom_pct over mom_minutes, is up over
+trend_minutes and still rising over the last minute, with a spread no wider
+than max_spread_pct; strongest first, one buy per tick. Sell on take-profit,
+on stop-loss once held min_hold_s (or at once below 2x the stop), when the
+last exit_minutes fall more than exit_mom_pct, or after max_hold_min.
 """
 
 
-def ema(values, n):
-    k = 2.0 / (n + 1)
-    e = values[0]
-    for v in values[1:]:
-        e = v * k + e * (1 - k)
-    return e
+def mid(row):
+    _, price, bid, ask = row
+    return (bid + ask) / 2.0 if bid and ask else price
 
 
-def closes(ctx, sym):
-    rows = [b["c"] for b in ctx["bars"].get(sym, [])]
-    if rows and sym in ctx["prices"]:
-        rows = rows + [ctx["prices"][sym]]
-    return rows
+def change(rows, minutes, now):
+    """Percent change of the mid over the last `minutes`, or None without that much history."""
+    if not rows:
+        return None
+    target = now - minutes * 60
+    for row in reversed(rows):
+        if row[0] <= target:
+            past = mid(row)
+            return (mid(rows[-1]) / past - 1) * 100 if past else None
+    return None
 
 
 def decide(ctx):
     p = ctx["params"]
     mem = ctx["memory"]
     now = ctx["now"].timestamp()
+    ticks = ctx.get("ticks", {})
     cooldown = mem.setdefault("cooldown_until", {})
     entered = mem.setdefault("entered_at", {})
     paid = mem.setdefault("paid", {})
     if p.get("mode") == "flat":
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
 
-    fast, slow = p.get("fast", 5), p.get("slow", 20)
+    sl = p.get("stop_loss_pct", 0.8)
     orders = []
     for s, pos in ctx["positions"].items():
         basis = paid.get(s) or pos["cost"]
+        q = ctx["quotes"].get(s)
+        value = pos["qty"] * q[0] if q else pos["market_value"]  # what selling now would get
         if not basis:
             continue
-        pnl = (pos["market_value"] - basis) / basis * 100
-        held = (now - entered.get(s, now - 3600)) / 60.0
-        c = closes(ctx, s)
+        pnl = (value - basis) / basis * 100
+        held_s = now - entered.get(s, now - 3600)
+        fall = change(ticks.get(s, []), p.get("exit_minutes", 2), now)
         why = None
         if pnl >= p.get("take_profit_pct", 1.2):
             why = "take-profit %.2f%%" % pnl
-        elif pnl <= -p.get("stop_loss_pct", 0.8):
+        elif pnl <= -2 * sl or (pnl <= -sl and held_s >= p.get("min_hold_s", 60)):
             why = "stop-loss %.2f%%" % pnl
-        elif held >= p.get("max_hold_min", 60):
-            why = "time stop after %.0f min (%.2f%%)" % (held, pnl)
-        elif len(c) > slow + 2 and held >= p.get("min_hold_min", 2) and ema(c, fast) < ema(c, slow):
-            why = "trend turned down (%.2f%%)" % pnl
+        elif held_s >= 60 * p.get("max_hold_min", 60):
+            why = "time stop after %.0f min (%.2f%%)" % (held_s / 60, pnl)
+        elif fall is not None and held_s >= p.get("min_hold_s", 60) and fall <= -p.get("exit_mom_pct", 0.4):
+            why = "falling %.2f%% in %d min (%.2f%%)" % (fall, p.get("exit_minutes", 2), pnl)
         if why:
             orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": why})
             cooldown[s] = now + 60 * p.get("cooldown_min", 15)
@@ -83,26 +91,28 @@ def decide(ctx):
         return orders
 
     best = None
-    look = p.get("mom_minutes", 5)
     for s in p.get("crypto", []):
         if s in ctx["positions"] or s in ctx["pending"] or cooldown.get(s, 0) > now:
             continue
+        rows = ticks.get(s, [])
         q = ctx["quotes"].get(s)
-        c = closes(ctx, s)
-        if not q or len(c) < max(slow + 2, look + 1):
+        if not q or not rows or now - rows[-1][0] > 10:
             continue
         spread = (q[1] / q[0] - 1) * 100
         if spread > p.get("max_spread_pct", 0.25):
             continue
-        f, sl, sl_prev = ema(c, fast), ema(c, slow), ema(c[:-1], slow)
-        mom = (c[-1] / c[-1 - look] - 1) * 100
-        if f > sl and sl > sl_prev and mom >= p.get("entry_mom_pct", 0.4):
+        mom = change(rows, p.get("mom_minutes", 5), now)
+        trend = change(rows, p.get("trend_minutes", 12), now)
+        last = change(rows, 1, now)
+        if mom is None or trend is None or last is None:
+            continue  # not enough live history yet (needs trend_minutes of ticks)
+        if mom >= p.get("entry_mom_pct", 0.4) and trend > 0 and last >= 0:
             if best is None or mom > best[1]:
                 best = (s, mom, spread)
     if best:
         s, mom, spread = best
         orders.append({"symbol": s, "side": "buy", "notional": amount,
-                       "reason": "momentum %+.2f%% in %d min, spread %.3f%%" % (mom, look, spread)})
+                       "reason": "momentum %+.2f%% in %d min, spread %.3f%%" % (mom, p.get("mom_minutes", 5), spread)})
         entered[s] = now
         paid[s] = amount
     return orders

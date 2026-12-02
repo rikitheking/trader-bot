@@ -65,13 +65,21 @@ def market_data(symbols, market_open):
 
 
 def latest(symbols):
+    """Latest price and quote per symbol.
+
+    Crypto is priced at the quote's mid: the last trade of a thinly traded pair
+    can be hours old (seen: UNI/USD, SKY/USD), while the quote is live.
+    """
     prices, quotes = {}, {}
     for s, snap in alpaca.snapshots(symbols).items():
-        if snap and snap.get("latestTrade"):
-            prices[s] = float(snap["latestTrade"]["p"])
         q = (snap or {}).get("latestQuote") or {}
-        if q.get("bp") and q.get("ap"):
-            quotes[s] = (float(q["bp"]), float(q["ap"]))
+        bid, ask = float(q.get("bp") or 0), float(q.get("ap") or 0)
+        if bid and ask:
+            quotes[s] = (bid, ask)
+        if alpaca.is_crypto(s) and bid and ask:
+            prices[s] = (bid + ask) / 2.0
+        elif snap and snap.get("latestTrade"):
+            prices[s] = float(snap["latestTrade"]["p"])
     return prices, quotes
 
 
