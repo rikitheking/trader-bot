@@ -1,7 +1,10 @@
 {
   "alive": true,
-  "life": 2,
+  "born": "2026-12-02T20:22:05+00:00",
   "milestones_passed": 0,
   "history": [],
-  "note": "Drugi život: rodit će se pri prvom pravom pokretanju izvršitelja (nova genesis.json s $100)."
+  "last_check": {
+    "at": "2026-12-02T20:50:38+00:00",
+    "equity": 99.9491
+  }
 }
