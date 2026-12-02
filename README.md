@@ -1,4 +1,4 @@
-# trader-bot
+# trader-bot: Trend bot i Scalping bot
 
 Igra preživljavanja za trading bota. Bot ima virtualnih **$100** na Alpaca
 **paper** računu (lažni novac, prave cijene) i sam odlučuje kada i čime trguje:
@@ -24,19 +24,19 @@ Milestoni: tjedan 1 $100,10 · 2 $100,20 · 3 $100,40 · 4 $100,80 · 5 $101,60 
 Rastu eksponencijalno, pa je smrt ugrađena u igru. Pitanje je koliko dugo
 preživi.
 
-## Dva bota
+## Trend bot i Scalping bot
 
-| | spori (korijen repozitorija) | brzi (mapa `fast/`) |
+| | **Trend bot** (korijen repozitorija) | **Scalping bot** (mapa `fast/`) |
 | --- | --- | --- |
 | račun | Alpaca paper `PA3KCFCXB` | Alpaca paper `PA3YJ6HZV` |
 | otkucaj | svakih 6 s | svake 1 s, povijest cijena po sekundama |
 | osnovna strategija | trend na minutnim grafovima | scalping SPY/QQQ |
 | radi | 0–24 (kripto noću, ako ga strateg uključi) | samo dok je burza dionica otvorena |
-| pokretač | „Trader bot pokretač”, svaka 2 sata | „Trader bot BRZI pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku |
-| okruženje | Default | trader-bot-fast (`BOT_HOME=fast`) |
+| pokretač | „Trend bot pokretač”, svaka 2 sata | „Scalping bot pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku |
+| okruženje | Default | trader-bot-scalping (`BOT_HOME=fast`) |
 
 Pravila su ista: $100, smrt ispod $80, isti milestoni. Natječu se tko dulje
-preživi. Upute brzog stratega su u [fast/STRATEGIST.md](fast/STRATEGIST.md).
+preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md).
 
 ## Kako radi
 
@@ -83,6 +83,6 @@ okruženja (za `paper-api.alpaca.markets` i `data.alpaca.markets`).
 
 ## Zaustavljanje
 
-Reci Claudeu „stop” ili ugasi zakazani zadatak „Trader bot pokretač”.
+Reci Claudeu „stop” ili ugasi zakazane zadatke „Trend bot pokretač” i „Scalping bot pokretač”.
 Analiza i nova verzija: dnevnik, logovi i `journal/obituary.md`, pa promjene
 u strategiji ili pravilima.

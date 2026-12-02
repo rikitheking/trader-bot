@@ -1,5 +1,5 @@
 {
-  "_comment": "Pravila igre za BRZOG bota. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
+  "_comment": "Pravila igre za Scalping bota. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
   "start_equity": 100.0,
   "death_equity": 80.0,
   "milestones": {
