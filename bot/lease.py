@@ -55,10 +55,10 @@ def acquire(holder, minutes):
             return 1
         new = {"holder": holder, "acquired": guard.iso(now),
                "expires": guard.iso(now + dt.timedelta(minutes=minutes))}
-        tracked = git("ls-files", "--error-unmatch", LEASE, check=False).returncode == 0
+        tracked = git("ls-files", "--error-unmatch", guard.rel(LEASE), check=False).returncode == 0
         guard.save(LEASE, new)
-        git("add", LEASE)
-        git("commit", "-q", "-m", "lease: %s until %s" % (holder, new["expires"]))
+        git("add", guard.rel(LEASE))
+        git("commit", "-q", "-m", "lease%s: %s until %s" % (" " + guard.HOME if guard.HOME else "", holder, new["expires"]))
         push = git("push", "-q", "origin", "HEAD:refs/heads/main", check=False)
         if push.returncode == 0:
             print("ACQUIRED by %s until %s" % (holder, new["expires"]))
@@ -66,7 +66,7 @@ def acquire(holder, minutes):
         # Someone pushed first: drop our lease commit and look again.
         git("reset", "-q", "--mixed", "HEAD~1")
         if tracked:
-            git("checkout", "--", LEASE)
+            git("checkout", "--", guard.rel(LEASE))
         else:
             os.remove(guard.path(LEASE))
     print("Could not push the lease: %s" % (push.stderr.strip()[:300] if push else "?"))

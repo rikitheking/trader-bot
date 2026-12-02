@@ -20,8 +20,16 @@ class GuardError(Exception):
     pass
 
 
+HOME = os.environ.get("BOT_HOME", "").strip().strip("/")  # "fast" for the fast bot, "" for the first one
+
+
+def rel(*parts):
+    """A bot file's path relative to the repository root (rules, state, strategy, logs, journal)."""
+    return os.path.join(HOME, *parts) if HOME else os.path.join(*parts)
+
+
 def path(*parts):
-    return os.path.join(ROOT, *parts)
+    return os.path.join(ROOT, rel(*parts))
 
 
 def load(rel, default=None):
@@ -93,8 +101,10 @@ def check_account(acct, g):
         raise GuardError("the account is blocked")
 
 
-def bot_view(acct, positions, g):
+def bot_view(acct, positions, g, open_orders=()):
+    """The bot's cash, equity and positions. Buys still open are already spent."""
     cash = float(acct["cash"]) - g["offset"]
+    cash -= sum(float(o.get("notional") or 0) for o in open_orders if o.get("side") == "buy")
     pos = {}
     value = 0.0
     for p in positions:

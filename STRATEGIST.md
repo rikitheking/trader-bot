@@ -30,7 +30,8 @@ mora očekivati pomak veći od ~0,6 %.
 - **Smiješ mijenjati:** `strategy/strategy.py`, `strategy/params.json`,
   `journal/`. Strategija je tvoja: simboli, logika, parametri, učestalost.
 - **Ne smiješ mijenjati:** `rules.json`, `bot/`, `state/genesis.json`,
-  `state/status.json`. To su pravila igre i čuvar. Prijedloge piši u
+  `state/status.json` ni mapu `fast/` (drugi, brzi bot na svom računu, s
+  kojim se natječeš). To su pravila igre i čuvar. Prijedloge piši u
   `journal/wishlist.md`; odlučuje vlasnik.
 - **Smiješ koristiti:** `bot.market`, trader skillove
   (`~/.claude/skills/trader-*`), web pretragu ako je imaš.

@@ -75,6 +75,29 @@ def latest(symbols):
     return prices, quotes
 
 
+def revalue(view, prices):
+    """The view with positions valued at the latest prices (between account polls)."""
+    positions, value = {}, 0.0
+    for s, p in view["positions"].items():
+        q = dict(p)
+        if prices.get(s):
+            q["price"] = prices[s]
+            q["market_value"] = q["qty"] * prices[s]
+            q["unrealized_pl"] = q["market_value"] - q["cost"]
+        positions[s] = q
+        value += q["market_value"]
+    return {"cash": view["cash"], "equity": round(view["cash"] + value, 4), "positions": positions}
+
+
+def load_ticks(keep_seconds):
+    """Per-tick prices from the previous run, if it ended moments ago."""
+    saved = guard.load("state/ticks.json") or {}
+    if time.time() - saved.get("saved", 0) > 120:
+        return {}
+    cutoff = time.time() - keep_seconds
+    return {s: [t for t in rows if t[0] >= cutoff] for s, rows in saved.get("ticks", {}).items()}
+
+
 def fmt_qty(q):
     return ("%.9f" % q).rstrip("0").rstrip(".")
 
@@ -162,7 +185,12 @@ def main(argv=None):
     today = orders_logged_today()
     start_equity = view["equity"]
     bars, prices, quotes = {}, {}, {}
-    last_bars = last_tick_log = last_clock = 0.0
+    last_bars = last_tick_log = last_clock = last_poll = 0.0
+    poll_every = rules.get("account_poll_seconds", rules["tick_seconds"])
+    keep_ticks = rules.get("tick_history_seconds", 600)
+    ticks = load_ticks(keep_ticks)
+    force_poll = True
+    base_view, pending = view, set()
     n_orders = n_blocked = n_errors = 0
     exit_code = 0
 
@@ -173,19 +201,16 @@ def main(argv=None):
                 clock = alpaca.clock()
                 last_clock = time.time()
             market_open = bool(clock["is_open"])
-            acct = alpaca.account()
-            pos = alpaca.positions()
-            pending = {o["symbol"] for o in alpaca.open_orders()}
-            pending |= {s.replace("/", "") for s in pending}
-            view = guard.bot_view(acct, pos, g)
-            status = guard.evaluate(g, view["equity"], persist=not DRY)
-            if not status.get("alive", True):
-                log({"type": "death", "reason": status.get("reason"), "equity": view["equity"]})
-                if not DRY and pos:
-                    alpaca.close_all()
-                exit_code = 3
-                break
-            symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(view["positions"]))
+            if force_poll or time.time() - last_poll >= poll_every:
+                acct = alpaca.account()
+                pos = alpaca.positions()
+                oo = alpaca.open_orders()
+                pending = {o["symbol"] for o in oo}
+                pending |= {s.replace("/", "") for s in pending}
+                base_view = guard.bot_view(acct, pos, g, oo)
+                last_poll = time.time()
+                force_poll = False
+            symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(base_view["positions"]))
             if time.time() - last_bars >= 60:
                 bars, prices, quotes = market_data(symbols, market_open)
                 last_bars = time.time()
@@ -193,13 +218,29 @@ def main(argv=None):
                 p2, q2 = latest(symbols)
                 prices.update(p2)
                 quotes.update(q2)
+            view = revalue(base_view, prices)
+            now_s = time.time()
+            for s in symbols:
+                if s in prices:
+                    bid, ask = quotes.get(s, (None, None))
+                    rows = ticks.setdefault(s, [])
+                    rows.append([round(now_s, 2), prices[s], bid, ask])
+                    while rows and rows[0][0] < now_s - keep_ticks:
+                        rows.pop(0)
+            status = guard.evaluate(g, view["equity"], persist=not DRY)
+            if not status.get("alive", True):
+                log({"type": "death", "reason": status.get("reason"), "equity": view["equity"]})
+                if not DRY and base_view["positions"]:
+                    alpaca.close_all()
+                exit_code = 3
+                break
             ctx = {
                 "now": guard.now_utc(),
                 "market_open": market_open,
                 "minutes_to_close": ((guard.parse(clock["next_close"]) - guard.now_utc()).total_seconds() / 60.0
                                      if market_open else None),
                 "equity": view["equity"], "cash": view["cash"], "positions": view["positions"],
-                "prices": prices, "quotes": quotes, "bars": bars,
+                "prices": prices, "quotes": quotes, "bars": bars, "ticks": ticks,
                 "params": params, "rules": rules, "memory": memory, "pending": pending,
             }
             try:
@@ -244,6 +285,7 @@ def main(argv=None):
                     today += 1
                     n_orders += 1
                     pending.add(sym)
+                    force_poll = True
                     log(dict(record, type="order", id=(r or {}).get("id"), equity=view["equity"]))
                 except alpaca.AlpacaError as e:
                     n_errors += 1
@@ -261,6 +303,7 @@ def main(argv=None):
 
     if not DRY:
         guard.save("state/memory.json", memory)
+        guard.save("state/ticks.json", {"saved": time.time(), "ticks": ticks})
     acct = alpaca.account()
     pos = alpaca.positions()
     view = guard.bot_view(acct, pos, g)
