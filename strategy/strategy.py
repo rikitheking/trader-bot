@@ -77,6 +77,29 @@ def decide(ctx):
     if p.get("mode") == "flat":
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
 
+    # Lock: once equity reaches the milestone target, go to cash (the floor rises
+    # to 0.5 % under the target, so a volatile position would be deadly).
+    lock = p.get("lock_equity")
+    if lock and ctx["equity"] >= lock:
+        mem["locked"] = lock
+    if lock and mem.get("locked") == lock:
+        return [{"symbol": s, "side": "sell", "qty": "all", "reason": "target %.2f reached, locking" % lock}
+                for s in ctx["positions"] if (is_crypto(s) or ctx["market_open"])]
+
+    if p.get("mode") == "hold":
+        # Version 2: hold one volatile symbol (overnight too) until the target is touched.
+        hs = p.get("hold_symbol", "QQQ")
+        if not ctx["market_open"]:
+            return []
+        orders = [{"symbol": s, "side": "sell", "qty": "all", "reason": "rotate into %s" % hs}
+                  for s in ctx["positions"] if s != hs]
+        if orders:
+            return orders
+        amount = int((ctx["cash"] - 0.01) * p.get("position_fraction", 0.98) * 100) / 100.0
+        if amount >= ctx["rules"]["min_order_usd"]["us_equity"] and hs not in ctx["pending"]:
+            orders.append({"symbol": hs, "side": "buy", "notional": amount, "reason": "hold %s until target" % hs})
+        return orders
+
     orders = []
     for s, pos in ctx["positions"].items():
         c = cfg(p, s)

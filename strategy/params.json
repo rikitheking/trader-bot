@@ -1,12 +1,12 @@
 {
-  "mode": "trend",
+  "mode": "hold",
   "stocks": [
     "SPY",
     "QQQ"
   ],
   "crypto": [],
   "prefer_stocks_when_open": true,
-  "position_fraction": 0.98,
+  "position_fraction": 0.99,
   "stock_params": {
     "fast": 10,
     "slow": 30,
@@ -29,5 +29,7 @@
     "exit_buffer_pct": 0.1,
     "min_hold_min": 15,
     "cooldown_min": 30
-  }
+  },
+  "hold_symbol": "TQQQ",
+  "lock_equity": 101.0
 }
