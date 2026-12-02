@@ -1,0 +1,191 @@
+"""The guard: the rules of the game, which the strategy cannot change.
+
+The bot plays with a virtual $10 inside a larger Alpaca paper account. At
+genesis the guard records the account's equity minus $10 as the offset; from
+then on the bot's cash is the account's cash minus the offset, and its equity
+is that cash plus the market value of the positions. The bot must be the only
+thing trading on this paper account.
+"""
+import datetime as dt
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TICKER = re.compile(r"^[A-Z]{1,5}(\.[A-Z])?$")
+
+
+class GuardError(Exception):
+    pass
+
+
+def path(*parts):
+    return os.path.join(ROOT, *parts)
+
+
+def load(rel, default=None):
+    try:
+        with open(path(rel), encoding="utf-8") as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return default
+
+
+def save(rel, obj):
+    full = path(rel)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    tmp = full + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, full)
+
+
+RULES = load("rules.json")
+
+
+def now_utc():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def iso(t):
+    return t.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def parse(ts):
+    return dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+
+# ---------------------------------------------------------------- genesis and the bot's money
+
+def genesis():
+    return load("state/genesis.json")
+
+
+def init_genesis(acct, positions):
+    g = genesis()
+    if g:
+        return g
+    if not str(acct.get("account_number", "")).startswith("PA"):
+        raise GuardError("not a paper account")
+    if positions:
+        raise GuardError("the paper account already holds positions; genesis needs a clean account")
+    equity = float(acct["equity"])
+    g = {
+        "created_at": iso(now_utc()),
+        "account_number": acct["account_number"],
+        "account_equity_at_start": equity,
+        "offset": round(equity - RULES["start_equity"], 2),
+        "start_equity": RULES["start_equity"],
+    }
+    save("state/genesis.json", g)
+    save("state/status.json", {"alive": True, "born": g["created_at"], "milestones_passed": 0, "history": []})
+    return g
+
+
+def check_account(acct, g):
+    if acct.get("account_number") != g["account_number"]:
+        raise GuardError("wrong account %s (genesis is %s)" % (acct.get("account_number"), g["account_number"]))
+    if not str(acct["account_number"]).startswith("PA"):
+        raise GuardError("not a paper account")
+    if acct.get("trading_blocked") or acct.get("account_blocked"):
+        raise GuardError("the account is blocked")
+
+
+def bot_view(acct, positions, g):
+    cash = float(acct["cash"]) - g["offset"]
+    pos = {}
+    value = 0.0
+    for p in positions:
+        mv = float(p["market_value"])
+        pos[p["symbol"]] = {
+            "qty": float(p["qty"]),
+            "market_value": mv,
+            "avg_entry": float(p["avg_entry_price"]),
+            "cost": float(p["cost_basis"]),
+            "unrealized_pl": float(p["unrealized_pl"]),
+            "price": float(p["current_price"]),
+        }
+        value += mv
+    return {"cash": round(cash, 4), "equity": round(cash + value, 4), "positions": pos}
+
+
+# ---------------------------------------------------------------- death and milestones
+
+def milestone_required(k):
+    m = RULES["milestones"]
+    return round(RULES["start_equity"] + m["first_cents"] * (m["growth"] ** (k - 1)) / 100.0, 2)
+
+
+def milestone_deadline(g, k):
+    return parse(g["created_at"]) + dt.timedelta(days=RULES["milestones"]["period_days"] * k)
+
+
+def next_milestone(g, status):
+    k = status.get("milestones_passed", 0) + 1
+    return {"number": k, "required": milestone_required(k), "deadline": iso(milestone_deadline(g, k))}
+
+
+def evaluate(g, equity, when=None, persist=True):
+    """Apply the death rule and every milestone whose deadline has passed."""
+    status = load("state/status.json") or {"alive": True, "born": g["created_at"], "milestones_passed": 0, "history": []}
+    if not status.get("alive", True):
+        return status
+    when = when or now_utc()
+    if equity < RULES["death_equity"]:
+        status.update(alive=False, died_at=iso(when),
+                      reason="equity $%.4f fell below $%.2f" % (equity, RULES["death_equity"]))
+    else:
+        while True:
+            k = status.get("milestones_passed", 0) + 1
+            if when < milestone_deadline(g, k):
+                break
+            need = milestone_required(k)
+            entry = {"milestone": k, "required": need, "equity": round(equity, 4), "at": iso(when)}
+            if equity >= need:
+                status["milestones_passed"] = k
+                status.setdefault("history", []).append(dict(entry, passed=True))
+            else:
+                status.setdefault("history", []).append(dict(entry, passed=False))
+                status.update(alive=False, died_at=iso(when),
+                              reason="milestone %d missed: $%.4f < $%.2f" % (k, equity, need))
+                break
+    status["last_check"] = {"at": iso(when), "equity": round(equity, 4)}
+    if persist:
+        save("state/status.json", status)
+    return status
+
+
+# ---------------------------------------------------------------- orders
+
+def check_order(order, view, asset_info):
+    """None if the order may go, otherwise the reason it may not."""
+    sym = order.get("symbol") or ""
+    side = order.get("side")
+    if not TICKER.match(sym):
+        return "bad symbol %r" % sym
+    if side not in ("buy", "sell"):
+        return "bad side %r" % side
+    a = asset_info or {}
+    if a.get("class") != RULES["allowed_asset_class"] or not a.get("tradable") or a.get("status") != "active":
+        return "%s is not an active, tradable US stock or ETF" % sym
+    if side == "buy":
+        notional = order.get("notional")
+        if not isinstance(notional, (int, float)):
+            return "a buy needs a dollar amount (notional)"
+        if not a.get("fractionable"):
+            return "%s cannot be bought in fractions" % sym
+        if notional < RULES["min_order_usd"]:
+            return "under the $%.2f minimum order" % RULES["min_order_usd"]
+        if notional > view["cash"] - 0.005:
+            return "not enough of the bot's cash ($%.2f), and margin is off" % view["cash"]
+        return None
+    held = view["positions"].get(sym, {}).get("qty", 0.0)
+    if held <= 0:
+        return "nothing to sell, and short selling is off"
+    qty = order.get("qty")
+    if qty == "all":
+        return None
+    if not isinstance(qty, (int, float)) or qty <= 0 or qty > held + 1e-9:
+        return "sell quantity %r is more than the %s held (no shorts)" % (qty, held)
+    return None
