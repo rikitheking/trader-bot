@@ -35,8 +35,16 @@ def held_until(holder):
     return expires if expires > guard.now_utc() else None
 
 
+def on_main():
+    """Sessions can start on a detached HEAD; put it on a main branch that tracks origin/main."""
+    if git("symbolic-ref", "-q", "HEAD", check=False).returncode != 0:
+        git("checkout", "-q", "-B", "main")
+        git("branch", "-q", "--set-upstream-to=origin/main", "main", check=False)
+
+
 def acquire(holder, minutes):
     push = None
+    on_main()
     for _ in range(3):
         git("pull", "--rebase", "--autostash", "-q", check=False)
         now = guard.now_utc()
@@ -51,7 +59,7 @@ def acquire(holder, minutes):
         guard.save(LEASE, new)
         git("add", LEASE)
         git("commit", "-q", "-m", "lease: %s until %s" % (holder, new["expires"]))
-        push = git("push", "-q", "origin", "HEAD", check=False)
+        push = git("push", "-q", "origin", "HEAD:refs/heads/main", check=False)
         if push.returncode == 0:
             print("ACQUIRED by %s until %s" % (holder, new["expires"]))
             return 0
