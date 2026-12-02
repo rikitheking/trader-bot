@@ -1,4 +1,7 @@
 {
-  "cooldown_until": {},
+  "cooldown_until": {
+    "QQQ": 1796227922.812467,
+    "SPY": 1796227896.804598
+  },
   "entered_at": {}
 }
