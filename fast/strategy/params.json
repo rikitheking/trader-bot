@@ -21,6 +21,6 @@
   "position_usd": 9900.0,
   "challenge_mode": true,
   "target_equity": 201.0,
-  "stop_equity": 83.0,
+  "stop_equity": 82.0,
   "min_room_usd": 5.0
 }
