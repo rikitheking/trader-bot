@@ -27,6 +27,12 @@ trend_minutes and still rising over the last minute, with a spread no wider
 than max_spread_pct; strongest first, one buy per tick. Sell on take-profit,
 on stop-loss once held min_hold_s (or at once below 2x the stop), when the
 last exit_minutes fall more than exit_mom_pct, or after max_hold_min.
+
+Version 3 (18:57, first strategist session): v2 paid ~0.7% per round trip on
+0.15-0.2% spread altcoins. Now only pairs with spread <= max_spread_pct (in
+practice BTC, ETH, SOL), fewer but bigger positions, a wider stop with a
+longer min hold, and a trailing stop: once pnl has reached trail_start_pct,
+sell when it gives back trail_pct from its peak (memory["peak"]).
 """
 
 
@@ -55,6 +61,7 @@ def decide(ctx):
     cooldown = mem.setdefault("cooldown_until", {})
     entered = mem.setdefault("entered_at", {})
     paid = mem.setdefault("paid", {})
+    peak = mem.setdefault("peak", {})
     if p.get("mode") == "flat":
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
 
@@ -69,8 +76,13 @@ def decide(ctx):
         pnl = (value - basis) / basis * 100
         held_s = now - entered.get(s, now - 3600)
         fall = change(ticks.get(s, []), p.get("exit_minutes", 2), now)
+        peak[s] = max(peak.get(s, pnl), pnl)
         why = None
         if pnl >= p.get("take_profit_pct", 1.2):
+            why = "take-profit %.2f%%" % pnl
+        elif peak[s] >= p.get("trail_start_pct", 99) and pnl <= peak[s] - p.get("trail_pct", 0.35):
+            why = "trailing stop %.2f%% (peak %.2f%%)" % (pnl, peak[s])
+        elif False:
             why = "take-profit %.2f%%" % pnl
         elif pnl <= -2 * sl or (pnl <= -sl and held_s >= p.get("min_hold_s", 60)):
             why = "stop-loss %.2f%%" % pnl
@@ -83,6 +95,7 @@ def decide(ctx):
             cooldown[s] = now + 60 * p.get("cooldown_min", 15)
             entered.pop(s, None)
             paid.pop(s, None)
+            peak.pop(s, None)
 
     open_slots = p.get("max_positions", 3) - len(ctx["positions"]) + len(orders)
     money = ctx.get("available", ctx["cash"]) - 0.01
@@ -115,4 +128,5 @@ def decide(ctx):
                        "reason": "momentum %+.2f%% in %d min, spread %.3f%%" % (mom, p.get("mom_minutes", 5), spread)})
         entered[s] = now
         paid[s] = amount
+        peak.pop(s, None)
     return orders
