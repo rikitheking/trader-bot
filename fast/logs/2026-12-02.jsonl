@@ -1,0 +1,3 @@
+{"type":"genesis","offset":99900.0,"account_equity":100000.0,"t":"2026-12-02T15:35:52+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-02T15:35:53+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-02T15:36:54+00:00"}
