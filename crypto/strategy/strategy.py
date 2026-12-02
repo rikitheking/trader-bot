@@ -53,6 +53,41 @@ def change(rows, minutes, now):
     return None
 
 
+def hold(ctx, p, mem):
+    """Version 4 (23:00, 2. 12.): minute momentum and dip buying both lost in every
+    backtest (fees ~0.5% per round trip beat the minute moves), and staying in cash
+    misses the deadline for sure. So: hold the most volatile low-spread pair(s) from
+    hold_symbols {sym: weight}, sell everything once equity reaches target_equity,
+    then stay in cash until the strategist sets the next target."""
+    orders = []
+    target = p.get("target_equity")
+    if target and ctx["equity"] >= target:
+        mem["target_done"] = target
+    if target and mem.get("target_done") == target:
+        return [{"symbol": s, "side": "sell", "qty": "all",
+                 "reason": "target $%.2f reached (equity $%.2f)" % (target, ctx["equity"])}
+                for s in ctx["positions"] if s not in ctx["pending"]]
+    want = p.get("hold_symbols", {})
+    for s in ctx["positions"]:
+        if s not in want and s not in ctx["pending"]:
+            orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": "not in hold_symbols"})
+    if ctx["pending"] or orders:
+        return orders  # wait for fills before buying
+    money = ctx.get("available", ctx["cash"]) - 0.02
+    total = sum(want.values()) or 1.0
+    for s, w in want.items():
+        if s in ctx["positions"]:
+            continue
+        amount = int(min(money, ctx["equity"] * w / total) * 100) / 100.0
+        if amount >= ctx["rules"]["min_order_usd"]["crypto"]:
+            orders.append({"symbol": s, "side": "buy", "notional": amount, "reason": "hold toward $%.2f" % (target or 0)})
+            money -= amount
+    if not orders and money >= ctx["rules"]["min_order_usd"]["crypto"] and want:
+        s = max(want, key=want.get)  # top up the main holding with leftover cash
+        orders.append({"symbol": s, "side": "buy", "notional": int(money * 100) / 100.0, "reason": "top up toward $%.2f" % (target or 0)})
+    return orders
+
+
 def decide(ctx):
     p = ctx["params"]
     mem = ctx["memory"]
@@ -64,6 +99,9 @@ def decide(ctx):
     peak = mem.setdefault("peak", {})
     if p.get("mode") == "flat":
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
+
+    if p.get("mode") == "hold":
+        return hold(ctx, p, mem)
 
     sl = p.get("stop_loss_pct", 0.8)
     orders = []
@@ -124,13 +162,18 @@ def decide(ctx):
         last = change(rows, 1, now)
         if mom is None or trend is None or last is None:
             continue  # not enough live history yet (needs trend_minutes of ticks)
-        if mom >= p.get("entry_mom_pct", 0.4) and trend > 0 and last >= 0:
+        if p.get("mode") == "dip":
+            # buy a sharp drop that has stopped falling (last minute not down)
+            if mom <= -p.get("dip_pct", 0.6) and last >= p.get("rebound_pct", 0.0):
+                if best is None or mom < best[1]:
+                    best = (s, mom, spread)
+        elif mom >= p.get("entry_mom_pct", 0.4) and trend > 0 and last >= 0:
             if best is None or mom > best[1]:
                 best = (s, mom, spread)
     if best:
         s, mom, spread = best
         orders.append({"symbol": s, "side": "buy", "notional": amount,
-                       "reason": "momentum %+.2f%% in %d min, spread %.3f%%" % (mom, p.get("mom_minutes", 5), spread)})
+                       "reason": "%s %+.2f%% in %d min, spread %.3f%%" % ("dip" if p.get("mode") == "dip" else "momentum", mom, p.get("mom_minutes", 5), spread)})
         entered[s] = now
         paid[s] = amount
         peak.pop(s, None)
