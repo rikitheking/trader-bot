@@ -1,0 +1,7 @@
+{
+  "trigger_id": "trig_01LqRxAtQzHfhoPX34D48UKZ",
+  "name": "Kripto bot pokretač",
+  "schedule": "every 2 hours (57 */2 * * * UTC)",
+  "launcher_session": "session_01RjwX6JB7gwkuzZWBvdT2cv",
+  "environment": "env_01KVnwc3RYJYyB577jb7SzUk (trader-bot-crypto)"
+}
