@@ -64,7 +64,18 @@ def decide(ctx):
         held = now - entered.get(s, now - 3600)
         mom = momentum(ticks.get(s, []), p.get("exit_lookback_s", 15), now)
         why = None
+        eq = ctx["equity"]
         if closing:
+            why = "out before the close (%.3f%%)" % pnl
+        elif p.get("challenge_mode") and eq >= p.get("target_equity", 201.0):
+            why = "challenge target: equity $%.2f (%.3f%%)" % (eq, pnl)
+        elif p.get("challenge_mode") and eq <= p.get("stop_equity", 83.0):
+            why = "challenge stop: equity $%.2f (%.3f%%)" % (eq, pnl)
+        elif p.get("challenge_mode") and s not in p.get("stocks", []):
+            why = "challenge: clear %s for the all-in shot (%.3f%%)" % (s, pnl)
+        elif p.get("challenge_mode"):
+            why = None  # all-in shot: only the equity target or the equity stop end it
+        elif closing:
             why = "out before the close (%.3f%%)" % pnl
         elif pnl >= p.get("take_profit_pct", 0.08):
             why = "take-profit %.3f%%" % pnl
@@ -82,6 +93,10 @@ def decide(ctx):
         return orders
     if mtc is not None and mtc >= 390 - p.get("no_entry_after_open_min", 5):
         return orders  # the first minutes after the open are the noisiest
+
+    if p.get("challenge_mode") and (ctx["equity"] >= p.get("target_equity", 201.0) or
+                                    ctx["equity"] - p.get("stop_equity", 83.0) < p.get("min_room_usd", 5.0)):
+        return orders  # target reached, or too little room above the stop for another shot
 
     best = None
     for s in p.get("stocks", []):
