@@ -1,0 +1,5 @@
+{
+  "trigger_id": "trig_01PFvEyGoY9YtXGR6CZBcCRS",
+  "name": "Trader bot strateg",
+  "schedule": "CRON_TZ=America/New_York 35 9-15 * * 1-5"
+}
