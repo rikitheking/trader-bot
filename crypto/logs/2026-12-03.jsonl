@@ -37,3 +37,15 @@
 {"type":"tick","equity":95.6974,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.4974},"t":"2026-12-03T00:33:54+00:00"}
 {"type":"tick","equity":95.6621,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.4621},"t":"2026-12-03T00:34:54+00:00"}
 {"type":"protect","symbol":"SOL/USD","stop":61.354451,"pct":13.231,"t":"2026-12-03T00:35:40+00:00"}
+{"type":"tick","equity":95.9257,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.7257},"t":"2026-12-03T00:59:37+00:00"}
+{"type":"tick","equity":95.9277,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.7277},"t":"2026-12-03T01:00:39+00:00"}
+{"type":"tick","equity":95.929,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.729},"t":"2026-12-03T01:01:41+00:00"}
+{"type":"tick","equity":96.013,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.813},"t":"2026-12-03T01:02:43+00:00"}
+{"type":"tick","equity":96.1496,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.9496},"t":"2026-12-03T01:03:43+00:00"}
+{"type":"tick","equity":96.131,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.931},"t":"2026-12-03T01:04:45+00:00"}
+{"type":"tick","equity":96.1162,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.9162},"t":"2026-12-03T01:05:45+00:00"}
+{"type":"tick","equity":96.0924,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.8924},"t":"2026-12-03T01:06:45+00:00"}
+{"type":"tick","equity":96.0787,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.8787},"t":"2026-12-03T01:07:45+00:00"}
+{"type":"tick","equity":96.0504,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.8504},"t":"2026-12-03T01:08:45+00:00"}
+{"type":"protect","symbol":"SOL/USD","stop":61.375045,"pct":13.483,"t":"2026-12-03T01:09:07+00:00"}
+{"type":"tick","equity":96.0258,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.8258},"t":"2026-12-03T01:09:17+00:00"}
