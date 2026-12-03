@@ -26,3 +26,9 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 - **Do prvog cilja gubitak nije opasan, promašaj roka jest**: Trend bot je
   zato prešao na volatilniji TQQQ i automatski prodaje sve na cilju, da ga
   novi pod (cilj − 0,5 %) ne ubije (Trend bot).
+
+## 3. 12. 2026
+
+- **Minutni momentum i kupnja padova gube na BTC/ETH/SOL** u backtestu dana pada: −3 do −8 % dnevno,
+  0–16 % dobitnih (naknade ~0,5 % po krugu). Kad je rok blizu, a gotovina sigurno promašuje cilj,
+  manje krugova i jedna volatilna pozicija s prodajom na cilju ima veću šansu (Kripto bot).

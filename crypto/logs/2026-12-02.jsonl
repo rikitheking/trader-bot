@@ -318,3 +318,4 @@
 {"type":"tick","equity":95.3242,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.1242},"t":"2026-12-02T23:55:44+00:00"}
 {"type":"tick","equity":95.3182,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.1182},"t":"2026-12-02T23:56:46+00:00"}
 {"type":"tick","equity":95.3357,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.1357},"t":"2026-12-02T23:57:48+00:00"}
+{"type":"tick","equity":95.4468,"cash":1.2,"stocks_open":false,"positions":{"SOL/USD":94.2468},"t":"2026-12-02T23:59:03+00:00"}
