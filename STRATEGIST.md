@@ -10,7 +10,7 @@ cijene). Cilj je preživjeti što dulje:
 - **Milestone SVAKI DAN** (od 3. 12. 2026, pravilo vlasnika): do zatvaranja US
   burze (20:59 UTC) svakog radnog dana vrijednost mora doseći sljedeći cilj:
   **$101 · $102 · $104 · $108 · $116 · $132 · $164 …** (+1 %, +2 %, +4 % …
-  od starta). Promašaj roka je smrt. Prvi rok: 3. 12. u 20:59 UTC.
+  od starta). Promašaj roka je smrt. Prvi rok novog života: 7. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
 - **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i
   tada nova smrt postaje **0,5 % ispod dosegnutog cilja** ($101 → smrt ispod
   $100,50; $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema
@@ -60,6 +60,14 @@ mora očekivati pomak veći od ~0,6 %.
   0,5 %, manje od $0,30 iznad smrti, dosegnut cilj, greška naloga ili
   strategije): pogledaj zadnje retke loga i ispis `EVENT:`, odluči, pa
   nastavi. Kod 0 bez događaja: samo kratak pogled i sljedeći dio.
+
+## Štedljivost (vlasnik, 6. 12.)
+
+Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni
+budžet od $15. Kad ga potroše, nove sesije ne kreću do sutra. Zato: kratki
+pregledi, iz logova samo zadnji retci, bez ponavljanja analize bez razloga,
+backtest samo prije stvarne promjene strategije. Ne gubi vrijeme na objašnjenja:
+odluka i razlog u jednom-dva retka.
 
 ## Što smiješ, a što ne
 

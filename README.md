@@ -41,6 +41,16 @@ imaju rokove samo radnim danima, Kripto bot svaki dan. Scalping bot je u drugom 
 na $75,51 nakon izazova $200 u danu). Natječu se tko dulje preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md), a Kripto bota u
 [crypto/STRATEGIST.md](crypto/STRATEGIST.md).
 
+## Štedljivi način rada (od 6. 12.)
+
+- **Jedan pokretač za sva tri bota** („Botovi pokretač”), na Haiku 5.5 s niskim
+  razmišljanjem. Postupak je u [LAUNCHER.md](LAUNCHER.md); odluke donose skripte
+  `bot/overview.py` (komu treba sesija) i `bot/budget.py` (dnevni budžet).
+- **Stratezi na Sonnet 5.5 sa srednjim razmišljanjem.**
+- **Dnevni budžet $15** za sve sesije stratega zajedno (`budget/<datum>.json`).
+- **Rokovi se pomiču** kad bot nije mogao raditi dovoljno (`min_active_hours`:
+  4 h za botove s dionicama, 12 h za Kripto bota).
+
 ## Kako radi
 
 - **Pokretač** je Claude sesija koju zakazani zadatak budi svaka 2 sata. Ona

@@ -6,9 +6,10 @@
     "period_days": 1,
     "first_pct": 1.0,
     "growth": 2,
-    "anchor": "2026-12-02T20:59:00+00:00",
+    "anchor": "2026-12-04T20:59:00+00:00",
     "floor_below_pct": 0.5,
-    "weekdays_only": true
+    "weekdays_only": true,
+    "min_active_hours": 4.0
   },
   "tick_seconds": 1,
   "max_orders_per_minute": 10,

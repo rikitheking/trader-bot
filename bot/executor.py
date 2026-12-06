@@ -257,6 +257,7 @@ def main(argv=None):
     n_orders = n_blocked = n_errors = 0
     exit_code = 0
     event = None
+    active_s = 0.0
     passed_at_start = status.get("milestones_passed", 0)
     if not DRY and rules.get("protective_stops"):
         cancel_guard_stops()
@@ -421,9 +422,12 @@ def main(argv=None):
             exit_code = 6
             break
         time.sleep(max(0.0, rules["tick_seconds"] - (time.time() - t0)))
+        if clock.get("is_open") or params.get("crypto"):
+            active_s += time.time() - t0
 
     if not DRY:
         guard.save("state/memory.json", memory)
+        guard.add_active(active_s)
         guard.save("state/ticks.json", {"saved": time.time(), "ticks": ticks})
     acct = alpaca.account()
     pos = alpaca.positions()

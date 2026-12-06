@@ -149,9 +149,11 @@ def milestone_required(k):
     return round(RULES["start_equity"] + m["first_cents"] * (m["growth"] ** (k - 1)) / 100.0, 2)
 
 
-def milestone_deadline(g, k):
-    """Every period_days from milestones.anchor if set, else from the bot's birth."""
+def milestone_deadline(g, k, status=None):
+    """Every period_days from milestones.anchor if set, else from the bot's birth;
+    each postponement (status["postponed"]) moves it one period later."""
     m = RULES["milestones"]
+    k = k + (status or {}).get("postponed", 0)
     base = parse(m["anchor"]) if m.get("anchor") else parse(g["created_at"])
     if not m.get("weekdays_only"):
         return base + dt.timedelta(days=m["period_days"] * k)
@@ -170,7 +172,7 @@ def death_floor(status):
 
 def next_milestone(g, status):
     k = status.get("milestones_passed", 0) + 1
-    return {"number": k, "required": milestone_required(k), "deadline": iso(milestone_deadline(g, k))}
+    return {"number": k, "required": milestone_required(k), "deadline": iso(milestone_deadline(g, k, status))}
 
 
 def evaluate(g, equity, when=None, persist=True):
@@ -188,7 +190,7 @@ def evaluate(g, equity, when=None, persist=True):
         # (minus floor_below_pct) becomes the new death line.
         k = status.get("milestones_passed", 0) + 1
         need = milestone_required(k)
-        if equity < need or when >= milestone_deadline(g, k):
+        if equity < need or when >= milestone_deadline(g, k, status):
             break
         status["milestones_passed"] = k
         status["floor"] = round(need * (1 - below / 100.0), 2)
@@ -208,9 +210,19 @@ def evaluate(g, equity, when=None, persist=True):
     if status.get("alive", True):
         while True:
             k = status.get("milestones_passed", 0) + 1
-            if when < milestone_deadline(g, k):
+            if when < milestone_deadline(g, k, status):
                 break
             need = milestone_required(k)
+            min_active = RULES["milestones"].get("min_active_hours")
+            active = status.get("active_by_period", {}).get(str(k), 0.0)
+            if min_active is not None and active < min_active * 3600:
+                # The bot could not work enough before this deadline (no quota, budget or
+                # sessions): the deadline moves one period on instead of killing it.
+                status["postponed"] = status.get("postponed", 0) + 1
+                status.setdefault("active_by_period", {})[str(k)] = 0.0
+                status.setdefault("history", []).append({"milestone": k, "postponed": True, "at": iso(when),
+                                                         "active_hours": round(active / 3600, 2)})
+                continue
             entry = {"milestone": k, "required": need, "equity": round(equity, 4), "at": iso(when)}
             if equity >= need:
                 status["milestones_passed"] = k
@@ -227,6 +239,19 @@ def evaluate(g, equity, when=None, persist=True):
     if persist:
         save("state/status.json", status)
     return status
+
+
+def add_active(seconds):
+    """Record time the bot could trade, toward the next milestone (see min_active_hours)."""
+    if seconds <= 0:
+        return
+    status = load("state/status.json")
+    if not status or not status.get("alive", True):
+        return
+    k = str(status.get("milestones_passed", 0) + 1)
+    by = status.setdefault("active_by_period", {})
+    by[k] = round(by.get(k, 0.0) + seconds, 1)
+    save("state/status.json", status)
 
 
 # ---------------------------------------------------------------- orders

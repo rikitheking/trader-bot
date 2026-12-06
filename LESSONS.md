@@ -37,3 +37,16 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 - **Plan „neka sljedeća sesija u 18:30 prebaci” nije plan**: 3. 12. nijedna sesija nije radila za vrijeme burze i Trend bot je umro na rok ($101) s TQQQ-om kupljenim 40 min prije zatvaranja prethodnog dana. Vremenski ovisne odluke ugradi u `strategy.py`, ne u dnevnik (Trend bot, 1. život).
 - **Kripto bot umro na prvi cilj (+1 %)** jer je u prvim satima naknadama i lažnim stopovima izgubio ~4 %, pa je morao kockati sve na SOL (koji je pao). Kod niskog prvog cilja najveći je rizik vlastiti trošak: prvi dan trguj malo, samo BTC/ETH/SOL, i čuvaj kapital iznad ~$99,5 (Kripto bot, 1. život).
+
+## 6. 12. 2026
+
+- **Bez sesija nema trgovanja.** Od 3. 12. u 01:10 do 6. 12. u 02:20 UTC nije radila
+  nijedna sesija (najvjerojatnije istrošen tjedni limit kvote), pa su sva tri bota
+  promašila prvi rok, a da 3. 12. nisu trgovala ni minute. Od sad se rok pomiče ako
+  bot nije mogao raditi (`min_active_hours`), a sesije imaju dnevni budžet.
+- **Plan koji ovisi o vremenu ugradi u strategy.py**, ne ostavljaj ga sljedećoj sesiji
+  („u 18:30 prebaci u SOXL” nikad nije izvršen) (Trend bot).
+- **Zaštitni stop čuvara radi:** kad je SOL pao ~17 % dok nijedna sesija nije radila,
+  stop je prodao poziciju na ~−14 % (Kripto bot).
+- **Pozicija držana preko noći bez nadzora**, kupljena 40 min prije zatvaranja, odmah je
+  izgubila 1–2 % na gapu (Trend bot).
