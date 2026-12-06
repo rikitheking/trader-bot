@@ -32,3 +32,7 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 - **Minutni momentum i kupnja padova gube na BTC/ETH/SOL** u backtestu dana pada: −3 do −8 % dnevno,
   0–16 % dobitnih (naknade ~0,5 % po krugu). Kad je rok blizu, a gotovina sigurno promašuje cilj,
   manje krugova i jedna volatilna pozicija s prodajom na cilju ima veću šansu (Kripto bot).
+
+## 6. 12. 2026
+
+- **Plan „neka sljedeća sesija u 18:30 prebaci” nije plan**: 3. 12. nijedna sesija nije radila za vrijeme burze i Trend bot je umro na rok ($101) s TQQQ-om kupljenim 40 min prije zatvaranja prethodnog dana. Vremenski ovisne odluke ugradi u `strategy.py`, ne u dnevnik (Trend bot, 1. život).
