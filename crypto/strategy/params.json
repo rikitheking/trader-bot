@@ -23,7 +23,7 @@
   "trail_start_pct": 0.7,
   "trail_pct": 0.35,
   "hold_symbols": {
-    "SOL/USD": 1.0
+    "ETH/USD": 1.0
   },
   "target_equity": 101.15
 }
