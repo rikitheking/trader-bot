@@ -64,43 +64,47 @@ po trgovini i prilagodi se.
 ## Kad kripto pada (vlasnik, 6. 12.)
 
 Alpaca ne dopušta shortanje kripta. Pad možeš (1) preskočiti, tako da budeš u
-gotovini, ili (2) zaraditi kupnjom **SBIT** (ProShares UltraShort Bitcoin, −2×
-bitcoin). SBIT je ETF, pa se trguje samo dok je US burza otvorena (14:30–21:00
-UTC zimi); to je jedina dionica koju čuvar dopušta ovom botu.
+gotovini, ili (2) zaraditi na inverznom ETF-u: **SBIT** (−2× bitcoin) i **ETHD**
+(−2× ether). ETF-ovi se trguju samo dok je US burza otvorena (14:30–21:00 UTC
+zimi); to su jedine dionice koje čuvar dopušta ovom botu.
 
-To radi `bear()` u strategy.py (params `"bear"`), iznad osnovnog načina (hold
-ili momentum), koji SBIT ni ne vidi:
-- SuperTrend AI na završenim `tf`-minutnim svijećama BTC/USD daje smjer
-  (`confirm_bars`: koliko svijeća novi smjer mora izdržati, `min_score`).
-- Burza otvorena i BTC pada: prodaj sav kripto, pa SBIT za gotovinu (veličina po
-  pravilu rizika). Van iz SBIT-a kad trend okrene gore, na `stop_loss_pct`,
-  `flat_before_close_min` prije zatvaranja (s `hold_overnight` samo petkom; noćni
-  skok se tada računa kao `overnight_shock_pct`).
-- `cash_when_down`: i dok je burza zatvorena, kad BTC pada, bot je u gotovini.
-- Treba duža povijest BTC svijeća: `bars_symbols: ["BTC/USD"]`, `bars_keep` i
-  `bars_minutes` oko 3000 (za `tf` 60).
+**Hold način (verzija 6, vlasnik 6. 12.)** drži više kriptovaluta: `hold_symbols`
+`{coin: udio}`, svaka je "utor" vrijedan equity × udio. S params `"bear"` svaki
+utor prati SuperTrend AI svoje kriptovalute (`tf`-minutne svijeće, `confirm_bars`
+potvrda, `min_score`):
+- trend gore: drži kriptovalutu;
+- pad dok je burza otvorena: njen ETF iz `bear.hedges` (BTC/USD → SBIT,
+  ETH/USD → ETHD), a bez ETF-a (SOL) gotovina;
+- pad dok je burza zatvorena: kriptovaluta, ili gotovina s `cash_when_down`.
+ETF van: `flat_before_close_min` prije zatvaranja (s `hold_overnight` samo
+petkom), na `stop_loss_pct`, ili kad trend okrene gore. Kriptovaluta više od
+`rebalance_pct` % (i barem $10) od svog utora se skrati ili dopuni. Kupnje su
+odmah veličine koju pravilo rizika dopušta. Za momentum i dip način radi stari
+`bear()` (samo BTC → SBIT).
+
+Treba duža povijest svijeća za te kriptovalute: `bars_symbols` (BTC, ETH, SOL),
+`bars_keep` 3000 i `bars_minutes` oko 3060.
 
 Backtest 28. 11. – 6. 12. (BTC 59 k → 42 k, SOL −22 %), SIP podaci:
 
 | varijanta | kraj | najgore |
 |---|---|---|
-| samo hold SOL | mrtav (−22 %) | $77 |
-| tf 60, cash_when_down, SBIT samo danju | −6,5 % | $88,0 |
-| isto, tf 30 + confirm 1 | −5,8 % | $85,7 |
-| tf 60 bez cash_when_down (**postavljeno 6. 12.**, zbog roka $101) | mrtav | |
-| SBIT i preko noći (radnim danom) | −8 % do +9 % | $83–86 |
+| samo hold SOL, bez zaštite | mrtav (−22 %) | $77 |
+| 3 kriptovalute, bez zaštite | mrtav | |
+| 3 kriptovalute + SBIT/ETHD, bez `cash_when_down` (**postavljeno 6. 12.**) | mrtav (subota) | |
+| 2 kriptovalute + zaštita + `cash_when_down` | −12,6 % | $82,6 |
+| 3 kriptovalute + zaštita + `cash_when_down`, tf 60 | −9,9 % | $87,0 |
+| 3 kriptovalute + zaštita + `cash_when_down`, tf 30, confirm 1 | −8,9 % | $87,5 |
+| SOL + SBIT po BTC trendu + `cash_when_down` (verzija 5) | −6,5 % | $88,0 |
 
-Preživljava pad koji je ubio hold, ali u bočnom tržištu (28. 11. – 2. 12.)
-gubi oko 1 %/dan na prebacivanju (0,5 % naknade po krugu kripto→gotovina→kripto).
-Vlasnik je 6. 12. ostavio `cash_when_down` isključen jer je BTC u padu, a rok je $101 do 20:59 UTC.
-U padu poput onog 3.–5. 12. uključi ga. `cash_when_down` ne zarađuje: kad se bliži rok milestonea, a BTC i dalje pada,
-odluči hoćeš li ga isključiti (u gotovini bot ne može doći do cilja).
-Držanje SBIT-a preko noći donijelo je najviše u padu (+17 % i +27 % po trgovini),
-ali i −5 % noćne skokove; jedan tjedan nije dovoljan da se to odluči. Provjeri
-backtestom prije promjene: `BOT_HOME=crypto python3 -m bot.backtest --days 8
---params /tmp/x.json --symbols SBIT --stock-spread-pct 0.05`. Backtest za dionice
-sada uzima SIP svijeće (IEX ima jednu SBIT svijeću na 10–30 min, pa je kupovao
-po jučerašnjoj cijeni).
+Bez `cash_when_down` svaka varijanta umire u padu poput 3.–5. 12. Vlasnik ga je
+6. 12. ostavio isključenim samo zbog roka $101 do 20:59 UTC (BTC je tada bio u
+padu, a u gotovini bot ne može do cilja); nakon roka, ili kad pad ubrza,
+uključi ga. U bočnom tržištu zaštita gubi oko 1 %/dan na prebacivanju (0,5 %
+naknade po krugu kripto→gotovina→kripto). Provjeri backtestom prije promjene:
+`BOT_HOME=crypto python3 -m bot.backtest --days 8 --params /tmp/x.json --symbols
+SBIT ETHD --stock-spread-pct 0.05`. Backtest za dionice uzima SIP svijeće (IEX
+ima jednu SBIT svijeću na 10–30 min, pa je kupovao po jučerašnjoj cijeni).
 
 ## Indikatori (vlasnik, 6. 12.)
 

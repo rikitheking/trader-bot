@@ -1,7 +1,8 @@
 {
   "mode": "hold",
   "stocks": [
-    "SBIT"
+    "SBIT",
+    "ETHD"
   ],
   "crypto": "all",
   "exclude": [
@@ -25,20 +26,24 @@
   "trail_start_pct": 0.7,
   "trail_pct": 0.35,
   "hold_symbols": {
-    "ETH/USD": 1.0
+    "BTC/USD": 0.34,
+    "ETH/USD": 0.33,
+    "SOL/USD": 0.33
   },
   "target_equity": 101.15,
   "bars_keep": 3000,
   "bars_minutes": 3060,
   "bars_symbols": [
-    "BTC/USD"
+    "BTC/USD",
+    "ETH/USD",
+    "SOL/USD"
   ],
   "bear": {
     "symbol": "SBIT",
     "under": "BTC/USD",
-    "tf": 60,
+    "tf": 30,
     "min_score": 0,
-    "confirm_bars": 0,
+    "confirm_bars": 1,
     "stop_loss_pct": 2.0,
     "flat_before_close_min": 5,
     "no_entry_before_close_min": 30,
@@ -46,6 +51,11 @@
     "cooldown_min": 15,
     "cash_when_down": false,
     "hold_overnight": false,
-    "overnight_shock_pct": 8
-  }
+    "overnight_shock_pct": 8,
+    "hedges": {
+      "BTC/USD": "SBIT",
+      "ETH/USD": "ETHD"
+    }
+  },
+  "rebalance_pct": 25
 }

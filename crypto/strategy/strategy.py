@@ -37,6 +37,10 @@ Version 5 (6. 12., owner): earn when bitcoin falls (params "bear", see bear()).
 While the US market is open and SuperTrend AI on 5-minute BTC/USD bars points
 down, sell the crypto and hold SBIT (-2x bitcoin) until it turns up, then the
 base mode (hold / momentum) takes over again. The base mode never sees SBIT.
+
+Version 6 (6. 12., owner): hold mode keeps several coins (hold_symbols), each
+hedged by its own trend: BTC/USD -> SBIT, ETH/USD -> ETHD, coins without an
+inverse ETF -> cash (see hold()). bear() still covers the momentum and dip modes.
 """
 
 
@@ -58,37 +62,112 @@ def change(rows, minutes, now):
 
 
 def hold(ctx, p, mem):
-    """Version 4 (23:00, 2. 12.): minute momentum and dip buying both lost in every
-    backtest (fees ~0.5% per round trip beat the minute moves), and staying in cash
-    misses the deadline for sure. So: hold the most volatile low-spread pair(s) from
-    hold_symbols {sym: weight}, sell everything once equity reaches target_equity,
-    then stay in cash until the strategist sets the next target."""
-    orders = []
+    """Version 6 (6. 12., owner): hold several coins, each hedged on its own.
+
+    hold_symbols {coin: weight}: each coin is a slot worth equity * weight. With
+    params "bear" each slot follows its coin's SuperTrend AI (bear.tf-minute bars):
+    up -> hold the coin; down while the US market is open -> its inverse ETF from
+    bear.hedges (BTC/USD -> SBIT, ETH/USD -> ETHD) or cash if it has none; down while
+    the market is closed -> the coin, or cash with cash_when_down. ETFs: out
+    flat_before_close_min before the close (with hold_overnight only on Fridays), on
+    stop_loss_pct, or when the coin turns up. A coin more than rebalance_pct away from
+    its slot (and at least $10) is trimmed or topped up. Once equity reaches
+    target_equity, sell everything and stay in cash until the strategist sets the
+    next target."""
+    from bot import guard
+    pos, pending = ctx["positions"], ctx["pending"]
+    mo, mtc = ctx["market_open"], ctx["minutes_to_close"]
+    now = ctx["now"].timestamp()
     target = p.get("target_equity")
     if target and ctx["equity"] >= target:
         mem["target_done"] = target
     if target and mem.get("target_done") == target:
         return [{"symbol": s, "side": "sell", "qty": "all",
                  "reason": "target $%.2f reached (equity $%.2f)" % (target, ctx["equity"])}
-                for s in ctx["positions"] if s not in ctx["pending"]]
+                for s in pos if s not in pending and ("/" in s or mo)]
     want = p.get("hold_symbols", {})
-    for s in ctx["positions"]:
-        if s not in want and s not in ctx["pending"]:
-            orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": "not in hold_symbols"})
-    if ctx["pending"] or orders:
-        return orders  # wait for fills before buying
-    money = ctx.get("available", ctx["cash"]) - 0.02
     total = sum(want.values()) or 1.0
-    for s, w in want.items():
-        if s in ctx["positions"]:
+    b = p.get("bear") or {}
+    hedges = b.get("hedges") or ({b["under"]: b["symbol"]} if b.get("symbol") and b.get("under") else {})
+    cool = mem.setdefault("hedge_cooldown", {})
+    closing = mo and mtc is not None and mtc <= b.get("flat_before_close_min", 5) and (not b.get("hold_overnight") or friday(ctx))
+    no_entry = (not mo or mtc is None or mtc <= b.get("no_entry_before_close_min", 30)
+                or 390 - mtc < b.get("no_entry_after_open_min", 5))
+
+    plan, why = {}, {}
+    for c in want:
+        down, st = is_down(ctx, b, mem, c) if b else (False, None)
+        h = hedges.get(c)
+        if h and h in pos and not mo:
+            plan[c] = h  # the ETF cannot be sold until the open: it is this slot for now
+        elif not down:
+            plan[c] = c
+        elif mo and h and not closing and (h in pos or (not no_entry and cool.get(h, 0) <= now)):
+            plan[c] = h
+        elif b.get("cash_when_down") or (mo and not closing and not no_entry):
+            plan[c] = None  # falling with no hedge to hold: cash
+        else:
+            plan[c] = c
+        if down:
+            why[c] = "%s SuperTrend AI down (score %.1f)" % (c, st["score"])
+
+    orders = []
+    wanted = set(x for x in plan.values() if x)
+    for s, q in pos.items():
+        if s in pending or ("/" not in s and not mo):
+            continue  # ETFs trade only while the market is open
+        reason = None
+        if "/" not in s:
+            pnl = q["unrealized_pl"] / q["cost"] * 100 if q["cost"] else 0.0
+            if pnl <= -b.get("stop_loss_pct", 2.0):
+                reason = "stop-loss (%.2f%%)" % pnl
+            elif closing and s in hedges.values():
+                reason = "out before the close (%.2f%%)" % pnl
+            elif s not in wanted:
+                reason = "trend turned up (%.2f%%)" % pnl if s in hedges.values() else "not in the plan"
+            if reason:
+                cool[s] = now + 60 * b.get("cooldown_min", 15)
+        elif s not in wanted:
+            reason = why.get(s) or "not in hold_symbols"
+        if reason:
+            orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": reason})
+    if pending or orders:
+        return orders  # wait for fills before buying
+
+    band = p.get("rebalance_pct", 25) / 100.0
+    minimum = ctx["rules"]["min_order_usd"]
+    money = ctx.get("available", ctx["cash"]) - 0.02
+    risk = ctx["rules"].get("risk") or {}
+    room_risk = None
+    if risk:
+        room = ctx["equity"] - ctx.get("floor", ctx["rules"]["death_equity"])
+        room_risk = 0.95 * risk.get("max_floor_risk", 0.5) * room - sum(
+            q["market_value"] * guard.shock_pct(s, "crypto" if "/" in s else "us_equity") / 100.0 for s, q in pos.items())
+    for c, w in sorted(want.items(), key=lambda kv: -kv[1]):
+        d = plan[c]
+        if not d:
             continue
-        amount = int(min(money, ctx["equity"] * w / total) * 100) / 100.0
-        if amount >= ctx["rules"]["min_order_usd"]["crypto"]:
-            orders.append({"symbol": s, "side": "buy", "notional": amount, "reason": "hold toward $%.2f" % (target or 0)})
+        slot = ctx["equity"] * w / total
+        have = pos.get(d, {}).get("market_value", 0.0)
+        if "/" in d and have > slot * (1 + band) and have - slot >= minimum["crypto"]:
+            qty = pos[d]["qty"] * (have - slot) / have
+            orders.append({"symbol": d, "side": "sell", "qty": qty, "reason": "rebalance %s to $%.2f" % (d, slot)})
+            continue
+        if have and ("/" not in d or have >= slot * (1 - band)):
+            continue
+        amount = min(money, slot - have)
+        shock = guard.shock_pct(d, "crypto" if "/" in d else "us_equity")
+        if "/" not in d and b.get("hold_overnight"):
+            shock = max(shock, b.get("overnight_shock_pct", 8.0))
+        if room_risk is not None:  # stay inside the guard's risk rule instead of being blocked
+            amount = min(amount, max(0.0, room_risk) / (shock / 100.0))
+        amount = int(amount * 100) / 100.0
+        if amount >= minimum["crypto" if "/" in d else "us_equity"]:
+            reason = ("hold %s toward $%.2f" % (d, target or 0)) if "/" in d else "%s: %s" % (why.get(c, ""), d)
+            orders.append({"symbol": d, "side": "buy", "notional": amount, "reason": reason})
             money -= amount
-    if not orders and money >= ctx["rules"]["min_order_usd"]["crypto"] and want:
-        s = max(want, key=want.get)  # top up the main holding with leftover cash
-        orders.append({"symbol": s, "side": "buy", "notional": int(money * 100) / 100.0, "reason": "top up toward $%.2f" % (target or 0)})
+            if room_risk is not None:
+                room_risk -= amount * shock / 100.0
     return orders
 
 
@@ -104,18 +183,32 @@ def friday(ctx):
         return ctx["now"].weekday() == 4
 
 
-def btc_trend(ctx, b):
-    """SuperTrend AI on finished b["tf"]-minute bars of b["under"] (cached per bar)."""
+def coin_trend(ctx, b, coin):
+    """SuperTrend AI on finished b["tf"]-minute bars of `coin` (cached per bar)."""
     from bot import indicators as ind
-    bars = ctx["bars"].get(b.get("under", "BTC/USD"), [])
+    bars = ctx["bars"].get(coin, [])
     if len(bars) < 100:
         return None
-    key = (b.get("under", "BTC/USD"), bars[-1]["t"], len(bars), b.get("tf", 5))
+    key = (coin, bars[-1]["t"], len(bars), b.get("tf", 5))
     if key not in _ST_CACHE:
-        _ST_CACHE.clear()
+        if len(_ST_CACHE) > 30:
+            _ST_CACHE.clear()
         _ST_CACHE[key] = ind.supertrend_ai(ind.resample(bars, b.get("tf", 5)), atr_len=b.get("atr", 10),
                                            fmin=b.get("fmin", 1.0), fmax=b.get("fmax", 5.0), memory=b.get("memory", 10))
     return _ST_CACHE[key]
+
+
+def btc_trend(ctx, b):
+    return coin_trend(ctx, b, b.get("under", "BTC/USD"))
+
+
+def is_down(ctx, b, mem, coin):
+    """(down, trend): the coin's SuperTrend AI points down, with confirm_bars hysteresis."""
+    st = coin_trend(ctx, b, coin)
+    downs = mem.setdefault("trend_down", {})
+    if st and st["flip_bars"] >= b.get("confirm_bars", 0):
+        downs[coin] = not st["up"] and st["score"] >= b.get("min_score", 0)
+    return bool(st) and downs.get(coin, False), st
 
 
 def bear(ctx, p, mem):
@@ -213,6 +306,9 @@ def decide(ctx):
     peak = mem.setdefault("peak", {})
     if p.get("mode") == "flat":
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
+    if p.get("mode") == "hold":
+        return hold(ctx, p, mem)
+
     if p.get("bear"):
         extra, skip = bear(ctx, p, mem)
         if skip:
@@ -221,8 +317,6 @@ def decide(ctx):
     else:
         extra = []
 
-    if p.get("mode") == "hold":
-        return extra + hold(ctx, p, mem)
 
     sl = p.get("stop_loss_pct", 0.8)
     orders = []

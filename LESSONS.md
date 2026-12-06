@@ -60,3 +60,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
   SuperTrend AI na satnim BTC svijećama + gotovina noću + SBIT danju preživio je (−6,5 %,
   najgore $88). SuperTrend na 5-min svijećama prebacuje se prečesto: 0,5 % naknade
   po krugu pojede sve.
+- **Više kriptovaluta (6. 12.):** BTC + ETH + SOL u trećinama ne štiti od pada (sve prate
+  bitcoin): bez zaštite mrtav kao i samo SOL. S vlastitim trendom po kriptovaluti, ETF-om
+  (SBIT, ETHD) danju i gotovinom noću: −8,9 %, najgore $87,5.
