@@ -55,7 +55,11 @@
       "FNGU",
       "LABU",
       "LABD",
-      "UVXY"
+      "UVXY",
+      "QID",
+      "SDS",
+      "SBIT",
+      "DXD"
     ],
     "leveraged_mult": 3
   },

@@ -292,6 +292,9 @@ def check_order(order, view, asset_info, market_open):
     cls = a.get("class")
     if cls not in RULES["allowed_asset_classes"] or not a.get("tradable") or a.get("status") != "active":
         return "%s is not an active, tradable US stock, ETF or crypto pair" % sym
+    only = RULES.get("us_equity_only")
+    if cls == "us_equity" and only is not None and sym not in only:
+        return "%s is not allowed for this bot (stocks/ETFs allowed: %s)" % (sym, ", ".join(only))
     if cls == "us_equity" and RULES.get("stocks_only_when_market_open") and not market_open:
         return "the stock market is closed"
     otype = order.get("type", "market")

@@ -2,7 +2,9 @@
   "mode": "scalp",
   "stocks": [
     "SPY",
-    "QQQ"
+    "QQQ",
+    "SH",
+    "PSQ"
   ],
   "crypto": [],
   "position_fraction": 0.98,

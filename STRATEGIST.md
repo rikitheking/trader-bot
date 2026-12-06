@@ -61,6 +61,19 @@ mora očekivati pomak veći od ~0,6 %.
   strategije): pogledaj zadnje retke loga i ispis `EVENT:`, odluči, pa
   nastavi. Kod 0 bez događaja: samo kratak pogled i sljedeći dio.
 
+## Trgovanje kad tržište pada (vlasnik, 6. 12.)
+
+Shortanje je i dalje zabranjeno, ali pad možeš zaraditi **kupnjom inverznih
+ETF-ova**, koji rastu kad tržište pada. Gubitak je ograničen na uloženo, kao kod
+svake kupnje. Svi se mogu kupiti u dijelovima:
+- **1× suprotno:** SH (S&P 500), PSQ (Nasdaq 100), DOG (Dow)
+- **2×:** SDS (S&P 500), QID (Nasdaq 100)
+- **3×:** SPXU / SPXS (S&P 500), SQQQ (Nasdaq 100), SOXS (poluvodiči)
+
+SH i PSQ su već na popisu simbola osnovne strategije, pa ih trend logika sama
+bira kad tržište pada. Poluga ETF-ovi (2× i 3×) gube vrijednost kad se tržište
+koleba bez smjera, pa ih drži kratko. Pravilo rizika ih računa kao 3× rizičnije.
+
 ## Štedljivost (vlasnik, 6. 12.)
 
 Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni

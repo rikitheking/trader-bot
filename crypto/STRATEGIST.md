@@ -61,6 +61,14 @@ po trgovini i prilagodi se.
   strategije): pogledaj zadnje retke loga i ispis `EVENT:`, odluči, pa
   nastavi. Kod 0 bez događaja: samo kratak pogled i sljedeći dio.
 
+## Kad kripto pada (vlasnik, 6. 12.)
+
+Alpaca ne dopušta shortanje kripta. Pad možeš (1) preskočiti, tako da budeš u
+gotovini, ili (2) zaraditi kupnjom **SBIT** (ProShares UltraShort Bitcoin, −2×
+bitcoin). SBIT je ETF, pa se trguje samo dok je US burza otvorena (14:30–21:00
+UTC zimi). Dodaj ga u `"stocks"` u params ako ga želiš koristiti; to je jedina
+dionica koju čuvar dopušta ovom botu.
+
 ## Štedljivost (vlasnik, 6. 12.)
 
 Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni

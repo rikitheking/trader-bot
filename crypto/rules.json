@@ -22,7 +22,8 @@
     "crypto": 0.25
   },
   "allowed_asset_classes": [
-    "crypto"
+    "crypto",
+    "us_equity"
   ],
   "stocks_only_when_market_open": true,
   "allow_options": false,
@@ -53,7 +54,11 @@
       "FNGU",
       "LABU",
       "LABD",
-      "UVXY"
+      "UVXY",
+      "QID",
+      "SDS",
+      "SBIT",
+      "DXD"
     ],
     "leveraged_mult": 3
   },
@@ -64,5 +69,8 @@
   "maker_fee_pct_per_order": {
     "us_equity": 0.0,
     "crypto": 0.15
-  }
+  },
+  "us_equity_only": [
+    "SBIT"
+  ]
 }

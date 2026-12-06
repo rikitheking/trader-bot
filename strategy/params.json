@@ -1,8 +1,10 @@
 {
-  "mode": "hold",
+  "mode": "trend",
   "stocks": [
     "SPY",
-    "QQQ"
+    "QQQ",
+    "SH",
+    "PSQ"
   ],
   "crypto": [],
   "prefer_stocks_when_open": true,
