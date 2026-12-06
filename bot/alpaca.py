@@ -170,13 +170,18 @@ def _bars(path, symbols, params):
             return out
 
 
-def bars(symbols, start_iso, timeframe="1Min"):
-    """Bars for each symbol (stocks and crypto) since start_iso, oldest first."""
+def bars(symbols, start_iso, timeframe="1Min", feed="iex", end_iso=None):
+    """Bars for each symbol (stocks and crypto) since start_iso, oldest first.
+
+    Stocks: feed "iex" (live, but thin ETFs such as SBIT get a bar only every
+    10-30 minutes) or "sip" (every trade, free only for data at least 15 minutes old:
+    pass an end_iso before that)."""
     stocks = [s for s in symbols if not is_crypto(s)]
     pairs = [s for s in symbols if is_crypto(s)]
     out = {}
+    extra = {"end": end_iso} if end_iso else {}
     if stocks:
-        out.update(_bars("/v2/stocks/bars", stocks, {"timeframe": timeframe, "start": start_iso, "feed": "iex"}))
+        out.update(_bars("/v2/stocks/bars", stocks, dict(extra, timeframe=timeframe, start=start_iso, feed=feed)))
     if pairs:
-        out.update(_bars("/v1beta3/crypto/us/bars", pairs, {"timeframe": timeframe, "start": start_iso}))
+        out.update(_bars("/v1beta3/crypto/us/bars", pairs, dict(extra, timeframe=timeframe, start=start_iso)))
     return out

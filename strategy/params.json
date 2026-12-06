@@ -1,14 +1,14 @@
 {
-  "mode": "signals",
+  "mode": "trend",
   "stocks": [
-    "QQQ",
-    "PSQ",
     "SPY",
-    "SH"
+    "QQQ",
+    "SH",
+    "PSQ"
   ],
   "crypto": [],
   "prefer_stocks_when_open": true,
-  "position_fraction": 0.98,
+  "position_fraction": 0.99,
   "stock_params": {
     "fast": 10,
     "slow": 30,
@@ -33,27 +33,5 @@
     "cooldown_min": 30
   },
   "hold_symbol": "TQQQ",
-  "lock_equity": 101.0,
-  "pairs": [
-    [
-      "QQQ",
-      "PSQ"
-    ],
-    [
-      "SPY",
-      "SH"
-    ]
-  ],
-  "bars_minutes": 4320,
-  "bars_keep": 600,
-  "st_tf": 5,
-  "st_min_score": 3,
-  "pattern_min_rr": 1.2,
-  "use_ai": false,
-  "pattern_needs_trend": true,
-  "sig_stop_loss_pct": 0.6,
-  "flat_before_close_min": 5,
-  "no_entry_before_close_min": 15,
-  "no_entry_after_open_min": 10,
-  "cooldown_min": 10
+  "lock_equity": 101.0
 }

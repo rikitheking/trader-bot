@@ -11,8 +11,9 @@ Limit orders fill at their limit price with the maker fee if the limit is at
 or through the bid (buys) or ask (sells), otherwise they are dropped.
 
 Spreads come from the live quotes at the start (floored at --min-spread-pct).
-Limits: no queue, no slippage beyond the spread, no partial fills, IEX-only
-stock data, ticks are synthetic. Treat results as optimistic, use them to
+Stock bars are SIP (every trade, up to 16 minutes ago); orders on a symbol with
+no bar in the last 10 minutes are blocked as "stale price". Limits: no queue, no
+slippage beyond the spread, no partial fills, ticks are synthetic. Treat results as optimistic, use them to
 compare versions, not to promise money.
 """
 import argparse
@@ -26,7 +27,7 @@ from bot import alpaca, executor, guard
 
 
 def load_bars(symbols, days):
-    key = "%s-%d" % (abs(hash(",".join(sorted(symbols)))) % 10 ** 8, days)
+    key = "sip-%s-%d" % (abs(hash(",".join(sorted(symbols)))) % 10 ** 8, days)
     path = guard.path("state", "cache", "bars-%s.json" % key)
     try:
         if time.time() - os.path.getmtime(path) < 3 * 3600:
@@ -34,7 +35,9 @@ def load_bars(symbols, days):
                 return json.load(fh)
     except OSError:
         pass
-    raw = alpaca.bars(symbols, guard.iso(guard.now_utc() - dt.timedelta(days=days)))
+    # SIP: every stock trade (IEX has one SBIT bar per 10-30 min); free up to 15 min ago
+    raw = alpaca.bars(symbols, guard.iso(guard.now_utc() - dt.timedelta(days=days)), feed="sip",
+                      end_iso=guard.iso(guard.now_utc() - dt.timedelta(minutes=16)))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as fh:
         json.dump(raw, fh)
@@ -102,7 +105,7 @@ def main(argv=None):
     maker = rules.get("maker_fee_pct_per_order", fee)
     start = rules["start_equity"]
     cash, pos, memory = start, {}, {}
-    hist, ticks, last = {}, {}, {}
+    hist, ticks, last, last_t = {}, {}, {}, {}
     keep = rules.get("tick_history_seconds", 600)
     trades, blocked, fees_paid, why_blocked = [], 0, 0.0, {}
     worst, peak, max_dd = start, start, 0.0
@@ -128,6 +131,7 @@ def main(argv=None):
     for t in sorted(timeline):
         t0 = guard.parse(t)
         for s, b in timeline[t].items():
+            last_t[s] = t0.timestamp() + 59
             hist.setdefault(s, []).append({k: b[k] for k in ("t", "o", "h", "l", "c", "v")})
             hist[s] = hist[s][-params.get("bars_keep", 120):]
         for k in range(4):
@@ -152,7 +156,8 @@ def main(argv=None):
             ctx = {"now": ts, "market_open": market_open, "minutes_to_close": mtc,
                    "equity": view["equity"], "cash": cash, "available": cash, "positions": view["positions"],
                    "prices": dict(last), "quotes": {s: quote(s) for s in last}, "bars": hist, "ticks": ticks,
-                   "params": params, "rules": rules, "memory": memory, "pending": set()}
+                   "params": params, "rules": rules, "memory": memory, "pending": set(),
+                   "floor": rules["death_equity"]}
             try:
                 orders = strategy.decide(ctx) or []
             except Exception as e:
@@ -160,7 +165,9 @@ def main(argv=None):
                 return 5
             for o in orders:
                 s = o.get("symbol", "")
-                why = "no data for %s" % s if s not in last else guard.check_order(o, view, asset_info(s), market_open)
+                why = ("no data for %s" % s if s not in last else
+                       "stale price for %s" % s if now - last_t.get(s, 0) > 600 else
+                       guard.check_order(o, view, asset_info(s), market_open))
                 if why:
                     blocked += 1
                     key = why.split(":")[0][:60]

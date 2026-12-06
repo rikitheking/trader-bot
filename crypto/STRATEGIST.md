@@ -66,8 +66,40 @@ po trgovini i prilagodi se.
 Alpaca ne dopušta shortanje kripta. Pad možeš (1) preskočiti, tako da budeš u
 gotovini, ili (2) zaraditi kupnjom **SBIT** (ProShares UltraShort Bitcoin, −2×
 bitcoin). SBIT je ETF, pa se trguje samo dok je US burza otvorena (14:30–21:00
-UTC zimi). Dodaj ga u `"stocks"` u params ako ga želiš koristiti; to je jedina
-dionica koju čuvar dopušta ovom botu.
+UTC zimi); to je jedina dionica koju čuvar dopušta ovom botu.
+
+To radi `bear()` u strategy.py (params `"bear"`), iznad osnovnog načina (hold
+ili momentum), koji SBIT ni ne vidi:
+- SuperTrend AI na završenim `tf`-minutnim svijećama BTC/USD daje smjer
+  (`confirm_bars`: koliko svijeća novi smjer mora izdržati, `min_score`).
+- Burza otvorena i BTC pada: prodaj sav kripto, pa SBIT za gotovinu (veličina po
+  pravilu rizika). Van iz SBIT-a kad trend okrene gore, na `stop_loss_pct`,
+  `flat_before_close_min` prije zatvaranja (s `hold_overnight` samo petkom; noćni
+  skok se tada računa kao `overnight_shock_pct`).
+- `cash_when_down`: i dok je burza zatvorena, kad BTC pada, bot je u gotovini.
+- Treba duža povijest BTC svijeća: `bars_symbols: ["BTC/USD"]`, `bars_keep` i
+  `bars_minutes` oko 3000 (za `tf` 60).
+
+Backtest 28. 11. – 6. 12. (BTC 59 k → 42 k, SOL −22 %), SIP podaci:
+
+| varijanta | kraj | najgore |
+|---|---|---|
+| samo hold SOL | mrtav (−22 %) | $77 |
+| tf 60, cash_when_down, SBIT samo danju (**postavljeno**) | −6,5 % | $88,0 |
+| isto, tf 30 + confirm 1 | −5,8 % | $85,7 |
+| tf 60 bez cash_when_down | mrtav | |
+| SBIT i preko noći (radnim danom) | −8 % do +9 % | $83–86 |
+
+Preživljava pad koji je ubio hold, ali u bočnom tržištu (28. 11. – 2. 12.)
+gubi oko 1 %/dan na prebacivanju (0,5 % naknade po krugu kripto→gotovina→kripto).
+`cash_when_down` ne zarađuje: kad se bliži rok milestonea, a BTC i dalje pada,
+odluči hoćeš li ga isključiti (u gotovini bot ne može doći do cilja).
+Držanje SBIT-a preko noći donijelo je najviše u padu (+17 % i +27 % po trgovini),
+ali i −5 % noćne skokove; jedan tjedan nije dovoljan da se to odluči. Provjeri
+backtestom prije promjene: `BOT_HOME=crypto python3 -m bot.backtest --days 8
+--params /tmp/x.json --symbols SBIT --stock-spread-pct 0.05`. Backtest za dionice
+sada uzima SIP svijeće (IEX ima jednu SBIT svijeću na 10–30 min, pa je kupovao
+po jučerašnjoj cijeni).
 
 ## Indikatori (vlasnik, 6. 12.)
 
@@ -84,10 +116,15 @@ skripti s TradingViewa:
   izvedba, nije identična originalu).
 
 Trebaju dulju povijest svijeća: u params postavi `"bars_minutes": 4320` i
-`"bars_keep": 600`. Backtest Trend bota na 6 dana (30. 11. – 4. 12.): stari trend
-−3,1 %, SuperTrend AI + uzorci +1,8 % (19 trgovina, 74 % dobitnih), s AI filtrom
-+0,6 %. Uzorak je mali; provjeri backtestom prije nego što ih uključiš ili
-promijeniš.
+`"bars_keep": 600` (ili `bars_symbols` da samo neki simboli dobiju dugu povijest).
+`resample` grupira po satu (:00, :05 ...) i izostavlja svijeću koja još traje.
+
+Backtest Trend bota na 6 dana (30. 11. – 4. 12.) na SIP podacima: stari trend
+−0,7 %, SuperTrend AI + uzorci (`"mode": "signals"`) −2,7 %. Prvi izračun (+1,8 %)
+bio je na IEX svijećama, gdje PSQ, SH i SBIT imaju rupe od 10–30 minuta, pa je
+backtest kupovao po zastarjeloj cijeni. Kripto bot koristi SuperTrend AI na
+satnim BTC svijećama za SBIT (vidi gore). Provjeri backtestom prije nego što ih
+uključiš ili promijeniš.
 
 ## Štedljivost (vlasnik, 6. 12.)
 

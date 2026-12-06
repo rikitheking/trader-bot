@@ -14,18 +14,38 @@ published formula closely. The pattern scanner uses our own default thresholds
 compact softmax classifier with the same inputs and outputs as the original,
 not its Conv1D network. All three use confirmed bars only.
 """
+import datetime as _dt
 import math
 
 
 # ---------------------------------------------------------------- basics
 
-def resample(bars, minutes):
-    """Group 1-minute bars into `minutes`-minute bars (by bar order, not clock)."""
-    out = []
-    for i in range(0, len(bars) - len(bars) % minutes, minutes):
-        grp = bars[i:i + minutes]
-        out.append({"t": grp[0]["t"], "o": grp[0]["o"], "h": max(b["h"] for b in grp),
-                    "l": min(b["l"] for b in grp), "c": grp[-1]["c"], "v": sum(b.get("v", 0) for b in grp)})
+def _minute(t):
+    if isinstance(t, (int, float)):
+        return int(t // 60)
+    return int(_dt.datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() // 60)
+
+
+def resample(bars, minutes, closed_only=True):
+    """Group 1-minute bars into clock-aligned `minutes`-minute bars (:00, :05, ...).
+
+    The groups stay put as the bar window slides (grouping by bar order shifted every
+    group each minute). With closed_only the last group is left out until its last
+    minute has arrived, so signals use finished bars only."""
+    if minutes <= 1:
+        return list(bars)
+    out, key = [], None
+    for b in bars:
+        k = _minute(b["t"]) // minutes
+        if k != key:
+            out.append({"t": b["t"], "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "v": b.get("v", 0)})
+            key = k
+        else:
+            g = out[-1]
+            g["h"], g["l"], g["c"] = max(g["h"], b["h"]), min(g["l"], b["l"]), b["c"]
+            g["v"] += b.get("v", 0)
+    if closed_only and out and (_minute(bars[-1]["t"]) + 1) % minutes:
+        out.pop()
     return out
 
 

@@ -50,7 +50,13 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
   stop je prodao poziciju na ~−14 % (Kripto bot).
 - **Pozicija držana preko noći bez nadzora**, kupljena 40 min prije zatvaranja, odmah je
   izgubila 1–2 % na gapu (Trend bot).
-- **Indikatori s TradingViewa (6. 12.):** u backtestu Trend bota na 6 dana SuperTrend AI +
-  proboji uzoraka dali su +1,8 % prema −3,1 % starog trenda. AI filtar je smanjio broj
-  trgovina i rezultat (+0,6 %). Ulaz na proboj koji je već dotaknuo cilj gubi spread:
-  ulazi samo ako je ostalo barem pola puta do cilja.
+- **Indikatori s TradingViewa (6. 12.):** na IEX svijećama SuperTrend AI + proboji uzoraka
+  izgledali su +1,8 % prema −3,1 % starog trenda, ali na SIP svijećama (svaka trgovina)
+  ispalo je −2,7 % prema −0,7 %. IEX ima rupe od 10–30 min za PSQ, SH i SBIT, pa je
+  backtest kupovao po zastarjeloj cijeni. Backtest sada uzima SIP i blokira naloge na
+  simbolu bez svijeće u zadnjih 10 min. Ulaz na proboj koji je već dotaknuo cilj gubi
+  spread: ulazi samo ako je ostalo barem pola puta do cilja.
+- **Kripto u padu (6. 12.):** BTC 59 k → 42 k u 5 dana. Držanje SOL-a je umrlo (−22 %);
+  SuperTrend AI na satnim BTC svijećama + gotovina noću + SBIT danju preživio je (−6,5 %,
+  najgore $88). SuperTrend na 5-min svijećama prebacuje se prečesto: 0,5 % naknade
+  po krugu pojede sve.

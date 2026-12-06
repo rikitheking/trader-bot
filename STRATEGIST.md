@@ -89,12 +89,17 @@ skripti s TradingViewa:
   izvedba, nije identična originalu).
 
 Trebaju dulju povijest svijeća: u params postavi `"bars_minutes": 4320` i
-`"bars_keep": 600`. Backtest Trend bota na 6 dana (30. 11. – 4. 12.): stari trend
-−3,1 %, SuperTrend AI + uzorci +1,8 % (19 trgovina, 74 % dobitnih), s AI filtrom
-+0,6 %. Uzorak je mali; provjeri backtestom prije nego što ih uključiš ili
-promijeniš.
+`"bars_keep": 600` (ili `bars_symbols` da samo neki simboli dobiju dugu povijest).
+`resample` grupira po satu (:00, :05 ...) i izostavlja svijeću koja još traje.
 
-Trend bot već radi u načinu `"mode": "signals"` (vidi `decide_signals` u strategy.py), bez AI filtra (`"use_ai": false`).
+Backtest Trend bota na 6 dana (30. 11. – 4. 12.) na SIP podacima: stari trend
+−0,7 %, SuperTrend AI + uzorci (`"mode": "signals"`) −2,7 %. Prvi izračun (+1,8 %)
+bio je na IEX svijećama, gdje PSQ, SH i SBIT imaju rupe od 10–30 minuta, pa je
+backtest kupovao po zastarjeloj cijeni. Kripto bot koristi SuperTrend AI na
+satnim BTC svijećama za SBIT (vidi gore). Provjeri backtestom prije nego što ih
+uključiš ili promijeniš.
+
+Trend bot je vraćen na `"mode": "trend"` (6. 12.); `"mode": "signals"` (vidi `decide_signals` u strategy.py) je spreman ako ga backtest opravda.
 
 ## Štedljivost (vlasnik, 6. 12.)
 

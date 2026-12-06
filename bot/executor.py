@@ -57,20 +57,23 @@ def load_strategy():
     return mod
 
 
-def market_data(symbols, market_open, minutes=None, keep=None):
+def market_data(symbols, market_open, minutes=None, keep=None, long_symbols=None):
     """1-minute bars (the last `keep` per symbol, default 120, fetched over `minutes`)
     and the latest trade and quote, stocks and crypto. Strategies that need more
-    history set params bars_minutes / bars_keep."""
+    history set params bars_minutes / bars_keep, and bars_symbols to fetch that much
+    only for the symbols that need it (the bars are re-fetched every minute)."""
     now = guard.now_utc()
     keep = keep or 120
-    pairs = [s for s in symbols if alpaca.is_crypto(s)]
-    stocks = [s for s in symbols if not alpaca.is_crypto(s)]
+    longs = set(symbols) if not long_symbols else set(symbols) & set(long_symbols)
     raw = {}
-    if pairs:
-        raw.update(alpaca.bars(pairs, guard.iso(now - dt.timedelta(minutes=minutes or 150))))
-    if stocks:
-        back = dt.timedelta(minutes=minutes) if minutes else (dt.timedelta(minutes=150) if market_open else dt.timedelta(days=5))
-        raw.update(alpaca.bars(stocks, guard.iso(now - back)))
+    for group, mins in ((sorted(longs), minutes), (sorted(set(symbols) - longs), None)):
+        pairs = [s for s in group if alpaca.is_crypto(s)]
+        stocks = [s for s in group if not alpaca.is_crypto(s)]
+        if pairs:
+            raw.update(alpaca.bars(pairs, guard.iso(now - dt.timedelta(minutes=mins or 150))))
+        if stocks:
+            back = dt.timedelta(minutes=mins) if mins else (dt.timedelta(minutes=150) if market_open else dt.timedelta(days=5))
+            raw.update(alpaca.bars(stocks, guard.iso(now - back)))
     bars = {s: [{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in rows][-keep:] for s, rows in raw.items()}
     prices, quotes = latest(symbols)
     return bars, prices, quotes
@@ -80,7 +83,8 @@ def latest(symbols):
     """Latest price and quote per symbol.
 
     Crypto is priced at the quote's mid: the last trade of a thinly traded pair
-    can be hours old (seen: UNI/USD, SKY/USD), while the quote is live.
+    can be hours old (seen: UNI/USD, SKY/USD), while the quote is live. So are
+    stocks whose last IEX trade is over 2 minutes old, if the spread is under 1%.
     """
     prices, quotes = {}, {}
     for s, snap in alpaca.snapshots(symbols).items():
@@ -88,10 +92,15 @@ def latest(symbols):
         bid, ask = float(q.get("bp") or 0), float(q.get("ap") or 0)
         if bid and ask:
             quotes[s] = (bid, ask)
-        if alpaca.is_crypto(s) and bid and ask:
-            prices[s] = (bid + ask) / 2.0
-        elif snap and snap.get("latestTrade"):
-            prices[s] = float(snap["latestTrade"]["p"])
+        trade = (snap or {}).get("latestTrade") or {}
+        try:
+            trade_age = (guard.now_utc() - guard.parse(trade["t"])).total_seconds()
+        except (KeyError, TypeError, ValueError):
+            trade_age = 1e9
+        if bid and ask and (alpaca.is_crypto(s) or (trade_age > 120 and ask / bid - 1 < 0.01)):
+            prices[s] = (bid + ask) / 2.0  # thin stocks (SBIT on IEX): the last trade can be 30 min old
+        elif trade.get("p"):
+            prices[s] = float(trade["p"])
     return prices, quotes
 
 
@@ -292,7 +301,8 @@ def main(argv=None):
                 force_poll = False
             symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(base_view["positions"]))
             if time.time() - last_bars >= 60:
-                bars, prices, quotes = market_data(symbols, market_open, params.get("bars_minutes"), params.get("bars_keep"))
+                bars, prices, quotes = market_data(symbols, market_open, params.get("bars_minutes"), params.get("bars_keep"),
+                                                     params.get("bars_symbols"))
                 last_bars = time.time()
             else:
                 p2, q2 = latest(symbols)
@@ -349,6 +359,7 @@ def main(argv=None):
                 "available": view.get("available", view["cash"]),
                 "prices": prices, "quotes": quotes, "bars": bars, "ticks": ticks,
                 "params": params, "rules": rules, "memory": memory, "pending": pending,
+                "floor": view.get("floor", rules["death_equity"]),
             }
             try:
                 orders = strategy.decide(ctx) or []

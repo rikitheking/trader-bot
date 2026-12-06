@@ -33,6 +33,10 @@ Version 3 (18:57, first strategist session): v2 paid ~0.7% per round trip on
 practice BTC, ETH, SOL), fewer but bigger positions, a wider stop with a
 longer min hold, and a trailing stop: once pnl has reached trail_start_pct,
 sell when it gives back trail_pct from its peak (memory["peak"]).
+Version 5 (6. 12., owner): earn when bitcoin falls (params "bear", see bear()).
+While the US market is open and SuperTrend AI on 5-minute BTC/USD bars points
+down, sell the crypto and hold SBIT (-2x bitcoin) until it turns up, then the
+base mode (hold / momentum) takes over again. The base mode never sees SBIT.
 """
 
 
@@ -88,6 +92,116 @@ def hold(ctx, p, mem):
     return orders
 
 
+_ST_CACHE = {}
+
+
+def friday(ctx):
+    """True on a Friday in New York (SBIT is shut for the weekend, bitcoin is not)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return ctx["now"].astimezone(ZoneInfo("America/New_York")).weekday() == 4
+    except Exception:
+        return ctx["now"].weekday() == 4
+
+
+def btc_trend(ctx, b):
+    """SuperTrend AI on finished b["tf"]-minute bars of b["under"] (cached per bar)."""
+    from bot import indicators as ind
+    bars = ctx["bars"].get(b.get("under", "BTC/USD"), [])
+    if len(bars) < 100:
+        return None
+    key = (b.get("under", "BTC/USD"), bars[-1]["t"], len(bars), b.get("tf", 5))
+    if key not in _ST_CACHE:
+        _ST_CACHE.clear()
+        _ST_CACHE[key] = ind.supertrend_ai(ind.resample(bars, b.get("tf", 5)), atr_len=b.get("atr", 10),
+                                           fmin=b.get("fmin", 1.0), fmax=b.get("fmax", 5.0), memory=b.get("memory", 10))
+    return _ST_CACHE[key]
+
+
+def bear(ctx, p, mem):
+    """Version 5: params["bear"] = {"symbol": "SBIT", "under": "BTC/USD", "tf": 5,
+    "min_score": 0, "stop_loss_pct": 2.0, "flat_before_close_min": 5,
+    "no_entry_before_close_min": 30, "no_entry_after_open_min": 5,
+    "cooldown_min": 15, "cash_when_down": false, "hold_overnight": false,
+    "confirm_bars": 0, "overnight_shock_pct": 8}.
+
+    Returns (orders, skip_base). While the market is open and SuperTrend AI on BTC
+    points down (score >= min_score, held for confirm_bars finished bars): sell every crypto position, then buy SBIT
+    with the cash (sized to the guard's risk rule). Sell SBIT when the trend turns
+    up, on stop_loss_pct, flat_before_close_min before the close (with hold_overnight
+    only on Fridays: SBIT is shut for the weekend while bitcoin trades on), or when
+    the hold target is reached. With cash_when_down the crypto is also sold while the
+    market is closed and BTC points down (cash instead of SBIT)."""
+    from bot import guard
+    b = p["bear"]
+    sym = b.get("symbol", "SBIT")
+    st = btc_trend(ctx, b)
+    now = ctx["now"].timestamp()
+    pos, pending = ctx["positions"], ctx["pending"]
+    mtc = ctx["minutes_to_close"]
+    if st and st["flip_bars"] >= b.get("confirm_bars", 0):  # hysteresis: a new side must hold confirm_bars bars
+        mem["btc_down"] = not st["up"] and st["score"] >= b.get("min_score", 0)
+    down = bool(st) and mem.get("btc_down", False)
+    held = pos.get(sym)
+    target = p.get("target_equity") if p.get("mode") == "hold" else None
+    target_hit = bool(target) and (ctx["equity"] >= target or mem.get("target_done") == target)
+    crypto = [s for s in pos if "/" in s]
+    sell_crypto = [{"symbol": s, "side": "sell", "qty": "all", "reason": "BTC SuperTrend AI down (score %.1f)" % st["score"]}
+                   for s in crypto if s not in pending] if st else []
+
+    if not ctx["market_open"]:
+        mem["bear_on"] = False
+        if b.get("cash_when_down") and down and not target_hit:
+            return sell_crypto, True
+        return [], False
+    if held and sym in pending:
+        return [], True  # an SBIT order is still filling
+    if held:
+        pnl = held["unrealized_pl"] / held["cost"] * 100 if held["cost"] else 0.0
+        why = None
+        if target_hit:
+            why = "target $%.2f reached" % target
+        elif mtc is not None and mtc <= b.get("flat_before_close_min", 5) and (not b.get("hold_overnight") or friday(ctx)):
+            why = "out before the close" + (" (weekend)" if b.get("hold_overnight") else "")
+        elif st and not down:
+            why = "BTC SuperTrend AI turned up"
+        elif pnl <= -b.get("stop_loss_pct", 2.0):
+            why = "stop-loss"
+        if why:
+            mem["bear_on"] = False
+            mem["bear_cooldown"] = now + 60 * b.get("cooldown_min", 15)
+            return [{"symbol": sym, "side": "sell", "qty": "all", "reason": "%s (%.2f%%)" % (why, pnl)}], not target_hit
+        mem["bear_on"] = True
+    elif mem.get("bear_on") and not down:
+        mem["bear_on"] = False
+    elif not mem.get("bear_on") and down and not target_hit and mtc is not None:
+        since_open = 390 - mtc
+        if (mtc > b.get("no_entry_before_close_min", 30) and since_open >= b.get("no_entry_after_open_min", 5)
+                and mem.get("bear_cooldown", 0) <= now):
+            mem["bear_on"] = True
+    if not mem.get("bear_on"):
+        if b.get("cash_when_down") and down and not target_hit:
+            return sell_crypto, True
+        return [], False
+    if crypto or pending:
+        return sell_crypto, True  # first out of crypto, then SBIT once the sells have filled
+    if held:
+        return [], True
+    risk = ctx["rules"].get("risk") or {}
+    money = ctx.get("available", ctx["cash"]) - 0.02
+    if risk:
+        room = ctx["equity"] - ctx.get("floor", ctx["rules"]["death_equity"])
+        shock = guard.shock_pct(sym, "us_equity")
+        if b.get("hold_overnight"):  # overnight bitcoin moves hit SBIT as a gap at the open
+            shock = max(shock, b.get("overnight_shock_pct", 8.0))
+        money = min(money, 0.95 * risk.get("max_floor_risk", 0.5) * room / (shock / 100.0))
+    amount = int(money * 100) / 100.0
+    if amount < ctx["rules"]["min_order_usd"]["us_equity"]:
+        return [], True
+    return [{"symbol": sym, "side": "buy", "notional": amount,
+             "reason": "BTC SuperTrend AI down (score %.1f, factor %.1f): %s" % (st["score"], st["factor"], sym)}], True
+
+
 def decide(ctx):
     p = ctx["params"]
     mem = ctx["memory"]
@@ -99,9 +213,16 @@ def decide(ctx):
     peak = mem.setdefault("peak", {})
     if p.get("mode") == "flat":
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
+    if p.get("bear"):
+        extra, skip = bear(ctx, p, mem)
+        if skip:
+            return extra
+        ctx = dict(ctx, positions={s: v for s, v in ctx["positions"].items() if "/" in s})
+    else:
+        extra = []
 
     if p.get("mode") == "hold":
-        return hold(ctx, p, mem)
+        return extra + hold(ctx, p, mem)
 
     sl = p.get("stop_loss_pct", 0.8)
     orders = []
@@ -144,7 +265,7 @@ def decide(ctx):
     money = ctx.get("available", ctx["cash"]) - 0.01
     amount = int(min(p.get("position_usd", 32.0), money) * 100) / 100.0
     if open_slots <= 0 or amount < ctx["rules"]["min_order_usd"]["crypto"]:
-        return orders
+        return extra + orders
 
     best = None
     for s in p.get("crypto", []):
@@ -177,4 +298,4 @@ def decide(ctx):
         entered[s] = now
         paid[s] = amount
         peak.pop(s, None)
-    return orders
+    return extra + orders

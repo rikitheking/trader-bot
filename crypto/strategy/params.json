@@ -1,6 +1,8 @@
 {
   "mode": "hold",
-  "stocks": [],
+  "stocks": [
+    "SBIT"
+  ],
   "crypto": "all",
   "exclude": [
     "USDC/USD",
@@ -25,5 +27,25 @@
   "hold_symbols": {
     "ETH/USD": 1.0
   },
-  "target_equity": 101.15
+  "target_equity": 101.15,
+  "bars_keep": 3000,
+  "bars_minutes": 3060,
+  "bars_symbols": [
+    "BTC/USD"
+  ],
+  "bear": {
+    "symbol": "SBIT",
+    "under": "BTC/USD",
+    "tf": 60,
+    "min_score": 0,
+    "confirm_bars": 0,
+    "stop_loss_pct": 2.0,
+    "flat_before_close_min": 5,
+    "no_entry_before_close_min": 30,
+    "no_entry_after_open_min": 5,
+    "cooldown_min": 15,
+    "cash_when_down": true,
+    "hold_overnight": false,
+    "overnight_shock_pct": 8
+  }
 }
