@@ -187,7 +187,9 @@ def decide_signals(ctx):
         under, long_under = t.get("under"), t.get("long_under", True)
         pnl = pos["unrealized_pl"] / pos["cost"] * 100 if pos["cost"] else 0.0
         why = None
-        if mtc is not None and mtc <= p.get("flat_before_close_min", 5):
+        if s not in trades:  # bought by another mode (e.g. the old trend TQQQ): it would block entries all day
+            why = "not a signals position (%.2f%%)" % pnl
+        elif mtc is not None and mtc <= p.get("flat_before_close_min", 5):
             why = "out before the close (%.2f%%)" % pnl
         elif pnl <= -p.get("sig_stop_loss_pct", 0.6):
             why = "stop-loss %.2f%%" % pnl
