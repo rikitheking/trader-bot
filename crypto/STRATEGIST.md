@@ -85,14 +85,15 @@ Backtest 28. 11. – 6. 12. (BTC 59 k → 42 k, SOL −22 %), SIP podaci:
 | varijanta | kraj | najgore |
 |---|---|---|
 | samo hold SOL | mrtav (−22 %) | $77 |
-| tf 60, cash_when_down, SBIT samo danju (**postavljeno**) | −6,5 % | $88,0 |
+| tf 60, cash_when_down, SBIT samo danju | −6,5 % | $88,0 |
 | isto, tf 30 + confirm 1 | −5,8 % | $85,7 |
-| tf 60 bez cash_when_down | mrtav | |
+| tf 60 bez cash_when_down (**postavljeno 6. 12.**, zbog roka $101) | mrtav | |
 | SBIT i preko noći (radnim danom) | −8 % do +9 % | $83–86 |
 
 Preživljava pad koji je ubio hold, ali u bočnom tržištu (28. 11. – 2. 12.)
 gubi oko 1 %/dan na prebacivanju (0,5 % naknade po krugu kripto→gotovina→kripto).
-`cash_when_down` ne zarađuje: kad se bliži rok milestonea, a BTC i dalje pada,
+Vlasnik je 6. 12. ostavio `cash_when_down` isključen jer je BTC u padu, a rok je $101 do 20:59 UTC.
+U padu poput onog 3.–5. 12. uključi ga. `cash_when_down` ne zarađuje: kad se bliži rok milestonea, a BTC i dalje pada,
 odluči hoćeš li ga isključiti (u gotovini bot ne može doći do cilja).
 Držanje SBIT-a preko noći donijelo je najviše u padu (+17 % i +27 % po trgovini),
 ali i −5 % noćne skokove; jedan tjedan nije dovoljan da se to odluči. Provjeri
