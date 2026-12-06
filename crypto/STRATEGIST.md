@@ -69,6 +69,26 @@ bitcoin). SBIT je ETF, pa se trguje samo dok je US burza otvorena (14:30–21:00
 UTC zimi). Dodaj ga u `"stocks"` u params ako ga želiš koristiti; to je jedina
 dionica koju čuvar dopušta ovom botu.
 
+## Indikatori (vlasnik, 6. 12.)
+
+`bot/indicators.py` sadrži tri indikatora, prepisana u Python prema javnim opisima
+skripti s TradingViewa:
+- `supertrend_ai(bars)`: SuperTrend AI (Clustering) [LuxAlgo]. Smjer (`up`), trailing stop,
+  prilagođeni faktor i ocjena 0–10; najbolje na 5-minutnim svijećama
+  (`resample(bars, 5)`).
+- `patterns(bars)`: Pattern Scanner [AI AlgoCode]. Dvostruki i trostruki vrh i dno,
+  glava i ramena, s probojem vrata i razinama ulaz/stop/TP1/TP2 (min R:R 1,2 prema
+  TP2). Klinovi nisu uključeni.
+- `ai_trend(bars, key=sym)`: AI Trend Detector [NeuraLib]. Vjerojatnost rasta,
+  mirovanja i pada iz malog modela učenog na zadnjih 300 svijeća (vlastita
+  izvedba, nije identična originalu).
+
+Trebaju dulju povijest svijeća: u params postavi `"bars_minutes": 4320` i
+`"bars_keep": 600`. Backtest Trend bota na 6 dana (30. 11. – 4. 12.): stari trend
+−3,1 %, SuperTrend AI + uzorci +1,8 % (19 trgovina, 74 % dobitnih), s AI filtrom
++0,6 %. Uzorak je mali; provjeri backtestom prije nego što ih uključiš ili
+promijeniš.
+
 ## Štedljivost (vlasnik, 6. 12.)
 
 Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni

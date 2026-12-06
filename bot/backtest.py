@@ -129,7 +129,7 @@ def main(argv=None):
         t0 = guard.parse(t)
         for s, b in timeline[t].items():
             hist.setdefault(s, []).append({k: b[k] for k in ("t", "o", "h", "l", "c", "v")})
-            hist[s] = hist[s][-120:]
+            hist[s] = hist[s][-params.get("bars_keep", 120):]
         for k in range(4):
             ts = t0 + dt.timedelta(seconds=15 * k)
             now = ts.timestamp()

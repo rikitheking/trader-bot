@@ -57,18 +57,21 @@ def load_strategy():
     return mod
 
 
-def market_data(symbols, market_open):
-    """1-minute bars (last 120 per symbol) and the latest trade and quote, stocks and crypto."""
+def market_data(symbols, market_open, minutes=None, keep=None):
+    """1-minute bars (the last `keep` per symbol, default 120, fetched over `minutes`)
+    and the latest trade and quote, stocks and crypto. Strategies that need more
+    history set params bars_minutes / bars_keep."""
     now = guard.now_utc()
+    keep = keep or 120
     pairs = [s for s in symbols if alpaca.is_crypto(s)]
     stocks = [s for s in symbols if not alpaca.is_crypto(s)]
     raw = {}
     if pairs:
-        raw.update(alpaca.bars(pairs, guard.iso(now - dt.timedelta(minutes=150))))
+        raw.update(alpaca.bars(pairs, guard.iso(now - dt.timedelta(minutes=minutes or 150))))
     if stocks:
-        back = dt.timedelta(minutes=150) if market_open else dt.timedelta(days=5)
+        back = dt.timedelta(minutes=minutes) if minutes else (dt.timedelta(minutes=150) if market_open else dt.timedelta(days=5))
         raw.update(alpaca.bars(stocks, guard.iso(now - back)))
-    bars = {s: [{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in rows][-120:] for s, rows in raw.items()}
+    bars = {s: [{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in rows][-keep:] for s, rows in raw.items()}
     prices, quotes = latest(symbols)
     return bars, prices, quotes
 
@@ -289,7 +292,7 @@ def main(argv=None):
                 force_poll = False
             symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(base_view["positions"]))
             if time.time() - last_bars >= 60:
-                bars, prices, quotes = market_data(symbols, market_open)
+                bars, prices, quotes = market_data(symbols, market_open, params.get("bars_minutes"), params.get("bars_keep"))
                 last_bars = time.time()
             else:
                 p2, q2 = latest(symbols)
