@@ -49,7 +49,7 @@
     "no_entry_before_close_min": 30,
     "no_entry_after_open_min": 5,
     "cooldown_min": 15,
-    "cash_when_down": false,
+    "cash_when_down": true,
     "hold_overnight": false,
     "overnight_shock_pct": 8,
     "hedges": {

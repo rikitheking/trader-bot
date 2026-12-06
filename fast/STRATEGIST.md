@@ -171,6 +171,9 @@ piši doslovno svaki put.
      troši kvotu.
    - Svaku promjenu zapiši jednim retkom u dnevnik.
 
+   Nakon prvog dijela novog života (rađa se `fast/state/genesis.json`) odmah commit
+   i push stanja, da rođenje ne ostane samo u ovom kontejneru.
+
 8. **Kraj:** `BOT_HOME=fast python3 -m bot.lease release --holder HOLDER`,
    redak `Rezultat:` u dnevniku (promjena vrijednosti, broj trgovina, što si
    naučio), commit i push.

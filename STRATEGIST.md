@@ -172,6 +172,9 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
      razmišljanja, odmah sljedeći dio): svaka provjera troši kvotu.
    - Svaku promjenu zapiši jednim retkom u dnevnik (vrijeme, što, zašto).
 
+   Nakon prvog dijela novog života (rađa se `state/genesis.json`) odmah commit
+   i push stanja, da rođenje ne ostane samo u ovom kontejneru.
+
 8. **Kraj:** `python3 -m bot.lease release --holder HOLDER`, dopiši odjeljku u
    dnevniku redak `Rezultat:` (promjena vrijednosti, broj naloga, što si
    naučio), zatim commit i push.

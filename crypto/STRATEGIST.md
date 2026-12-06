@@ -91,16 +91,16 @@ Backtest 28. 11. – 6. 12. (BTC 59 k → 42 k, SOL −22 %), SIP podaci:
 |---|---|---|
 | samo hold SOL, bez zaštite | mrtav (−22 %) | $77 |
 | 3 kriptovalute, bez zaštite | mrtav | |
-| 3 kriptovalute + SBIT/ETHD, bez `cash_when_down` (**postavljeno 6. 12.**) | mrtav (subota) | |
+| 3 kriptovalute + SBIT/ETHD, bez `cash_when_down` | mrtav (subota) | |
 | 2 kriptovalute + zaštita + `cash_when_down` | −12,6 % | $82,6 |
 | 3 kriptovalute + zaštita + `cash_when_down`, tf 60 | −9,9 % | $87,0 |
-| 3 kriptovalute + zaštita + `cash_when_down`, tf 30, confirm 1 | −8,9 % | $87,5 |
+| 3 kriptovalute + zaštita + `cash_when_down`, tf 30, confirm 1 (**postavljeno 6. 12.**) | −8,9 % | $87,5 |
 | SOL + SBIT po BTC trendu + `cash_when_down` (verzija 5) | −6,5 % | $88,0 |
 
-Bez `cash_when_down` svaka varijanta umire u padu poput 3.–5. 12. Vlasnik ga je
-6. 12. ostavio isključenim samo zbog roka $101 do 20:59 UTC (BTC je tada bio u
-padu, a u gotovini bot ne može do cilja); nakon roka, ili kad pad ubrza,
-uključi ga. U bočnom tržištu zaštita gubi oko 1 %/dan na prebacivanju (0,5 %
+Bez `cash_when_down` svaka varijanta umire u padu poput 3.–5. 12., pa je
+uključen. Gotovina pogađa samo kriptovalutu čiji trend pada (svaka ima svoj); ako
+se bliži rok milestonea, a sve padaju, u gotovini bot ne može do cilja: tada ti
+odluči. U bočnom tržištu zaštita gubi oko 1 %/dan na prebacivanju (0,5 %
 naknade po krugu kripto→gotovina→kripto). Provjeri backtestom prije promjene:
 `BOT_HOME=crypto python3 -m bot.backtest --days 8 --params /tmp/x.json --symbols
 SBIT ETHD --stock-spread-pct 0.05`. Backtest za dionice uzima SIP svijeće (IEX
@@ -190,6 +190,9 @@ piši doslovno svaki put.
    sažetak; prilagodi params ili strategiju ako treba (uz dry-run nakon
    promjene koda). Kad nema razloga za promjenu, pregled neka bude kratak:
    svaka provjera troši kvotu. Svaku promjenu zapiši jednim retkom u dnevnik.
+
+   Nakon prvog dijela novog života (rađa se `crypto/state/genesis.json`) odmah commit
+   i push stanja, da rođenje ne ostane samo u ovom kontejneru.
 
 8. **Kraj:** `BOT_HOME=crypto python3 -m bot.lease release --holder HOLDER`,
    redak `Rezultat:` u dnevniku, commit i push.
