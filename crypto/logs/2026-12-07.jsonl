@@ -229,3 +229,15 @@
 {"type":"protect","symbol":"BTC/USD","stop":36244.549265,"pct":23.937,"t":"2026-12-07T19:20:29+00:00"}
 {"type":"protect","symbol":"ETH/USD","stop":1108.531154,"pct":23.937,"t":"2026-12-07T19:20:29+00:00"}
 {"type":"tick","equity":99.3743,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0588,"ETH/USD":32.0056},"t":"2026-12-07T19:25:03+00:00"}
+{"type":"tick","equity":99.3311,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0356,"ETH/USD":31.9855},"t":"2026-12-07T19:26:04+00:00"}
+{"type":"tick","equity":99.3234,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0301,"ETH/USD":31.9833},"t":"2026-12-07T19:27:06+00:00"}
+{"type":"tick","equity":99.3481,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0392,"ETH/USD":31.9989},"t":"2026-12-07T19:28:08+00:00"}
+{"type":"tick","equity":99.4098,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0852,"ETH/USD":32.0146},"t":"2026-12-07T19:29:11+00:00"}
+{"type":"tick","equity":99.3379,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0471,"ETH/USD":31.9808},"t":"2026-12-07T19:30:13+00:00"}
+{"type":"tick","equity":99.2855,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0092,"ETH/USD":31.9663},"t":"2026-12-07T19:31:15+00:00"}
+{"type":"tick","equity":99.2662,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0011,"ETH/USD":31.9551},"t":"2026-12-07T19:32:17+00:00"}
+{"type":"tick","equity":99.3275,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0331,"ETH/USD":31.9843},"t":"2026-12-07T19:33:19+00:00"}
+{"type":"tick","equity":99.3148,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0215,"ETH/USD":31.9833},"t":"2026-12-07T19:34:20+00:00"}
+{"type":"protect","symbol":"BTC/USD","stop":36184.918887,"pct":23.863,"t":"2026-12-07T19:34:32+00:00"}
+{"type":"protect","symbol":"ETH/USD","stop":1107.040344,"pct":23.863,"t":"2026-12-07T19:34:32+00:00"}
+{"type":"tick","equity":99.3368,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0358,"ETH/USD":31.991},"t":"2026-12-07T19:34:33+00:00"}
