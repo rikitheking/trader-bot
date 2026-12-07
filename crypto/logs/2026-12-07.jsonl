@@ -312,3 +312,15 @@
 {"type":"tick","equity":99.446,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0809,"ETH/USD":32.0551},"t":"2026-12-07T20:45:04+00:00"}
 {"type":"protect","symbol":"BTC/USD","stop":36244.823871,"pct":23.87,"t":"2026-12-07T20:45:16+00:00"}
 {"type":"protect","symbol":"ETH/USD","stop":1109.060001,"pct":23.87,"t":"2026-12-07T20:45:16+00:00"}
+{"type":"tick","equity":99.4307,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0739,"ETH/USD":32.0468},"t":"2026-12-07T20:45:27+00:00"}
+{"type":"tick","equity":99.4445,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0885,"ETH/USD":32.046},"t":"2026-12-07T20:46:29+00:00"}
+{"type":"tick","equity":99.4048,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0692,"ETH/USD":32.0256},"t":"2026-12-07T20:47:31+00:00"}
+{"type":"tick","equity":99.3873,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0527,"ETH/USD":32.0246},"t":"2026-12-07T20:48:33+00:00"}
+{"type":"tick","equity":99.3003,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0151,"ETH/USD":31.9752},"t":"2026-12-07T20:49:35+00:00"}
+{"type":"tick","equity":99.3008,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0184,"ETH/USD":31.9724},"t":"2026-12-07T20:50:37+00:00"}
+{"type":"tick","equity":99.3778,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.053,"ETH/USD":32.0148},"t":"2026-12-07T20:51:39+00:00"}
+{"type":"tick","equity":99.3906,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0617,"ETH/USD":32.019},"t":"2026-12-07T20:52:41+00:00"}
+{"type":"tick","equity":99.3411,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.0437,"ETH/USD":31.9874},"t":"2026-12-07T20:53:43+00:00"}
+{"type":"tick","equity":99.3177,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.039,"ETH/USD":31.9687},"t":"2026-12-07T20:54:45+00:00"}
+{"type":"protect","symbol":"BTC/USD","stop":36210.333463,"pct":23.792,"t":"2026-12-07T20:54:57+00:00"}
+{"type":"protect","symbol":"ETH/USD","stop":1107.090285,"pct":23.792,"t":"2026-12-07T20:54:57+00:00"}
