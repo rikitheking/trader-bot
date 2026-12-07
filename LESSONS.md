@@ -63,3 +63,7 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 - **Više kriptovaluta (6. 12.):** BTC + ETH + SOL u trećinama ne štiti od pada (sve prate
   bitcoin): bez zaštite mrtav kao i samo SOL. S vlastitim trendom po kriptovaluti, ETF-om
   (SBIT, ETHD) danju i gotovinom noću: −8,9 %, najgore $87,5.
+
+## 7. 12. 2026
+
+- **Scalp na SPY/QQQ gubi i u backtestu (−6 do −10 % u 3 dana, 2–18 % dobitnih) i uživo** (−0,8 % u prvih ~75 min): stop/obrat momentuma češći su od take-profita. Rjeđe trgovanje gubi manje, ali nema pozitivnog očekivanja; treba drugi pristup (Scalping bot, 3. život).
