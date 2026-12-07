@@ -30,7 +30,6 @@
     "ETH/USD": 0.33,
     "SOL/USD": 0.33
   },
-  "target_equity": 101.15,
   "bars_keep": 3000,
   "bars_minutes": 3060,
   "bars_symbols": [
@@ -57,5 +56,6 @@
       "ETH/USD": "ETHD"
     }
   },
-  "rebalance_pct": 25
+  "rebalance_pct": 25,
+  "stop_at_target": false
 }

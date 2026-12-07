@@ -61,6 +61,14 @@ po trgovini i prilagodi se.
   strategije): pogledaj zadnje retke loga i ispis `EVENT:`, odluči, pa
   nastavi. Kod 0 bez događaja: samo kratak pogled i sljedeći dio.
 
+## Nakon cilja nastavi trgovati (vlasnik, 7. 12.)
+
+Kad bot prijeđe cilj, **nastavlja trgovati i zarađivati**: ne prodaje sve i ne
+čeka u gotovini (`stop_at_target: false`; `target_equity` se više ne koristi).
+Čuvar i dalje sam diže smrt na dosegnuti cilj −0,5 %. Vlasnik na kraju dana
+gleda zaradu i određuje novi cilj i smrt. Strategija čeka samo trend (vidi niže),
+ne cilj.
+
 ## Kad kripto pada (vlasnik, 6. 12.)
 
 Alpaca ne dopušta shortanje kripta. Pad možeš (1) preskočiti, tako da budeš u

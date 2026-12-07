@@ -71,17 +71,17 @@ def hold(ctx, p, mem):
     the market is closed -> the coin, or cash with cash_when_down. ETFs: out
     flat_before_close_min before the close (with hold_overnight only on Fridays), on
     stop_loss_pct, or when the coin turns up. A coin more than rebalance_pct away from
-    its slot (and at least $10) is trimmed or topped up. Once equity reaches
-    target_equity, sell everything and stay in cash until the strategist sets the
-    next target."""
+    its slot (and at least $10) is trimmed or topped up. Past a target it keeps
+    trading (owner, 7. 12.); only with stop_at_target does it sell everything at
+    target_equity and stay in cash until the strategist sets the next target."""
     from bot import guard
     pos, pending = ctx["positions"], ctx["pending"]
     mo, mtc = ctx["market_open"], ctx["minutes_to_close"]
     now = ctx["now"].timestamp()
     target = p.get("target_equity")
-    if target and ctx["equity"] >= target:
+    if p.get("stop_at_target") and target and ctx["equity"] >= target:
         mem["target_done"] = target
-    if target and mem.get("target_done") == target:
+    if p.get("stop_at_target") and target and mem.get("target_done") == target:
         return [{"symbol": s, "side": "sell", "qty": "all",
                  "reason": "target $%.2f reached (equity $%.2f)" % (target, ctx["equity"])}
                 for s in pos if s not in pending and ("/" in s or mo)]
@@ -163,7 +163,7 @@ def hold(ctx, p, mem):
             amount = min(amount, max(0.0, room_risk) / (shock / 100.0))
         amount = int(amount * 100) / 100.0
         if amount >= minimum["crypto" if "/" in d else "us_equity"]:
-            reason = ("hold %s toward $%.2f" % (d, target or 0)) if "/" in d else "%s: %s" % (why.get(c, ""), d)
+            reason = ("hold %s (slot $%.2f)" % (d, slot)) if "/" in d else "%s: %s" % (why.get(c, ""), d)
             orders.append({"symbol": d, "side": "buy", "notional": amount, "reason": reason})
             money -= amount
             if room_risk is not None:
