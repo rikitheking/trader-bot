@@ -171,6 +171,26 @@ def fmt_qty(q):
     return ("%.9f" % q).rstrip("0").rstrip(".")
 
 
+def wait_for_clean_account(pos, minutes):
+    """A new life needs a clean account. If every position left from the previous
+    life already has an open sell order (e.g. a market sell queued for the open),
+    wait up to `minutes` for them to fill. True: the account is clean, be born;
+    False: still held, run the next chunk; None: positions nobody is selling."""
+    selling = {o["symbol"].replace("/", "") for o in alpaca.open_orders() if o.get("side") == "sell"}
+    left = [p["symbol"] for p in pos]
+    if not pos or not all(s.replace("/", "") in selling for s in left):
+        return None
+    print("Not born yet: waiting for the previous life's %s to be sold (open sell orders)." % ", ".join(left))
+    deadline = time.time() + 60 * minutes
+    while pos and time.time() < deadline:
+        time.sleep(20)
+        pos = alpaca.positions()
+    if pos:
+        print("Still held: %s. Run the next chunk; the bot is born once they are sold." % ", ".join(p["symbol"] for p in pos))
+        return False
+    return True
+
+
 def summary(view, status, g, start_equity=None):
     nm = guard.next_milestone(g, status) if status.get("alive", True) else None
     parts = ["equity $%.4f" % view["equity"], "cash $%.4f" % view["cash"]]
@@ -217,8 +237,17 @@ def main(argv=None):
             try:
                 g = guard.init_genesis(acct, pos)
             except guard.GuardError as e:
-                print("GUARD: %s" % e)
-                return 5
+                clean = wait_for_clean_account(pos, args.minutes)
+                if clean is None:
+                    print("GUARD: %s" % e)
+                    if pos and guard.load("state/status.json", {}).get("born"):
+                        print("This life was born but its genesis.json is missing (lost before a push?). "
+                              "The owner restores it: python3 -m bot.restore_genesis --help")
+                    return 5
+                if not clean:
+                    return 0
+                acct, pos = alpaca.account(), alpaca.positions()
+                g = guard.init_genesis(acct, pos)
             log({"type": "genesis", "offset": g["offset"], "account_equity": g["account_equity_at_start"]})
             print("Born at %s with $%.2f." % (g["created_at"], g["start_equity"]))
     try:

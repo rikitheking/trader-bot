@@ -88,7 +88,9 @@ def init_genesis(acct, positions):
         "start_equity": RULES["start_equity"],
     }
     save("state/genesis.json", g)
-    save("state/status.json", {"alive": True, "born": g["created_at"], "milestones_passed": 0, "history": []})
+    life = load("state/status.json", {}).get("life")
+    save("state/status.json", dict({"alive": True, "born": g["created_at"], "milestones_passed": 0, "history": []},
+                                   **({"life": life} if life else {})))
     return g
 
 
