@@ -51,10 +51,7 @@
     "cash_when_down": true,
     "hold_overnight": false,
     "overnight_shock_pct": 8,
-    "hedges": {
-      "BTC/USD": "SBIT",
-      "ETH/USD": "ETHD"
-    }
+    "hedges": {}
   },
   "rebalance_pct": 25,
   "stop_at_target": false

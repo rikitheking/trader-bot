@@ -67,3 +67,4 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 ## 7. 12. 2026
 
 - **Scalp na SPY/QQQ gubi i u backtestu (−6 do −10 % u 3 dana, 2–18 % dobitnih) i uživo** (−0,8 % u prvih ~75 min): stop/obrat momentuma češći su od take-profita. Rjeđe trgovanje gubi manje, ali nema pozitivnog očekivanja; treba drugi pristup (Scalping bot, 3. život).
+- **ETF zaštita (SBIT/ETHD) u bočnom tržištu krvari:** 7. 12. od 14:56 do 15:45 UTC bot je izgubio ~$1,8 na ulascima/izlascima ETF-ova (spread + stop −2 %) i pao na $0,4 od smrti. Pri uskom podu (<$2 iznad) isključi hedge (`bear.hedges: {}`) i ostani u gotovini (Kripto bot).
