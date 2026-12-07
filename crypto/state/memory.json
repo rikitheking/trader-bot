@@ -1,16 +1,1 @@
-{
-  "cooldown_until": {},
-  "entered_at": {},
-  "paid": {},
-  "peak": {},
-  "target_done": 101.15,
-  "hedge_cooldown": {
-    "SBIT": 1796656711.357975,
-    "ETHD": 1796658629.571727
-  },
-  "trend_down": {
-    "BTC/USD": true,
-    "ETH/USD": true,
-    "SOL/USD": false
-  }
-}
+{}
