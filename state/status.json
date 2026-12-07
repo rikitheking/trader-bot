@@ -1,7 +1,11 @@
 {
   "alive": true,
-  "life": 2,
+  "born": "2026-12-07T14:31:32+00:00",
   "milestones_passed": 0,
   "history": [],
-  "note": "Novi život od 6. 12.: rađa se s $100 pri prvom pravom pokretanju izvršitelja."
+  "life": 2,
+  "last_check": {
+    "at": "2026-12-07T14:31:57+00:00",
+    "equity": 100.0
+  }
 }
