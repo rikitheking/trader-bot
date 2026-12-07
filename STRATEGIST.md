@@ -128,6 +128,29 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
   samo ako je u backtestu bolja od sadašnje verzije. Dionice: `python3 -m bot.backtest --days 22 --per-day --params /tmp/novi.json`, pa isto bez `--params`: koliko od ~15 zadnjih dana bi bot prošao (svaki dan novi život, $100, cilj do zatvaranja). Upiši obje brojke
   (stara i nova) u dnevnik. Iznimka je samo hitna zaštita (prodaja u gotovinu).
 
+## Strategija od 8. 12.: proboj raspona otvaranja (vlasnik, 7. 12. navečer)
+
+`mode: "orb"` (kod u `bot/orb.py`, postavke pod `orb` u params). Prvih `range_min`
+minuta sesije (5) daje raspon QQQ-a. Prva 1-min svijeća koja se zatvori iznad
+raspona kupuje TQQQ, ispod raspona SQQQ (3× ETF u tom smjeru). Pozicija se drži
+**bez stopa na raspon** dok vrijednost ne dosegne današnji cilj (`ctx["target"]`, tada
+sve u gotovinu i kraj za taj dan) ili do 20:59 UTC (prodaja nakon provjere roka).
+Jedini stop je gubitak od `stop_loss_pct` (12 %) na ETF-u.
+
+Zašto: za cilj od +1 % u jednom danu najviše odlučuje koliko se pozicija miče, ne
+savršeno pogođen smjer. Tri puta poluga na volatilnom indeksu dosegne +1 % većinu dana;
+čekanje signala i stopovi na raspon gube na spreadu i propuštaju dan (7. 12.).
+Backtest 30 trgovačkih dana (26. 10. – 7. 12., svaki dan novi život, cilj +1 %):
+ova strategija (QQQ) 24/30 dana; stara (drži TQQQ cijeli dan) 20/30; proboj 30-min raspona sa stopom 16–19/30; ista strategija na SOXX-u (Scalping bot) 29/30.
+
+Pazi:
+- Kasniji dani života imaju smrt samo 0,5 % ispod dosegnutog cilja, pa pravilo rizika
+  čuvara dopušta tek malu poziciju u 3× ETF-u. Prije promjene pogledaj backtest s
+  `--per-day --floor-pct 0.5` (dan nakon prolaska).
+- Unutar dana vrijednost zna pasti i 5–10 % prije nego dosegne cilj; to je očekivano.
+  Ne prodaji zbog toga, osim ako dođe do `stop_loss_pct`.
+- Mijenjaj samo uz bolji `--per-day` backtest na `--days 45` (vidi gore).
+
 ## Štedljivost (vlasnik, 6. 12.)
 
 Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni

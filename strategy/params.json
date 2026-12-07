@@ -1,41 +1,39 @@
 {
-  "mode": "hold",
+  "_note": "vlasnik 7. 12.: proboj 5-min raspona QQQ-a, TQQQ gore / SQQQ dolje, drzi do cilja ili 20:59. Backtest 30 trg. dana (bez gledanja u buducnost): 24/30 dana +1 %, stara hold TQQQ 20/30.",
+  "mode": "orb",
   "stocks": [
-    "SPY",
     "QQQ",
-    "SH",
-    "PSQ"
+    "TQQQ",
+    "SQQQ"
   ],
   "crypto": [],
-  "prefer_stocks_when_open": true,
-  "position_fraction": 0.99,
-  "stock_params": {
-    "fast": 10,
-    "slow": 30,
-    "min_slope": 5e-05,
-    "stop_loss_pct": 0.5,
-    "take_profit_pct": 0.8,
-    "exit_buffer_pct": 0.08,
-    "min_hold_min": 30,
-    "cooldown_min": 30,
-    "flat_before_close_min": 5,
-    "no_entry_before_close_min": 15,
-    "no_entry_after_open_min": 15
+  "bars_minutes": 480,
+  "bars_keep": 480,
+  "bars_symbols": [
+    "QQQ"
+  ],
+  "orb": {
+    "under": "QQQ",
+    "long": "TQQQ",
+    "short": "SQQQ",
+    "range_min": 5,
+    "confirm_tf": 1,
+    "buffer_pct": 0.0,
+    "max_chase_pct": 0.8,
+    "vwap_filter": false,
+    "er_min": 0.0,
+    "last_entry_min": 60,
+    "max_trades": 1,
+    "stop": "none",
+    "stop_loss_pct": 12.0,
+    "after_target": "flat",
+    "target_buffer_pct": 0.0,
+    "flat_before_close_min": 1,
+    "fraction": 0.98
   },
-  "crypto_params": {
-    "fast": 10,
-    "slow": 40,
-    "min_slope": 2e-05,
-    "stop_loss_pct": 1.5,
-    "take_profit_pct": 2.0,
-    "exit_buffer_pct": 0.1,
-    "min_hold_min": 15,
-    "cooldown_min": 30
-  },
-  "hold_symbol": "TQQQ",
-  "lock_equity": 101.0,
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
-  }
+  },
+  "limit_ttl_s": 20
 }

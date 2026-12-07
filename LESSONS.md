@@ -71,3 +71,11 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 - **Scalping bot, 3. život (7. 12.): umro na $99,28, cilj $101 promašen.** Rok i izlaz „flat_before_close_min” se sudaraju: bot je zatvorio SOXL u 20:57 na $99,28 umjesto da drži do 20:59 (bio je na $100,4 pet min ranije). Kad je cilj blizu, isključi flat-before-close. Scalp bez prednosti uvijek gubi; za +1 % dnevno treba volatilna pozicija od otvaranja.
 - **Rok $101 u bočnom danu (Trend bot, 7. 12.):** trend je cijeli dan gubio na spreadu (−1,3 %); poluga (TQQQ) uključena 30 min prije roka dala je +0,7 %, a trebalo je +2,3 %. Ako do sredine dana nema signala, uključi 3× ETF dovoljno rano.
+
+## 7. 12. 2026 navečer (vlasnik)
+
+- **Backtest je gledao u budućnost:** tijekom minute strategija je već vidjela zatvaranje te iste svijeće. Popravljeno (svijeća ulazi u povijest tek kad završi). Rezultati backtesta prije 7. 12. navečer bili su preoptimistični, osobito za signale na 1-min svijećama.
+- **Za dnevni cilj +1 % presudna je volatilnost, ne savršen smjer:** 3× ETF na volatilnom indeksu dosegne +1 % većinu dana ako se drži bez uskih stopova. Backtest 30 trg. dana: proboj 5-min raspona SOXX → SOXL/SOXS 29/30 dana; isto na QQQ → TQQQ/SQQQ 24/30; držanje TQQQ cijeli dan 20/30; proboj 30-min raspona sa stopom 16–19/30.
+- **Bočno tržište ubija signale:** 7. 12. sva su tri bota gubila na ulascima i izlascima bez smjera. Prije ulaza provjeri `bot.chart` (TREND ili CHOP) i `bot.costs` (stvarni trošak naloga).
+- **`"hedges": {}` nije isključivao SBIT** (prazan rječnik vraćao je zadani BTC → SBIT). Popravljeno: postavka sada znači ono što piše.
+

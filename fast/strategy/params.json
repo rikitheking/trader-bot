@@ -1,29 +1,39 @@
 {
-  "mode": "scalp",
+  "_note": "vlasnik 7. 12.: proboj 5-min raspona SOXX-a, SOXL gore / SOXS dolje, drzi do cilja ili 20:59. Backtest 30 trg. dana (bez gledanja u buducnost): 29/30 dana +1 %, najgore $89,69 unutar dana.",
+  "mode": "orb",
   "stocks": [
-    "SOXL"
+    "SOXX",
+    "SOXL",
+    "SOXS"
   ],
   "crypto": [],
-  "position_fraction": 0.98,
-  "entry_lookback_s": 20,
-  "trend_lookback_s": 120,
-  "entry_mom_pct": 0.05,
-  "exit_lookback_s": 15,
-  "exit_mom_pct": 0.1,
-  "take_profit_pct": 0.2,
-  "stop_loss_pct": 0.15,
-  "min_hold_s": 10,
-  "max_hold_s": 600,
-  "cooldown_s": 120,
-  "max_spread_pct": 0.08,
-  "flat_before_close_min": 3,
-  "no_entry_after_open_min": 5,
-  "challenge_mode": true,
-  "target_equity": 101.05,
-  "stop_equity": 90.0,
-  "min_room_usd": 3.0,
+  "bars_minutes": 480,
+  "bars_keep": 480,
+  "bars_symbols": [
+    "SOXX"
+  ],
+  "orb": {
+    "under": "SOXX",
+    "long": "SOXL",
+    "short": "SOXS",
+    "range_min": 5,
+    "confirm_tf": 1,
+    "buffer_pct": 0.0,
+    "max_chase_pct": 0.8,
+    "vwap_filter": false,
+    "er_min": 0.0,
+    "last_entry_min": 60,
+    "max_trades": 1,
+    "stop": "none",
+    "stop_loss_pct": 12.0,
+    "after_target": "flat",
+    "target_buffer_pct": 0.0,
+    "flat_before_close_min": 1,
+    "fraction": 0.98
+  },
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
-  }
+  },
+  "limit_ttl_s": 20
 }
