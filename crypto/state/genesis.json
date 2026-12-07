@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-12-06T08:20:00+00:00",
+  "account_number": "PA3KK5R1Z",
+  "account_equity_at_start": 99982.58,
+  "offset": 99882.58,
+  "start_equity": 100.0,
+  "restored": {
+    "at": "2026-12-07T10:47:12+00:00",
+    "how": "bot.restore_genesis from fills since born"
+  }
+}
