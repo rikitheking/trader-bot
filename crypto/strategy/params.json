@@ -52,7 +52,13 @@
     "hold_overnight": false,
     "overnight_shock_pct": 8,
     "hedges": {},
-    "max_etf_spread_pct": 0.25
+    "max_etf_spread_pct": 0.25,
+    "regime": {
+      "tf": 60,
+      "n": 14,
+      "er_min": 0.3,
+      "ci_max": 55.0
+    }
   },
   "rebalance_pct": 25,
   "stop_at_target": false,

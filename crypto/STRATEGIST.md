@@ -166,6 +166,16 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
   samo ako je u backtestu bolja od sadašnje verzije. Kripto: `BOT_HOME=crypto python3 -m bot.backtest --days 7 --params /tmp/novi.json`, pa isto bez `--params`: krajnja vrijednost, najveći pad i broj trgovina. Upiši obje brojke
   (stara i nova) u dnevnik. Iznimka je samo hitna zaštita (prodaja u gotovinu).
 
+## Filtar bočnog tržišta (vlasnik, 7. 12. navečer)
+
+`bear.regime: {"tf": 60, "n": 14, "er_min": 0.3, "ci_max": 55}`: kad kovanica na
+satnim svijećama ide bočno (ER ispod 0,3 ili CI iznad 55), nema novih ulaza u nju ni
+u njezin hedge; što se već drži, ostaje dok se trend ne okrene. Backtest (bez
+gledanja u budućnost): 7 dana +3,8 % prema −3,5 % bez filtra; 14 dana pada −9,0 %
+prema −15,7 %, upola manje trgovina (30 prema 66) i naknada ($4,6 prema $10,2).
+Strategija u dugom padu i dalje gubi; filtar samo smanjuje krvarenje. Bolje od toga
+za sad je gotovina kad sve tri kovanice padaju.
+
 ## Štedljivost (vlasnik, 6. 12.)
 
 Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni
