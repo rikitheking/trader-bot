@@ -10,7 +10,7 @@ cijene). Cilj je preživjeti što dulje:
 - **Milestone SVAKI DAN** (od 3. 12. 2026, pravilo vlasnika): do zatvaranja US
   burze (20:59 UTC) svakog radnog dana vrijednost mora doseći sljedeći cilj:
   **$101 · $102 · $104 · $108 · $116 · $132 · $164 …** (+1 %, +2 %, +4 % …
-  od starta). Promašaj roka je smrt. Prvi rok novog života: 7. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
+  od starta). Promašaj roka je smrt. Prvi rok novog života: 8. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
 - **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i
   tada nova smrt postaje **0,5 % ispod dosegnutog cilja** ($101 → smrt ispod
   $100,50; $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema

@@ -1,24 +1,6 @@
 {
-  "alive": false,
-  "born": "2026-12-07T14:21:47+00:00",
+  "alive": true,
+  "life": 4,
   "milestones_passed": 0,
-  "history": [
-    {
-      "milestone": 1,
-      "required": 101.0,
-      "equity": 99.28,
-      "at": "2026-12-07T20:59:00+00:00",
-      "passed": false
-    }
-  ],
-  "life": 3,
-  "last_check": {
-    "at": "2026-12-07T20:59:00+00:00",
-    "equity": 99.28
-  },
-  "active_by_period": {
-    "1": 21026.6
-  },
-  "died_at": "2026-12-07T20:59:00+00:00",
-  "reason": "milestone 1 missed: $99.2800 < $101.00"
+  "note": "Novi život od 7. 12. navečer (vlasnik): rađa se s $100 pri prvom pravom pokretanju izvršitelja; prvi rok 8. 12. u 20:59 UTC."
 }

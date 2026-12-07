@@ -11,10 +11,10 @@ Uz njega igraju Trend bot (korijen repozitorija) i Scalping bot (`fast/`).
 
 - **Ciljevi SVAKI DAN** (pravilo vlasnika od 3. 12. 2026): do 20:59 UTC svakog dana, i vikendom vrijednost
   mora doseći sljedeći cilj: **$101 · $102 · $104 · $108 · $116 · $132 · $164 …**
-  (+1 %, +2 %, +4 % … od starta). Promašaj roka je smrt. Prvi rok novog života: 7. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
+  (+1 %, +2 %, +4 % … od starta). Promašaj roka je smrt. Prvi rok novog života: 8. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
 - **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i tada nova
-  smrt postaje **0,5 % ispod dosegnutog cilja** ($101 → smrt ispod $100,50;
-  $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema sljedećem cilju;
+  smrt postaje **2 % ispod dosegnutog cilja** ($101 → smrt ispod $98,98;
+  $102 → ispod $99,96; $104 → ispod $101,92 …; vlasnik 7. 12. navečer, prije 0,5 %). Nakon toga **nastavi trgovati** prema sljedećem cilju;
   vlasnik ne želi da bot stoji. Dok ne dosegne prvi cilj, smrt je ispod **$80**.
   Trenutni pod, sljedeći cilj i rok ispisuje `--status`.
 
@@ -65,7 +65,7 @@ po trgovini i prilagodi se.
 
 Kad bot prijeđe cilj, **nastavlja trgovati i zarađivati**: ne prodaje sve i ne
 čeka u gotovini (`stop_at_target: false`; `target_equity` se više ne koristi).
-Čuvar i dalje sam diže smrt na dosegnuti cilj −0,5 %. Vlasnik na kraju dana
+Čuvar i dalje sam diže smrt na dosegnuti cilj −2 % (2. život je s −0,5 % umro na +3,4 %). Vlasnik na kraju dana
 gleda zaradu i određuje novi cilj i smrt. Strategija čeka samo trend (vidi niže),
 ne cilj.
 
