@@ -1,8 +1,41 @@
 {
   "alive": true,
   "life": 2,
-  "milestones_passed": 0,
-  "history": [],
+  "milestones_passed": 3,
+  "history": [
+    {
+      "milestone": 1,
+      "required": 101.0,
+      "equity": 105.9896,
+      "at": "2026-12-07T10:49:06+00:00",
+      "passed": true,
+      "new_floor": 100.5
+    },
+    {
+      "milestone": 2,
+      "required": 102.0,
+      "equity": 105.9896,
+      "at": "2026-12-07T10:49:06+00:00",
+      "passed": true,
+      "new_floor": 101.49
+    },
+    {
+      "milestone": 3,
+      "required": 104.0,
+      "equity": 105.9896,
+      "at": "2026-12-07T10:49:06+00:00",
+      "passed": true,
+      "new_floor": 103.48
+    }
+  ],
   "note": "Novi \u017eivot od 6. 12.: ra\u0111a se s $100 pri prvom pravom pokretanju izvr\u0161itelja.",
-  "born": "2026-12-06T08:20:00+00:00"
+  "born": "2026-12-06T08:20:00+00:00",
+  "floor": 103.48,
+  "last_check": {
+    "at": "2026-12-07T10:58:36+00:00",
+    "equity": 105.67
+  },
+  "active_by_period": {
+    "4": 570.1
+  }
 }

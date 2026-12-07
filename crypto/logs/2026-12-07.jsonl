@@ -1,0 +1,11 @@
+{"symbol":"ETH/USD","side":"sell","qty":"all","reason":"target $101.15 reached (equity $105.96)","type":"order","id":"919e257c-11ce-466a-b934-605f4a62a1da","equity":105.9581,"t":"2026-12-07T10:49:07+00:00"}
+{"type":"tick","equity":105.9581,"cash":1.94,"stocks_open":false,"positions":{"ETH/USD":104.0181},"t":"2026-12-07T10:49:07+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:50:08+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:51:10+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:52:13+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:53:14+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:54:16+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:55:18+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:56:21+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:57:23+00:00"}
+{"type":"tick","equity":105.67,"cash":105.67,"stocks_open":false,"positions":{},"t":"2026-12-07T10:58:24+00:00"}
