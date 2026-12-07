@@ -1,5 +1,5 @@
 {
-  "mode": "trend",
+  "mode": "hold",
   "stocks": [
     "SPY",
     "QQQ",
