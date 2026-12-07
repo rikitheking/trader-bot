@@ -59,6 +59,21 @@
       "bot": "Trend bot",
       "cost": 0.7145,
       "at": "2026-12-07T20:20:38+00:00"
+    },
+    "session_01RjwX6HD7DjRnWPXcHc4Hi1": {
+      "bot": "Trend bot",
+      "cost": 0.4318,
+      "at": "2026-12-07T22:20:47+00:00"
+    },
+    "session_01RjwX6JdLXJfE2djk6EAxTA": {
+      "bot": "Kripto bot",
+      "cost": 0.2575,
+      "at": "2026-12-07T22:20:47+00:00"
+    },
+    "session_01RjwX6Fh3BWdqqRdKufNkbZ": {
+      "bot": "Scalping bot",
+      "cost": 1.0467,
+      "at": "2026-12-07T22:20:47+00:00"
     }
   },
   "notified": false
