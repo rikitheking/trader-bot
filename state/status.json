@@ -1,14 +1,24 @@
 {
-  "alive": true,
+  "alive": false,
   "born": "2026-12-07T14:31:32+00:00",
   "milestones_passed": 0,
-  "history": [],
+  "history": [
+    {
+      "milestone": 1,
+      "required": 101.0,
+      "equity": 99.3137,
+      "at": "2026-12-07T20:59:03+00:00",
+      "passed": false
+    }
+  ],
   "life": 2,
   "last_check": {
-    "at": "2026-12-07T20:06:22+00:00",
-    "equity": 98.6915
+    "at": "2026-12-07T20:59:03+00:00",
+    "equity": 99.3137
   },
   "active_by_period": {
-    "1": 17046.0
-  }
+    "1": 18756.0
+  },
+  "died_at": "2026-12-07T20:59:03+00:00",
+  "reason": "milestone 1 missed: $99.3137 < $101.00"
 }
