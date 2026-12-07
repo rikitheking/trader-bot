@@ -117,6 +117,7 @@ def supertrend_ai(bars, atr_len=10, fmin=1.0, fmax=5.0, step=0.5, memory=10, clu
     target = factors[n_f // 2]
     stop = None
     score = 0.0
+    line = [None] * len(bars)  # (stop, up) per bar, for charts
     for i in range(1, len(bars)):
         c, pc = bars[i]["c"], bars[i - 1]["c"]
         if av[i] is None:
@@ -149,13 +150,14 @@ def supertrend_ai(bars, atr_len=10, fmin=1.0, fmax=5.0, step=0.5, memory=10, clu
         f_trend = 1 if c > f_upper else 0 if c < f_lower else f_trend
         flip_bars = 0 if f_trend != f_prev_trend else flip_bars + 1
         stop = f_lower if f_trend else f_upper
+        line[i] = (stop, bool(f_trend))
         perf_idx = max(cl_perf, 0.0) / den if den else 0.0
         ama = stop if ama is None else ama + min(1.0, perf_idx) * (stop - ama)
         score = min(10.0, perf_idx * 10)
     if stop is None:
         return None
     return {"up": bool(f_trend), "stop": stop, "factor": round(target, 3), "score": round(score, 1),
-            "flip_bars": flip_bars, "ama": ama}
+            "flip_bars": flip_bars, "ama": ama, "line": line}
 
 
 # ---------------------------------------------------------------- Pattern Scanner
@@ -360,3 +362,118 @@ def ai_trend(bars, key=None, window=4, horizon=10, threshold=0.5, train_bars=300
     bear, neutral, bull = (v / s for v in e)
     return {"bull": round(bull, 3), "neutral": round(neutral, 3), "bear": round(bear, 3),
             "oscillator": round(50 + 50 * (bear - bull), 1), "confidence": round(100 * max(bull, bear), 1)}
+
+
+# ---------------------------------------------------------------- regime and session (owner, 7 Dec 2026)
+# Every bot lost on 7 Dec in a sideways day: signals flipped back and forth and each
+# entry paid the spread. These measure whether the market trends or chops, and
+# give the regular stock session's opening range and VWAP.
+
+def efficiency_ratio(closes, n):
+    """Kaufman's efficiency ratio of the last n moves: |net move| / sum of |moves|.
+    1 = a straight line, near 0 = back and forth. None without n + 1 closes."""
+    if n < 1 or len(closes) < n + 1:
+        return None
+    c = closes[-(n + 1):]
+    path = sum(abs(c[i] - c[i - 1]) for i in range(1, len(c)))
+    return abs(c[-1] - c[0]) / path if path else 0.0
+
+
+def choppiness(bars, n=14):
+    """Choppiness Index of the last n bars: 100 * log10(sum TR / (max high - min low)) / log10(n).
+    Above ~61.8 the market chops, below ~38.2 it trends. None without n + 1 bars."""
+    if n < 2 or len(bars) < n + 1:
+        return None
+    w = bars[-(n + 1):]
+    tr = sum(max(b["h"] - b["l"], abs(b["h"] - w[i]["c"]), abs(b["l"] - w[i]["c"])) for i, b in enumerate(w[1:]))
+    rng = max(b["h"] for b in w[1:]) - min(b["l"] for b in w[1:])
+    if rng <= 0 or tr <= 0:
+        return 100.0
+    return 100.0 * math.log10(tr / rng) / math.log10(n)
+
+
+def adx(bars, n=14):
+    """Wilder's ADX of the last bar, with +DI and -DI: {"adx", "pdi", "mdi"}.
+    Above ~25 a trend, below ~20 no trend. None without 2n + 1 bars."""
+    if len(bars) < 2 * n + 1:
+        return None
+    trs, pdm, mdm = [], [], []
+    for i in range(1, len(bars)):
+        b, p = bars[i], bars[i - 1]
+        up, dn = b["h"] - p["h"], p["l"] - b["l"]
+        pdm.append(up if up > dn and up > 0 else 0.0)
+        mdm.append(dn if dn > up and dn > 0 else 0.0)
+        trs.append(max(b["h"] - b["l"], abs(b["h"] - p["c"]), abs(b["l"] - p["c"])))
+    atr_, sp, sm = sum(trs[:n]), sum(pdm[:n]), sum(mdm[:n])
+    dxs, pdi, mdi = [], 0.0, 0.0
+    for i in range(n, len(trs) + 1):
+        if i > n:
+            atr_ = atr_ - atr_ / n + trs[i - 1]
+            sp = sp - sp / n + pdm[i - 1]
+            sm = sm - sm / n + mdm[i - 1]
+        pdi = 100.0 * sp / atr_ if atr_ else 0.0
+        mdi = 100.0 * sm / atr_ if atr_ else 0.0
+        dxs.append(100.0 * abs(pdi - mdi) / (pdi + mdi) if pdi + mdi else 0.0)
+    a = sum(dxs[:n]) / n
+    for d in dxs[n:]:
+        a = (a * (n - 1) + d) / n
+    return {"adx": a, "pdi": pdi, "mdi": mdi}
+
+
+def regime(bars, n=14, er_min=0.3, ci_max=55.0):
+    """Trend or chop on finished bars: {"trend", "dir", "er", "ci", "adx"}.
+    trend: the efficiency ratio is at least er_min and the choppiness index at most
+    ci_max. dir: +1 up, -1 down (net move of the last n bars), 0 without data."""
+    closes = [b["c"] for b in bars]
+    er, ci, ax = efficiency_ratio(closes, n), choppiness(bars, n), adx(bars, n)
+    if er is None or ci is None:
+        return {"trend": False, "dir": 0, "er": er, "ci": ci, "adx": ax and ax["adx"]}
+    d = 1 if closes[-1] > closes[-(n + 1)] else (-1 if closes[-1] < closes[-(n + 1)] else 0)
+    return {"trend": er >= er_min and ci <= ci_max, "dir": d, "er": er, "ci": ci, "adx": ax and ax["adx"]}
+
+
+def _ny(t):
+    when = _dt.datetime.fromtimestamp(_minute(t) * 60, _dt.timezone.utc)
+    try:
+        from zoneinfo import ZoneInfo
+        return when.astimezone(ZoneInfo("America/New_York"))
+    except Exception:  # no tz database: EST
+        return when - _dt.timedelta(hours=5)
+
+
+def session_bars(bars, day=None):
+    """The regular session's (9:30-16:00 New York) 1-minute bars of `day` (a NY date;
+    default: the day of the last bar)."""
+    if not bars:
+        return []
+    day = day or _ny(bars[-1]["t"]).date()
+    out = []
+    for b in bars:
+        ny = _ny(b["t"])
+        if ny.date() == day and (9, 30) <= (ny.hour, ny.minute) < (16, 0):
+            out.append(b)
+    return out
+
+
+def opening_range(bars, minutes=30):
+    """{"high", "low", "mid", "end"} of the first `minutes` of the last bar's session,
+    once that time has passed (None before, or without bars from the open)."""
+    s = session_bars(bars)
+    if not s:
+        return None
+    first = _ny(s[0]["t"])
+    if (first.hour, first.minute) > (9, 30 + min(5, minutes - 1)):
+        return None  # the bars do not reach back to the open
+    rng = [b for b in s if (_ny(b["t"]) - first).total_seconds() < minutes * 60]
+    if (_ny(s[-1]["t"]) - first).total_seconds() < minutes * 60:
+        return None  # still inside the range
+    hi, lo = max(b["h"] for b in rng), min(b["l"] for b in rng)
+    return {"high": hi, "low": lo, "mid": (hi + lo) / 2.0, "end": rng[-1]["t"]}
+
+
+def vwap(bars):
+    """Volume-weighted average price of the last bar's session (typical price); None without volume."""
+    s = session_bars(bars)
+    pv = sum((b["h"] + b["l"] + b["c"]) / 3.0 * b.get("v", 0) for b in s)
+    v = sum(b.get("v", 0) for b in s)
+    return pv / v if v else None

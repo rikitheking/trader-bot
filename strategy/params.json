@@ -33,5 +33,9 @@
     "cooldown_min": 30
   },
   "hold_symbol": "TQQQ",
-  "lock_equity": 101.0
+  "lock_equity": 101.0,
+  "smart_orders": {
+    "buy": "mid",
+    "max_tries": 2
+  }
 }

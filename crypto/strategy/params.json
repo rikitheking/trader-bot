@@ -55,5 +55,9 @@
     "max_etf_spread_pct": 0.25
   },
   "rebalance_pct": 25,
-  "stop_at_target": false
+  "stop_at_target": false,
+  "smart_orders": {
+    "buy": "mid",
+    "max_tries": 2
+  }
 }

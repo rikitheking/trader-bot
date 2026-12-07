@@ -68,6 +68,9 @@ def signal(ctx, sym):
 
 
 def decide(ctx):
+    if ctx["params"].get("mode") == "orb":  # opening range breakout (owner, 7 Dec 2026): bot/orb.py
+        from bot import orb
+        return orb.decide(ctx)
     if ctx["params"].get("mode") == "signals":
         return decide_signals(ctx)
     p = ctx["params"]

@@ -10,7 +10,13 @@ error, 6 an event the strategist should look at now (a drop, closeness to the de
 line, a target reached, an order or strategy error).
 
 Orders: market (default) or limit ({"type": "limit", "limit_price": ...}); open limit
-orders the bot placed are cancelled after params limit_ttl_s (default 60 s). When a
+orders the bot placed are cancelled after params limit_ttl_s (default 60 s).
+params smart_orders {"buy": "mid", "max_tries": 2} (owner, 7 Dec 2026): a market buy
+from the strategy goes out as a limit at the quote's middle; if it has not filled when
+it expires, the next try is a limit at the ask (fills like a market order, but never
+above the ask), and after max_tries in 5 minutes a market order. Sells stay market
+orders (a stop must not wait). Every order's log line carries the bid and ask at the
+time, so python3 -m bot.costs can measure what each fill really cost. When a
 chunk ends, the guard leaves protective stop orders on Alpaca for every position
 (rules protective_stops), so positions stay protected between sessions; the next
 chunk cancels them first.
@@ -286,6 +292,8 @@ def main(argv=None):
     memory = guard.load("state/memory.json", {})
     assets = {}
     sent = []
+    limit_tries = {}  # smart_orders: when each symbol's recent limit buys went out
+    smart = params.get("smart_orders") or {}
     today = orders_logged_today()
     start_equity = view["equity"]
     bars, prices, quotes = {}, {}, {}
@@ -379,6 +387,7 @@ def main(argv=None):
                     log({"type": "event", "event": event, "equity": view["equity"]})
                     exit_code = 6
                     break
+            nm = guard.next_milestone(g, status)
             ctx = {
                 "now": guard.now_utc(),
                 "market_open": market_open,
@@ -389,6 +398,7 @@ def main(argv=None):
                 "prices": prices, "quotes": quotes, "bars": bars, "ticks": ticks,
                 "params": params, "rules": rules, "memory": memory, "pending": pending,
                 "floor": view.get("floor", rules["death_equity"]),
+                "target": (nm or {}).get("required"), "deadline": (nm or {}).get("deadline"),
             }
             try:
                 orders = strategy.decide(ctx) or []
@@ -411,9 +421,20 @@ def main(argv=None):
                         assets[sym] = alpaca.asset(sym)
                     except alpaca.AlpacaError:
                         assets[sym] = None
+                q_now = quotes.get(sym)
+                if (smart.get("buy") == "mid" and o.get("side") == "buy" and not o.get("type") and q_now
+                        and o.get("notional")):
+                    recent = [x for x in limit_tries.get(sym, []) if now_s - x < 300]
+                    if len(recent) < smart.get("max_tries", 2):
+                        bid, ask = q_now
+                        o = dict(o, type="limit", limit_price=ask if recent else (bid + ask) / 2.0,
+                                 reason="%s [limit %s]" % (o.get("reason", ""), "ask" if recent else "mid"))
+                        limit_tries[sym] = recent + [now_s]
                 why = guard.check_order(o, view, assets[sym], market_open)
                 record = {k: o.get(k) for k in ("symbol", "side", "notional", "qty", "type", "limit_price", "reason")
                           if o.get(k) is not None}
+                if q_now:
+                    record["bid"], record["ask"] = q_now
                 if why:
                     n_blocked += 1
                     log(dict(record, type="blocked", why=why))

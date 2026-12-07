@@ -15,6 +15,12 @@ Stock bars are SIP (every trade, up to 16 minutes ago); orders on a symbol with
 no bar in the last 10 minutes are blocked as "stale price". Limits: no queue, no
 slippage beyond the spread, no partial fills, ticks are synthetic. Treat results as optimistic, use them to
 compare versions, not to promise money.
+
+--per-day (stock bots): every trading day is a new life's first day: $100 at the open,
+target +first_pct by the close (ctx["target"]), death at death_equity, raised to
+the target minus floor_below_pct once reached, as the guard does. Prints each day
+and how many days the bot would have passed. A strategy change should pass more
+days than the current version over at least 10 trading days (--days 15).
 """
 import argparse
 import datetime as dt
@@ -74,6 +80,8 @@ def main(argv=None):
                     help="stocks/ETFs use this spread (IEX quotes outside market hours are far too wide)")
     ap.add_argument("--symbols", nargs="*", default=[], help="extra symbols the strategy may trade")
     ap.add_argument("--trades", action="store_true", help="print every round trip")
+    ap.add_argument("--per-day", action="store_true", help="each trading day a new life: $100, target by the close")
+    ap.add_argument("--target-pct", type=float, help="--per-day target in %% (default: the first milestone, +first_pct)")
     args = ap.parse_args(argv)
 
     rules = guard.RULES
@@ -110,6 +118,10 @@ def main(argv=None):
     trades, blocked, fees_paid, why_blocked = [], 0, 0.0, {}
     worst, peak, max_dd = start, start, 0.0
     daily = {}
+    days = []  # --per-day: one record per trading day
+    day = None
+    m = rules["milestones"]
+    day_target = round(start * (1 + (args.target_pct or m.get("first_pct", 1.0)) / 100.0), 2)
     asset_info = lambda s: {"class": "crypto" if alpaca.is_crypto(s) else "us_equity",
                             "tradable": True, "status": "active", "fractionable": True}
 
@@ -145,11 +157,31 @@ def main(argv=None):
                 while rows and rows[0][0] < now - keep:
                     rows.pop(0)
             market_open, mtc = session(ts)
+            if args.per_day:
+                if market_open and (day is None or day["date"] != ts.date().isoformat()):
+                    cash, pos, memory = start, {}, {}
+                    day = {"date": ts.date().isoformat(), "floor": rules["death_equity"], "passed": False,
+                           "dead": False, "low": start, "high": start, "end": start, "trades": len(trades)}
+                    days.append(day)
+                if day is None or day["dead"] or not market_open:
+                    continue
             view = view_now()
             worst = min(worst, view["equity"])
             peak = max(peak, view["equity"])
             max_dd = max(max_dd, (peak - view["equity"]) / peak * 100)
             daily[ts.date().isoformat()] = view["equity"]
+            floor = rules["death_equity"]
+            if args.per_day:
+                e = view["equity"]
+                day["low"], day["high"], day["end"] = min(day["low"], e), max(day["high"], e), e
+                if not day["passed"] and e >= day_target:
+                    day["passed"] = True
+                    day["floor"] = round(day_target * (1 - m.get("floor_below_pct", 0.5) / 100.0), 2)
+                floor = day["floor"]
+                if e < floor:
+                    day["dead"] = True
+                    cash, pos = e, {}  # the guard sells everything
+                    continue
             if view["equity"] < rules["death_equity"]:
                 print("DEAD at %s: equity $%.2f below $%.2f" % (ts.isoformat(), view["equity"], rules["death_equity"]))
                 break
@@ -157,7 +189,7 @@ def main(argv=None):
                    "equity": view["equity"], "cash": cash, "available": cash, "positions": view["positions"],
                    "prices": dict(last), "quotes": {s: quote(s) for s in last}, "bars": hist, "ticks": ticks,
                    "params": params, "rules": rules, "memory": memory, "pending": set(),
-                   "floor": rules["death_equity"]}
+                   "floor": floor, "target": day_target if args.per_day else None}
             try:
                 orders = strategy.decide(ctx) or []
             except Exception as e:
@@ -231,6 +263,15 @@ def main(argv=None):
     if why_blocked:
         print("blocked because: " + "; ".join("%s (%d)" % kv for kv in sorted(why_blocked.items(), key=lambda kv: -kv[1])[:4]))
     print("end of day: " + " | ".join("%s $%.2f" % (d[5:], v) for d, v in sorted(daily.items())))
+    if args.per_day and days:
+        print("per day (each a new life: $%.2f, target $%.2f by the close):" % (start, day_target))
+        for d in days:
+            print("  %s %-5s end $%.2f | low $%.2f high $%.2f | %d trades" % (
+                d["date"], "DEAD" if d["dead"] else ("PASS" if d["passed"] else "miss"), d["end"], d["low"], d["high"],
+                sum(1 for x in trades[d["trades"]:] if x["opened"][:10] == d["date"])))
+        ok = sum(1 for d in days if d["passed"] and not d["dead"])
+        print("passed %d of %d days | died %d | missed %d" % (
+            ok, len(days), sum(1 for d in days if d["dead"]), sum(1 for d in days if not d["passed"] and not d["dead"])))
     if args.trades:
         for x in trades:
             print("  %s %s -> %s %+.3f%% $%+.3f  %s" % (x["symbol"], x["opened"], x["closed"][11:], x["pct"], x["pnl"], x["reason"]))

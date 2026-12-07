@@ -90,7 +90,8 @@ def hold(ctx, p, mem):
     want = p.get("hold_symbols", {})
     total = sum(want.values()) or 1.0
     b = p.get("bear") or {}
-    hedges = b.get("hedges") or ({b["under"]: b["symbol"]} if b.get("symbol") and b.get("under") else {})
+    # "hedges": {} means no hedge (7. 12.: with `or` an empty dict fell back to under -> symbol, SBIT)
+    hedges = b["hedges"] if "hedges" in b else ({b["under"]: b["symbol"]} if b.get("symbol") and b.get("under") else {})
     cool = mem.setdefault("hedge_cooldown", {})
     closing = mo and mtc is not None and mtc <= b.get("flat_before_close_min", 5) and (not b.get("hold_overnight") or friday(ctx))
     no_entry = (not mo or mtc is None or mtc <= b.get("no_entry_before_close_min", 30)
@@ -103,8 +104,8 @@ def hold(ctx, p, mem):
         if h and h in pos and not mo:
             plan[c] = h  # the ETF cannot be sold until the open: it is this slot for now
         elif not down:
-            plan[c] = c
-        elif mo and h and not closing and (h in pos or (not no_entry and cool.get(h, 0) <= now
+            plan[c] = c if (c in pos or not choppy(ctx, b, c)) else None  # no new entry while it chops
+        elif mo and h and not closing and (h in pos or (not no_entry and cool.get(h, 0) <= now and not choppy(ctx, b, c)
                                                         and spread_pct(ctx, h) <= b.get("max_etf_spread_pct", 0.25))):
             plan[c] = h
         elif b.get("cash_when_down") or (mo and not closing and not no_entry):
@@ -209,6 +210,20 @@ def coin_trend(ctx, b, coin):
 
 def btc_trend(ctx, b):
     return coin_trend(ctx, b, b.get("under", "BTC/USD"))
+
+
+def choppy(ctx, b, coin):
+    """True when bear.regime is set and the coin chops on its bars (owner, 7. 12.): the
+    efficiency ratio is under er_min or the choppiness index over ci_max (bot/indicators.py
+    regime). Then no new entry into the coin or its hedge; what is held stays until its
+    trend turns. 7. 12.: every switch in a sideways market cost the spread and fees."""
+    r = b.get("regime")
+    if not r:
+        return False
+    from bot import indicators as ind
+    bars = ind.resample(ctx["bars"].get(coin, []), r.get("tf", b.get("tf", 30)))
+    g = ind.regime(bars, r.get("n", 14), r.get("er_min", 0.3), r.get("ci_max", 55.0))
+    return g["er"] is not None and not g["trend"]
 
 
 def spread_pct(ctx, sym):

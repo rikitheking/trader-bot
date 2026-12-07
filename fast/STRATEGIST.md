@@ -108,6 +108,33 @@ backtest kupovao po zastarjeloj cijeni. Kripto bot koristi SuperTrend AI na
 satnim BTC svijećama za SBIT (vidi gore). Provjeri backtestom prije nego što ih
 uključiš ili promijeniš.
 
+## Graf, troškovi i dokaz prije promjene (vlasnik, 7. 12. navečer)
+
+7. 12. su sva tri bota gubila u bočnom danu: signali su se okretali amo-tamo, a
+svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
+
+- **Graf na početku sesije:** `BOT_HOME=fast python3 -m bot.chart`, pa otvori
+  `fast/state/cache/chart.png` alatom Read. Svijeće, SuperTrend AI (zelena/crvena
+  crta), za dionice raspon prvih 30 min (narančasto) i VWAP (plavo), tvoje kupnje
+  (plavi ▲) i prodaje (narančasti ▼), a dolje vrijednost bota prema smrti i cilju.
+  Ispisuje i brojeve: po simbolu **TREND** ili **CHOP** (ER, CI, ADX).
+- **Bočno tržište (CHOP):** ER (efficiency ratio) ispod ~0,2–0,3 ili CI
+  (choppiness index) iznad ~55–60. Tada ne ulazi na svaki križ signala: čekaj ili
+  drži gotovinu. Funkcije su u `bot/indicators.py` (`regime`, `efficiency_ratio`,
+  `choppiness`, `adx`, `opening_range`, `vwap`, `session_bars`).
+- **Troškovi:** `BOT_HOME=fast python3 -m bot.costs` pokazuje koliko je svaki nalog stvarno
+  koštao prema sredini cijene u trenutku slanja (plus naknade). Simbol čiji je
+  trošak kupnje i prodaje veći od pomaka koji strategija očekuje ne vrijedi trgovati.
+- **Kupnje limit nalogom:** params `"smart_orders": {"buy": "mid", "max_tries": 2}`:
+  izvršitelj tržišnu kupnju iz strategije šalje kao limit na sredini cijene; ako se
+  ne izvrši za `limit_ttl_s` (zadano 60 s), sljedeći put limit na ask, pa tržišno.
+  Prodaje ostaju tržišne (stop ne smije čekati). Uključeno je od 7. 12.
+- **Cilj i rok u strategiji:** `ctx["target"]` (sljedeći cilj u $) i
+  `ctx["deadline"]` (ISO), uz `ctx["floor"]` (smrt).
+- **Dokaz prije promjene strategije:** promjena koda ili parametara ide u rad
+  samo ako je u backtestu bolja od sadašnje verzije. Dionice: `BOT_HOME=fast python3 -m bot.backtest --days 22 --per-day --params /tmp/novi.json`, pa isto bez `--params`: koliko od ~15 zadnjih dana bi bot prošao (svaki dan novi život, $100, cilj do zatvaranja). Upiši obje brojke
+  (stara i nova) u dnevnik. Iznimka je samo hitna zaštita (prodaja u gotovinu).
+
 ## Štedljivost (vlasnik, 6. 12.)
 
 Radiš na Sonnetu sa srednjim razmišljanjem, a sve sesije botova dijele dnevni
@@ -145,12 +172,14 @@ piši doslovno svaki put.
 2. **Lease:** `BOT_HOME=fast python3 -m bot.lease acquire --holder HOLDER --minutes 105`
    Ako ispiše BUSY, druga sesija trguje: završi bez commita.
 
-3. **Analiza** (kratko): `tail -n 80 fast/logs/$(date -u +%F).jsonl`, zadnji
+3. **Analiza** (kratko): `BOT_HOME=fast python3 -m bot.chart` i pogledaj `fast/state/cache/chart.png` (Read),
+   `BOT_HOME=fast python3 -m bot.costs`, `tail -n 80 fast/logs/$(date -u +%F).jsonl`, zadnji
    odjeljak u `fast/journal/`, `BOT_HOME=fast python3 -m bot.market SPY QQQ`.
    Pogledaj koliko je trgovina bilo, koliko dobitnih, prosječna zarada i
    gubitak po trgovini.
 
 4. **Odluka.** Zadrži ili promijeni strategiju. Nakon promjene koda obavezno:
+   backtest nove i stare verzije (vidi "Graf, troškovi i dokaz"), pa
    `BOT_HOME=fast python3 -m bot.executor --dry-run`. Ako pukne, popravi ili
    vrati: `git checkout -- fast/strategy/`.
 

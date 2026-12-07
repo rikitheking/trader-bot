@@ -127,6 +127,10 @@ def submit(symbol, side, notional=None, qty=None, client_order_id=None, type="ma
     return _call("POST", TRADING, "/v2/orders", body=body, retries=0)
 
 
+def order(order_id):
+    return _call("GET", TRADING, "/v2/orders/" + order_id)
+
+
 def cancel_order(order_id):
     return _call("DELETE", TRADING, "/v2/orders/" + order_id, retries=0)
 
