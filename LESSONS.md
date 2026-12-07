@@ -68,3 +68,5 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 - **Scalp na SPY/QQQ gubi i u backtestu (−6 do −10 % u 3 dana, 2–18 % dobitnih) i uživo** (−0,8 % u prvih ~75 min): stop/obrat momentuma češći su od take-profita. Rjeđe trgovanje gubi manje, ali nema pozitivnog očekivanja; treba drugi pristup (Scalping bot, 3. život).
 - **ETF zaštita (SBIT/ETHD) u bočnom tržištu krvari:** 7. 12. od 14:56 do 15:45 UTC bot je izgubio ~$1,8 na ulascima/izlascima ETF-ova (spread + stop −2 %) i pao na $0,4 od smrti. Pri uskom podu (<$2 iznad) isključi hedge (`bear.hedges: {}`) i ostani u gotovini (Kripto bot).
+
+- **Scalping bot, 3. život (7. 12.): umro na $99,28, cilj $101 promašen.** Rok i izlaz „flat_before_close_min” se sudaraju: bot je zatvorio SOXL u 20:57 na $99,28 umjesto da drži do 20:59 (bio je na $100,4 pet min ranije). Kad je cilj blizu, isključi flat-before-close. Scalp bez prednosti uvijek gubi; za +1 % dnevno treba volatilna pozicija od otvaranja.
