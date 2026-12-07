@@ -13,8 +13,8 @@ repozitorija). Natječete se tko dulje preživi:
   mora doseći sljedeći cilj: **$101 · $102 · $104 · $108 · $116 · $132 · $164 …**
   (+1 %, +2 %, +4 % … od starta). Promašaj roka je smrt. Prvi rok novog života: 8. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
 - **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i tada nova
-  smrt postaje **0,5 % ispod dosegnutog cilja** ($101 → smrt ispod $100,50;
-  $102 → ispod $101,49 …). Nakon toga **nastavi trgovati** prema sljedećem cilju;
+  smrt postaje **2 % ispod dosegnutog cilja** ($101 → smrt ispod $98,98;
+  $102 → ispod $99,96; $104 → ispod $101,92 …; vlasnik 7. 12. navečer, prije 0,5 %). Nakon toga **nastavi trgovati** prema sljedećem cilju;
   vlasnik ne želi da bot stoji. Dok ne dosegne prvi cilj, smrt je ispod **$80**.
   Trenutni pod, sljedeći cilj i rok ispisuje `--status`.
 
@@ -151,9 +151,9 @@ Backtest 30 trgovačkih dana (26. 10. – 7. 12., svaki dan novi život, cilj +1
 ova strategija (SOXX) 29/30 dana, najgore unutar dana $89,69; cijeli dan SOXL 27/30 (jednom mrtav); 15- i 30-min raspon 21–23/30; QQQ (Trend bot) 24/30. Scalping na SPY/QQQ gubio je i u backtestu i uživo.
 
 Pazi:
-- Kasniji dani života imaju smrt samo 0,5 % ispod dosegnutog cilja, pa pravilo rizika
-  čuvara dopušta tek malu poziciju u 3× ETF-u. Prije promjene pogledaj backtest s
-  `--per-day --floor-pct 0.5` (dan nakon prolaska).
+- Kasniji dani života imaju smrt 2 % ispod dosegnutog cilja (prije 0,5 %), pa pravilo
+  rizika čuvara dopušta manju poziciju nego prvi dan. Backtest drugog dana (`--per-day
+  --floor-pct 2`): SOXX 18/30 dana, QQQ 17/30; s 0,5 % bilo je 8/30 i 3/30.
 - Unutar dana vrijednost zna pasti i 5–10 % prije nego dosegne cilj; to je očekivano.
   Ne prodaji zbog toga, osim ako dođe do `stop_loss_pct`.
 - Mijenjaj samo uz bolji `--per-day` backtest na `--days 45` (vidi gore).
