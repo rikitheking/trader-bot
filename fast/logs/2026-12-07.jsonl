@@ -95,3 +95,29 @@
 {"symbol":"SPY","side":"sell","qty":"all","reason":"momentum reversed -0.113% (-0.046%)","type":"order","id":"3e179571-b60c-4286-a539-fc4eedade955","equity":99.3748,"t":"2026-12-07T15:09:25+00:00"}
 {"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:09:35+00:00"}
 {"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:09:56+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:10:57+00:00"}
+{"symbol":"QQQ","side":"buy","notional":97.34,"reason":"scalp: +0.121% in 20s, +0.103% in 180s, spread 0.026%","type":"order","id":"104ac718-1ece-4272-8b4e-d196037bb104","equity":99.34,"t":"2026-12-07T15:11:19+00:00"}
+{"symbol":"QQQ","side":"sell","qty":"all","reason":"momentum reversed -0.104% (0.049%)","type":"order","id":"3f2071e6-5ec0-4438-8926-6c2f43ddcc31","equity":99.3878,"t":"2026-12-07T15:11:45+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:11:58+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:12:59+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:14:00+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:15:01+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:16:02+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:17:03+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:18:04+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:19:05+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:19:29+00:00"}
+{"type":"tick","equity":99.34,"cash":99.34,"stocks_open":true,"positions":{},"t":"2026-12-07T15:20:30+00:00"}
+{"symbol":"QQQ","side":"buy","notional":97.34,"reason":"scalp: +0.136% in 20s, +0.112% in 180s, spread 0.028%","type":"order","id":"b0b2fa58-9ff5-489f-8baf-6c574e8cd1e5","equity":99.34,"t":"2026-12-07T15:21:25+00:00"}
+{"type":"tick","equity":99.2674,"cash":2.01,"stocks_open":true,"positions":{"QQQ":97.2574},"t":"2026-12-07T15:21:30+00:00"}
+{"type":"tick","equity":99.3864,"cash":2.01,"stocks_open":true,"positions":{"QQQ":97.3764},"t":"2026-12-07T15:22:30+00:00"}
+{"symbol":"QQQ","side":"sell","qty":"all","reason":"momentum reversed -0.107% (0.116%)","type":"order","id":"1c094bcb-e07f-4f56-81db-2caa2b167b80","equity":99.4526,"t":"2026-12-07T15:23:23+00:00"}
+{"type":"tick","equity":99.38,"cash":99.38,"stocks_open":true,"positions":{},"t":"2026-12-07T15:23:31+00:00"}
+{"symbol":"SPY","side":"buy","notional":97.38,"reason":"scalp: +0.086% in 20s, +0.169% in 180s, spread 0.023%","type":"order","id":"37e0b534-9b9f-4423-8228-9e1e851dcadc","equity":99.38,"t":"2026-12-07T15:24:00+00:00"}
+{"type":"tick","equity":99.3294,"cash":2.01,"stocks_open":true,"positions":{"SPY":97.3194},"t":"2026-12-07T15:24:31+00:00"}
+{"type":"tick","equity":99.3718,"cash":2.01,"stocks_open":true,"positions":{"SPY":97.3618},"t":"2026-12-07T15:25:31+00:00"}
+{"type":"tick","equity":99.3859,"cash":2.01,"stocks_open":true,"positions":{"SPY":97.3759},"t":"2026-12-07T15:26:32+00:00"}
+{"type":"tick","equity":99.3644,"cash":2.01,"stocks_open":true,"positions":{"SPY":97.3544},"t":"2026-12-07T15:27:32+00:00"}
+{"type":"tick","equity":99.3469,"cash":2.01,"stocks_open":true,"positions":{"SPY":97.3369},"t":"2026-12-07T15:28:32+00:00"}
+{"type":"protect","symbol":"SPY","stop":608.773026,"pct":15.879,"t":"2026-12-07T15:28:59+00:00"}
+{"type":"tick","equity":99.3288,"cash":2.01,"stocks_open":true,"positions":{"SPY":97.3188},"t":"2026-12-07T15:29:01+00:00"}
