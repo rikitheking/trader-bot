@@ -68,7 +68,9 @@ def hold(ctx, p, mem):
     params "bear" each slot follows its coin's SuperTrend AI (bear.tf-minute bars):
     up -> hold the coin; down while the US market is open -> its inverse ETF from
     bear.hedges (BTC/USD -> SBIT, ETH/USD -> ETHD) or cash if it has none; down while
-    the market is closed -> the coin, or cash with cash_when_down. ETFs: out
+    the market is closed -> the coin, or cash with cash_when_down. An ETF is
+    bought only from no_entry_after_open_min after the open and with a spread up to
+    max_etf_spread_pct; sizes count its stop, spread and fees (7. 12.). ETFs: out
     flat_before_close_min before the close (with hold_overnight only on Fridays), on
     stop_loss_pct, or when the coin turns up. A coin more than rebalance_pct away from
     its slot (and at least $10) is trimmed or topped up. Past a target it keeps
@@ -102,7 +104,8 @@ def hold(ctx, p, mem):
             plan[c] = h  # the ETF cannot be sold until the open: it is this slot for now
         elif not down:
             plan[c] = c
-        elif mo and h and not closing and (h in pos or (not no_entry and cool.get(h, 0) <= now)):
+        elif mo and h and not closing and (h in pos or (not no_entry and cool.get(h, 0) <= now
+                                                        and spread_pct(ctx, h) <= b.get("max_etf_spread_pct", 0.25))):
             plan[c] = h
         elif b.get("cash_when_down") or (mo and not closing and not no_entry):
             plan[c] = None  # falling with no hedge to hold: cash
@@ -156,9 +159,15 @@ def hold(ctx, p, mem):
         if have and ("/" not in d or have >= slot * (1 - band)):
             continue
         amount = min(money, slot - have)
-        shock = guard.shock_pct(d, "crypto" if "/" in d else "us_equity")
-        if "/" not in d and b.get("hold_overnight"):
-            shock = max(shock, b.get("overnight_shock_pct", 8.0))
+        cls = "crypto" if "/" in d else "us_equity"
+        shock = guard.shock_pct(d, cls)
+        if cls == "us_equity":  # the ETF stop can lose more than the shock the guard assumes
+            shock = max(shock, b.get("stop_loss_pct", 2.0))
+            if b.get("hold_overnight"):
+                shock = max(shock, b.get("overnight_shock_pct", 8.0))
+        # entry and exit cost in the size too: the spread plus a fee each way (7. 12.: the ETF
+        # spread at the open was ~1% and, with the floor $2 away, ate the room)
+        shock += spread_pct(ctx, d) + 2 * ctx["rules"].get("fee_pct_per_order", {}).get(cls, 0.0)
         if room_risk is not None:  # stay inside the guard's risk rule instead of being blocked
             amount = min(amount, max(0.0, room_risk) / (shock / 100.0))
         amount = int(amount * 100) / 100.0
@@ -200,6 +209,12 @@ def coin_trend(ctx, b, coin):
 
 def btc_trend(ctx, b):
     return coin_trend(ctx, b, b.get("under", "BTC/USD"))
+
+
+def spread_pct(ctx, sym):
+    """Bid-ask spread in percent of the bid (99 when there is no quote)."""
+    q = ctx["quotes"].get(sym)
+    return (q[1] / q[0] - 1) * 100 if q and q[0] and q[1] else 99.0
 
 
 def is_down(ctx, b, mem, coin):
