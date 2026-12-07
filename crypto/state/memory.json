@@ -1,1 +1,12 @@
-{}
+{
+  "cooldown_until": {},
+  "entered_at": {},
+  "paid": {},
+  "peak": {},
+  "hedge_cooldown": {},
+  "trend_down": {
+    "BTC/USD": false,
+    "ETH/USD": false,
+    "SOL/USD": true
+  }
+}

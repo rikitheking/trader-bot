@@ -179,3 +179,16 @@
 {"type":"event","event":"only $0.29 above the death line","equity":103.7733,"t":"2026-12-07T16:02:22+00:00"}
 {"type":"protect","symbol":"SBIT","stop":81.834357,"pct":0.686,"t":"2026-12-07T16:02:22+00:00"}
 {"type":"protect","symbol":"SOL/USD","stop":60.834509,"pct":0.686,"t":"2026-12-07T16:02:22+00:00"}
+{"type":"genesis","offset":99886.02,"account_equity":99986.02,"t":"2026-12-07T18:45:23+00:00"}
+{"symbol":"BTC/USD","side":"buy","notional":34.0,"reason":"hold BTC/USD (slot $34.00)","type":"order","id":"a9a01eba-bcf1-4172-b674-6970e4af22a0","equity":100.0,"t":"2026-12-07T18:45:25+00:00"}
+{"symbol":"ETH/USD","side":"buy","notional":33.0,"reason":"hold ETH/USD (slot $33.00)","type":"order","id":"1d0fdb06-6b0a-4d01-83a7-fabd9ff2b2b3","equity":100.0,"t":"2026-12-07T18:45:25+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-07T18:45:25+00:00"}
+{"type":"tick","equity":99.823,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.2363,"ETH/USD":32.2767},"t":"2026-12-07T18:46:26+00:00"}
+{"type":"tick","equity":99.7415,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.1987,"ETH/USD":32.2328},"t":"2026-12-07T18:47:28+00:00"}
+{"type":"tick","equity":99.7788,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.2241,"ETH/USD":32.2447},"t":"2026-12-07T18:48:30+00:00"}
+{"type":"tick","equity":99.734,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.199,"ETH/USD":32.225},"t":"2026-12-07T18:49:32+00:00"}
+{"type":"tick","equity":99.7104,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.1964,"ETH/USD":32.204},"t":"2026-12-07T18:50:34+00:00"}
+{"type":"tick","equity":99.6334,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.1565,"ETH/USD":32.1669},"t":"2026-12-07T18:51:36+00:00"}
+{"type":"event","event":"equity down 0.51% in this chunk","equity":99.4926,"t":"2026-12-07T18:51:48+00:00"}
+{"type":"protect","symbol":"BTC/USD","stop":36124.768665,"pct":24.133,"t":"2026-12-07T18:51:48+00:00"}
+{"type":"protect","symbol":"ETH/USD","stop":1106.277308,"pct":24.133,"t":"2026-12-07T18:51:48+00:00"}
