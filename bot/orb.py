@@ -54,7 +54,7 @@ def day_state(mem, bars):
     s = ind.session_bars(bars)
     day = ind._ny(s[-1]["t"]).date().isoformat() if s else None
     st = mem.setdefault("orb", {})
-    if st.get("day") != day:
+    if st.get("day") != day or "done" not in st:
         st.clear()
         st.update(day=day, trades=0, done=False, side=None)
     return st
