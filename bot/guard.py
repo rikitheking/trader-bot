@@ -168,11 +168,15 @@ def milestone_deadline(g, k, status=None):
 
 
 def death_floor(status):
-    """Death line: death_equity, raised by every milestone reached when floor_below_pct is set."""
+    """Death line: death_equity, raised by every milestone reached when floor_below_pct is set,
+    or trailing the peak equity by trailing_death_pct (bots without milestones)."""
     return max(RULES["death_equity"], status.get("floor", 0.0))
 
 
 def next_milestone(g, status):
+    """The next target, or None for a bot without milestones (rules trailing_death_pct)."""
+    if not RULES.get("milestones"):
+        return None
     k = status.get("milestones_passed", 0) + 1
     return {"number": k, "required": milestone_required(k), "deadline": iso(milestone_deadline(g, k, status))}
 
@@ -183,10 +187,15 @@ def evaluate(g, equity, when=None, persist=True):
     if not status.get("alive", True):
         return status
     when = when or now_utc()
+    trail = RULES.get("trailing_death_pct")
+    if trail:  # no targets: death trails the highest equity reached (owner, 7 Dec 2026)
+        status["peak"] = round(max(status.get("peak", RULES["start_equity"]), equity), 4)
+        status["floor"] = max(status.get("floor", 0.0), round(status["peak"] * (1 - trail / 100.0), 2))
+    m = RULES.get("milestones") or {}
     if equity < death_floor(status):
         status.update(alive=False, died_at=iso(when),
                       reason="equity $%.4f fell below $%.2f" % (equity, death_floor(status)))
-    below = RULES["milestones"].get("floor_below_pct")
+    below = m.get("floor_below_pct")
     while below is not None and status.get("alive", True):
         # Ratchet: a milestone counts the moment it is reached, and its level
         # (minus floor_below_pct) becomes the new death line.
@@ -209,13 +218,13 @@ def evaluate(g, equity, when=None, persist=True):
         if not passed:
             status.update(alive=False, died_at=iso(when),
                           reason="%s missed: $%.4f < $%.2f by %s" % (ch["name"], equity, ch["min_equity"], ch["by"]))
-    if status.get("alive", True):
+    if status.get("alive", True) and m:
         while True:
             k = status.get("milestones_passed", 0) + 1
             if when < milestone_deadline(g, k, status):
                 break
             need = milestone_required(k)
-            min_active = RULES["milestones"].get("min_active_hours")
+            min_active = m.get("min_active_hours")
             active = status.get("active_by_period", {}).get(str(k), 0.0)
             if min_active is not None and active < min_active * 3600:
                 # The bot could not work enough before this deadline (no quota, budget or

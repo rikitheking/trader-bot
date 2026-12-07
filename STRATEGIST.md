@@ -164,8 +164,8 @@ odluka i razlog u jednom-dva retka.
 - **Smiješ mijenjati:** `strategy/strategy.py`, `strategy/params.json`,
   `journal/`. Strategija je tvoja: simboli, logika, parametri, učestalost.
 - **Ne smiješ mijenjati:** `rules.json`, `bot/`, `state/genesis.json`,
-  `state/status.json` ni mapu `fast/` (Scalping bot, drugi bot na svom
-  računu, s kojim se natječeš). To su pravila igre i čuvar. Prijedloge piši u
+  `state/status.json` ni mape drugih botova (`pro/` Profi bot, `crypto/`
+  Kripto bot, svaki na svom računu; `fast/` je umirovljeni Scalping bot). To su pravila igre i čuvar. Prijedloge piši u
   `journal/wishlist.md`; odlučuje vlasnik.
 - **Smiješ koristiti:** `bot.market`, trader skillove
   (`~/.claude/skills/trader-*`), web pretragu ako je imaš.

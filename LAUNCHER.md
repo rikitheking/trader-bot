@@ -18,8 +18,9 @@ Mijenja ga samo vlasnik, ovdje.
    i idi na korak 7.
 
 3. **Sesije stratega** (`list_sessions` s `children: true`). Bot sesije prepoznaješ
-   po naslovu, koji počinje imenom bota ("Trend bot strateg …", "Scalping bot
-   strateg …", "Kripto bot strateg …"). Za svaku:
+   po naslovu, koji počinje imenom bota ("Trend bot strateg …", "Profi bot
+   strateg …", "Kripto bot strateg …"). Scalping bot je umirovljen 7. 12.: staru
+   sesiju "Scalping bot strateg …" samo arhiviraj. Za svaku:
    - **radi i starija je od 125 minuta:** `interrupt_session`, pa je tretiraj kao završenu;
    - **radi i mlađa je od 125 minuta:** taj bot je zauzet, ne pokreći mu novu;
    - **završena:** `get_session`, uzmi `external_metadata.usage.cost_usd`, pa

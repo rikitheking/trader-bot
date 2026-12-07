@@ -7,3 +7,5 @@ crypto/state/ticks.json
 state/cache/
 fast/state/cache/
 crypto/state/cache/
+pro/state/ticks.json
+pro/state/cache/

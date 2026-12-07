@@ -1,0 +1,20 @@
+{
+  "_note": "Profi bot: strateg prije otvaranja piše planove (skener + vijesti + graf), izvršitelj ih vodi. Vidi pro/STRATEGIST.md.",
+  "mode": "plan",
+  "risk_pct": 1.0,
+  "max_positions": 3,
+  "max_position_pct": 60,
+  "max_chase_pct": 0.4,
+  "flat_before_close_min": 5,
+  "stocks": [
+    "SPY",
+    "QQQ"
+  ],
+  "crypto": [],
+  "plans": [],
+  "smart_orders": {
+    "buy": "mid",
+    "max_tries": 2
+  },
+  "limit_ttl_s": 20
+}

@@ -1,0 +1,63 @@
+{
+  "_comment": "Pravila igre za Profi bota (vlasnik, 7. 12. 2026). Strateg ih NE smije mijenjati; mijenja ih samo vlasnik. Nema dnevnih ciljeva: smrt je 20 % ispod najviše dosegnute vrijednosti (i nikad ispod $80); mjeri se ukupna zarada.",
+  "start_equity": 100.0,
+  "death_equity": 80.0,
+  "trailing_death_pct": 20.0,
+  "tick_seconds": 5,
+  "max_orders_per_minute": 10,
+  "max_orders_per_day": 200,
+  "min_order_usd": {
+    "us_equity": 1.0,
+    "crypto": 10.0
+  },
+  "fee_pct_per_order": {
+    "us_equity": 0.0,
+    "crypto": 0.25
+  },
+  "allowed_asset_classes": [
+    "us_equity"
+  ],
+  "stocks_only_when_market_open": true,
+  "allow_options": false,
+  "allow_short": false,
+  "allow_margin": false,
+  "protective_stops": true,
+  "risk": {
+    "max_floor_risk": 0.5,
+    "shock_pct": {
+      "us_equity": 0.5,
+      "crypto": 1.0
+    },
+    "leveraged": [
+      "TQQQ",
+      "SQQQ",
+      "SOXL",
+      "SOXS",
+      "UPRO",
+      "SPXU",
+      "SPXL",
+      "SPXS",
+      "TNA",
+      "TZA",
+      "TECL",
+      "TECS",
+      "FNGU",
+      "LABU",
+      "LABD",
+      "UVXY",
+      "QID",
+      "SDS",
+      "SBIT",
+      "DXD"
+    ],
+    "leveraged_mult": 3
+  },
+  "wake": {
+    "drop_pct": 1.5,
+    "room_usd": 1.0
+  },
+  "maker_fee_pct_per_order": {
+    "us_equity": 0.0,
+    "crypto": 0.15
+  }
+}

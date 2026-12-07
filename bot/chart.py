@@ -205,7 +205,8 @@ def main(argv=None):
             if t >= max(born, now.timestamp() - 24 * 3600):
                 equity.append((t, x["equity"]))
     floor = guard.death_floor(status) if status else guard.RULES["death_equity"]
-    target = guard.next_milestone(g, status)["required"] if g and status.get("alive", True) else None
+    nm = guard.next_milestone(g, status) if g and status.get("alive", True) else None
+    target = nm["required"] if nm else None
     if equity:
         print("equity now $%.2f (24 h: low $%.2f, high $%.2f) | death line $%.2f%s" % (
             equity[-1][1], min(e for _, e in equity), max(e for _, e in equity), floor,

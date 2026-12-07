@@ -16,7 +16,9 @@ from bot import alpaca, guard
 BOTS = [
     # name, folder, BOT_HOME, environment, instructions, crypto-only
     ("Trend bot", "", "", "env_01RaYqnrR5YCEc38MBQZYgcR", "STRATEGIST.md", False),
-    ("Scalping bot", "fast", "fast", "env_01TSs3yCK1nyDZoLNhQ7HVqF", "fast/STRATEGIST.md", False),
+    # Profi bot took over the Scalping bot's paper account and environment on 7 Dec 2026
+    # (Alpaca allows 3 paper accounts); the Scalping bot (fast/) is retired.
+    ("Profi bot", "pro", "pro", "env_01TSs3yCK1nyDZoLNhQ7HVqF", "pro/STRATEGIST.md", False),
     ("Kripto bot", "crypto", "crypto", "env_01KVnwc3RYJYyB577jb7SzUk", "crypto/STRATEGIST.md", True),
 ]
 

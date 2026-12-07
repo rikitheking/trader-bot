@@ -7,7 +7,7 @@ pitanja, odlučuj sam. Dnevnik piši na hrvatskom. Sva vremena su UTC.
 Kripto bot igra s virtualnih **$100** na svom Alpaca **paper** računu
 (lažni novac, prave cijene) i trguje **samo kriptom**, svim parovima u USD
 (osim stablecoina). Vlasnik želi da trguje **stalno, na minutnoj razini**.
-Uz njega igraju Trend bot (korijen repozitorija) i Scalping bot (`fast/`).
+Uz njega igraju Trend bot (korijen repozitorija) i Profi bot (`pro/`).
 
 - **Ciljevi SVAKI DAN** (pravilo vlasnika od 3. 12. 2026): do 20:59 UTC svakog dana, i vikendom vrijednost
   mora doseći sljedeći cilj: **$101 · $102 · $104 · $108 · $116 · $132 · $164 …**

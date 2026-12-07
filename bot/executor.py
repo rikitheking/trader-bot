@@ -11,6 +11,8 @@ line, a target reached, an order or strategy error).
 
 Orders: market (default) or limit ({"type": "limit", "limit_price": ...}); open limit
 orders the bot placed are cancelled after params limit_ttl_s (default 60 s).
+strategy/params.json is read again whenever it changes, so a plan or setting the
+strategist writes takes effect at the next tick, without restarting the chunk.
 params smart_orders {"buy": "mid", "max_tries": 2} (owner, 7 Dec 2026): a market buy
 from the strategy goes out as a limit at the quote's middle; if it has not filled when
 it expires, the next try is a limit at the ask (fills like a market order, but never
@@ -147,9 +149,10 @@ def cancel_guard_stops():
                 log({"type": "protect_error", "symbol": o.get("symbol"), "error": "cancel: %s" % e})
 
 
-def place_guard_stops(view, floor, params, quotes):
+def place_guard_stops(view, floor, params, quotes, levels=None):
     """Protective stops on Alpaca for every position, so that if all of them fired the bot
-    would still keep about 20% of its room above the death line."""
+    would still keep about 20% of its room above the death line. `levels` {sym: price}
+    from the strategy's protective_stops() (e.g. plan stops) is used where it is tighter."""
     total = sum(p["market_value"] for p in view["positions"].values())
     if total <= 0:
         return
@@ -160,6 +163,8 @@ def place_guard_stops(view, floor, params, quotes):
     for s, p in view["positions"].items():
         bid = (quotes.get(s) or (p["price"], p["price"]))[0] or p["price"]
         stop = bid * (1 - pct)
+        if levels and levels.get(s) and stop < levels[s] < bid:
+            stop = levels[s]
         cid = GUARD_STOP + uuid.uuid4().hex[:12]
         try:
             if alpaca.is_crypto(s):
@@ -210,6 +215,8 @@ def summary(view, status, g, start_equity=None):
         for ch in guard.RULES.get("challenges", []):
             if ch["name"] not in status.get("challenges_done", []):
                 parts.append("CHALLENGE %s: $%.2f by %s" % (ch["name"], ch["min_equity"], ch["by"]))
+    elif status.get("alive", True):
+        parts.append("death below $%.2f (peak $%.2f)" % (guard.death_floor(status), status.get("peak", g["start_equity"])))
     else:
         parts.append("DEAD: %s" % status.get("reason"))
     return " | ".join(parts)
@@ -286,9 +293,21 @@ def main(argv=None):
             return 4
 
     strategy = load_strategy()
-    params = guard.load("strategy/params.json", {})
-    if params.get("crypto") == "all":  # every tradable crypto/USD pair, minus params["exclude"]
-        params = dict(params, crypto=[s for s in alpaca.crypto_pairs() if s not in params.get("exclude", [])])
+
+    def read_params():
+        p = guard.load("strategy/params.json", {})
+        if p.get("crypto") == "all":  # every tradable crypto/USD pair, minus params["exclude"]
+            p = dict(p, crypto=[s for s in alpaca.crypto_pairs() if s not in p.get("exclude", [])])
+        return p
+
+    def params_mtime():
+        try:
+            return os.path.getmtime(guard.path("strategy", "params.json"))
+        except OSError:
+            return 0.0
+
+    params = read_params()
+    params_seen = params_mtime()
     memory = guard.load("state/memory.json", {})
     assets = {}
     sent = []
@@ -314,6 +333,14 @@ def main(argv=None):
     while guard.now_utc() < end:
         t0 = time.time()
         try:
+            if params_mtime() != params_seen:  # the strategist edited the params (e.g. a new plan): use them now
+                params_seen = params_mtime()
+                try:
+                    params = read_params()
+                    smart = params.get("smart_orders") or {}
+                    log({"type": "params_reloaded"})
+                except ValueError as ex:  # broken JSON: keep the old params until the file changes again
+                    log({"type": "strategy_error", "error": "params.json: %s" % ex})
             if time.time() - last_clock >= 60:
                 clock = alpaca.clock()
                 last_clock = time.time()
@@ -336,7 +363,8 @@ def main(argv=None):
                 base_view = guard.bot_view(acct, pos, g, oo)
                 last_poll = time.time()
                 force_poll = False
-            symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(base_view["positions"]))
+            symbols = sorted(set(params.get("stocks", [])) | set(params.get("crypto", [])) | set(base_view["positions"])
+                             | {x["symbol"] for x in params.get("plans", []) if isinstance(x, dict) and x.get("symbol")})
             if time.time() - last_bars >= 60:
                 bars, prices, quotes = market_data(symbols, market_open, params.get("bars_minutes"), params.get("bars_keep"),
                                                      params.get("bars_symbols"))
@@ -500,7 +528,13 @@ def main(argv=None):
     if not DRY and rules.get("protective_stops") and status.get("alive", True) and pos:
         p2, q2 = latest(sorted(view["positions"]))
         quotes.update(q2)
-        place_guard_stops(view, guard.death_floor(status), params, quotes)
+        levels = None
+        if hasattr(strategy, "protective_stops"):
+            try:
+                levels = strategy.protective_stops(view, memory, params)
+            except Exception as ex:  # a broken strategy must not cost the generic stops
+                log({"type": "strategy_error", "error": "protective_stops: %s" % ex})
+        place_guard_stops(view, guard.death_floor(status), params, quotes, levels)
     if event:
         print("EVENT: %s" % event)
     print("Done: %d orders, %d blocked, %d errors | %s" % (n_orders, n_blocked, n_errors,

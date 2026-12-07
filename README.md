@@ -1,4 +1,4 @@
-# trader-bot: Trend bot i Scalping bot
+# trader-bot: Trend bot, Profi bot i Kripto bot
 
 Igra preživljavanja za trading bota. Bot ima virtualnih **$100** na Alpaca
 **paper** računu (lažni novac, prave cijene) i sam odlučuje kada i čime trguje:
@@ -24,22 +24,20 @@ Milestoni: tjedan 1 $100,10 · 2 $100,20 · 3 $100,40 · 4 $100,80 · 5 $101,60 
 Rastu eksponencijalno, pa je smrt ugrađena u igru. Pitanje je koliko dugo
 preživi.
 
-## Trend bot, Scalping bot i Kripto bot
+## Trend bot, Profi bot i Kripto bot
 
-| | **Trend bot** (korijen repozitorija) | **Scalping bot** (mapa `fast/`) | **Kripto bot** (mapa `crypto/`) |
+| | **Trend bot** (korijen repozitorija) | **Profi bot** (mapa `pro/`) | **Kripto bot** (mapa `crypto/`) |
 | --- | --- | --- | --- |
 | račun | Alpaca paper `PA3KCFCXB` | Alpaca paper `PA3YJ6HZV` | Alpaca paper `PA3KK5R1Z` |
-| otkucaj | svakih 6 s | svake 1 s, povijest cijena po sekundama | svake 2 s, minutni grafovi |
-| osnovna strategija | trend na minutnim grafovima | scalping SPY/QQQ | minutni momentum na svim kripto/USD parovima |
-| radi | 0–24 (kripto noću, ako ga strateg uključi) | samo dok je burza dionica otvorena | 0–24, samo kripto |
-| pokretač | „Trend bot pokretač”, svaka 2 sata | „Scalping bot pokretač”, 9:20, 11:20, 13:20, 15:20 po New Yorku | „Kripto bot pokretač”, svaka 2 sata |
-| okruženje | Default | trader-bot-scalping (`BOT_HOME=fast`) | trader-bot-crypto (`BOT_HOME=crypto`) |
+| strategija | proboj 5-min raspona otvaranja QQQ-a, TQQQ gore / SQQQ dolje | planovi kao kod čovjeka: skener dionica u igri, vijesti, graf; ulaz, stop i cilj prije trejda, 1 % rizika po trejdu | momentum na kripto/USD parovima, s filtrom bočnog tržišta |
+| cilj i smrt | dnevni ciljevi $101, $102, $104 … do 20:59 UTC (radnim danima); smrt ispod $80, a nakon cilja 2 % ispod njega | **bez dnevnog cilja**, mjeri se ukupna zarada; smrt 20 % ispod najviše dosegnute vrijednosti (nikad ispod $80) | dnevni ciljevi svaki dan; smrt ispod $80, a nakon cilja 2 % ispod njega |
+| radi | dok je burza otvorena | dok je burza otvorena | 0–24 |
+| okruženje | Default | trader-bot-scalping (`BOT_HOME=pro`) | trader-bot-crypto (`BOT_HOME=crypto`) |
 
-Svi kreću s $100 i umiru ispod $80. Od 3. 12. svi imaju dnevne ciljeve $101, $102, $104, $108 …
-do 20:59 UTC, a svaki dosegnuti cilj (minus 0,5 %) postaje njihova nova smrt. Trend i Scalping bot
-imaju rokove samo radnim danima, Kripto bot svaki dan. Scalping bot je u drugom životu (prvi je umro
-na $75,51 nakon izazova $200 u danu). Natječu se tko dulje preživi. Upute stratega Scalping bota su u [fast/STRATEGIST.md](fast/STRATEGIST.md), a Kripto bota u
-[crypto/STRATEGIST.md](crypto/STRATEGIST.md).
+Alpaca daje najviše 3 paper računa po korisniku. Zato je 7. 12. **Scalping bot**
+(`fast/`) umirovljen, a njegov račun i okruženje preuzeo je Profi bot; njegova
+povijest ostaje u `fast/`. Upute stratega su u [STRATEGIST.md](STRATEGIST.md),
+[pro/STRATEGIST.md](pro/STRATEGIST.md) i [crypto/STRATEGIST.md](crypto/STRATEGIST.md).
 
 ## Štedljivi način rada (od 6. 12.)
 
@@ -96,6 +94,6 @@ okruženja (za `paper-api.alpaca.markets` i `data.alpaca.markets`).
 
 ## Zaustavljanje
 
-Reci Claudeu „stop” ili ugasi zakazane zadatke „Trend bot pokretač” i „Scalping bot pokretač”.
+Reci Claudeu „stop” ili ugasi zakazani zadatak „Botovi pokretač”.
 Analiza i nova verzija: dnevnik, logovi i `journal/obituary.md`, pa promjene
 u strategiji ili pravilima.
