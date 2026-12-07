@@ -2,13 +2,21 @@
   "alive": true,
   "born": "2026-12-07T18:45:23+00:00",
   "milestones_passed": 0,
-  "history": [],
+  "history": [
+    {
+      "milestone": 1,
+      "postponed": true,
+      "at": "2026-12-07T22:59:03+00:00",
+      "active_hours": 1.85
+    }
+  ],
   "life": 3,
   "last_check": {
-    "at": "2026-12-07T20:54:56+00:00",
-    "equity": 99.3404
+    "at": "2026-12-07T23:08:33+00:00",
+    "equity": 99.3781
   },
   "active_by_period": {
-    "1": 6655.2
-  }
+    "1": 570.0
+  },
+  "postponed": 1
 }

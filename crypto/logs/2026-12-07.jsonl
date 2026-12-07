@@ -324,3 +324,15 @@
 {"type":"tick","equity":99.3177,"cash":34.31,"stocks_open":true,"positions":{"BTC/USD":33.039,"ETH/USD":31.9687},"t":"2026-12-07T20:54:45+00:00"}
 {"type":"protect","symbol":"BTC/USD","stop":36210.333463,"pct":23.792,"t":"2026-12-07T20:54:57+00:00"}
 {"type":"protect","symbol":"ETH/USD","stop":1107.090285,"pct":23.792,"t":"2026-12-07T20:54:57+00:00"}
+{"type":"tick","equity":99.3899,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.1278,"ETH/USD":31.9521},"t":"2026-12-07T22:59:04+00:00"}
+{"type":"tick","equity":99.4085,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.1364,"ETH/USD":31.9621},"t":"2026-12-07T23:00:06+00:00"}
+{"type":"tick","equity":99.267,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.0615,"ETH/USD":31.8955},"t":"2026-12-07T23:01:08+00:00"}
+{"type":"tick","equity":99.1482,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.0139,"ETH/USD":31.8243},"t":"2026-12-07T23:02:10+00:00"}
+{"type":"tick","equity":99.2694,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.0799,"ETH/USD":31.8795},"t":"2026-12-07T23:03:12+00:00"}
+{"type":"tick","equity":99.4116,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.1454,"ETH/USD":31.9562},"t":"2026-12-07T23:04:14+00:00"}
+{"type":"tick","equity":99.4093,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.134,"ETH/USD":31.9653},"t":"2026-12-07T23:05:16+00:00"}
+{"type":"tick","equity":99.3563,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.0958,"ETH/USD":31.9506},"t":"2026-12-07T23:06:18+00:00"}
+{"type":"tick","equity":99.4013,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.12,"ETH/USD":31.9713},"t":"2026-12-07T23:07:20+00:00"}
+{"type":"tick","equity":99.445,"cash":34.31,"stocks_open":false,"positions":{"BTC/USD":33.1519,"ETH/USD":31.9831},"t":"2026-12-07T23:08:22+00:00"}
+{"type":"protect","symbol":"BTC/USD","stop":36337.91917,"pct":23.825,"t":"2026-12-07T23:08:33+00:00"}
+{"type":"protect","symbol":"ETH/USD","stop":1107.882266,"pct":23.825,"t":"2026-12-07T23:08:33+00:00"}
