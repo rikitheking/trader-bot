@@ -34,6 +34,16 @@
       "bot": "Trend bot",
       "cost": 0.6523,
       "at": "2026-12-07T16:20:48+00:00"
+    },
+    "session_01RjwX6HSugCqkbPHf18MGev": {
+      "bot": "Trend bot",
+      "cost": 0.5303,
+      "at": "2026-12-07T18:20:44+00:00"
+    },
+    "session_01RjwX6Hb5JvitykjixvKrsa": {
+      "bot": "Kripto bot",
+      "cost": 0.2214,
+      "at": "2026-12-07T18:20:44+00:00"
     }
   },
   "notified": false
