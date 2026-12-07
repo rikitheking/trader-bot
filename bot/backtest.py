@@ -3,7 +3,8 @@
   BOT_HOME=fast   python3 -m bot.backtest --days 3
   BOT_HOME=crypto python3 -m bot.backtest --days 1 --params /tmp/try.json --trades
 
-Replays each 1-minute bar as 4 ticks 15 s apart (open, high/low, low/high, close),
+Replays each 1-minute bar as 4 ticks 15 s apart (open, high/low, low/high, close);
+the bar enters ctx["bars"] after its last tick, as live (no peeking at its close),
 runs the strategy's decide() on every tick with the same ctx keys as the
 executor, sends every order through the guard (death line = death_equity) and
 fills it at once: buys at the ask, sells at the bid, with the rules' fees.
@@ -82,6 +83,8 @@ def main(argv=None):
     ap.add_argument("--trades", action="store_true", help="print every round trip")
     ap.add_argument("--per-day", action="store_true", help="each trading day a new life: $100, target by the close")
     ap.add_argument("--target-pct", type=float, help="--per-day target in %% (default: the first milestone, +first_pct)")
+    ap.add_argument("--floor-pct", type=float, help="--per-day death line this %% under the day's start, as on a later day "
+                                                    "of a life (default: death_equity)")
     args = ap.parse_args(argv)
 
     rules = guard.RULES
@@ -144,8 +147,6 @@ def main(argv=None):
         t0 = guard.parse(t)
         for s, b in timeline[t].items():
             last_t[s] = t0.timestamp() + 59
-            hist.setdefault(s, []).append({k: b[k] for k in ("t", "o", "h", "l", "c", "v")})
-            hist[s] = hist[s][-params.get("bars_keep", 120):]
         for k in range(4):
             ts = t0 + dt.timedelta(seconds=15 * k)
             now = ts.timestamp()
@@ -160,7 +161,8 @@ def main(argv=None):
             if args.per_day:
                 if market_open and (day is None or day["date"] != ts.date().isoformat()):
                     cash, pos, memory = start, {}, {}
-                    day = {"date": ts.date().isoformat(), "floor": rules["death_equity"], "passed": False,
+                    f0 = start * (1 - args.floor_pct / 100.0) if args.floor_pct is not None else rules["death_equity"]
+                    day = {"date": ts.date().isoformat(), "floor": f0, "passed": False,
                            "dead": False, "low": start, "high": start, "end": start, "trades": len(trades)}
                     days.append(day)
                 if day is None or day["dead"] or not market_open:
@@ -246,6 +248,11 @@ def main(argv=None):
                     if p["qty"] <= 1e-12:
                         pos.pop(s)
         else:
+            # the bar joins the history only once it has finished: during its own minute the
+            # strategy sees its prices tick by tick, never its close (until 7 Dec 2026 it did)
+            for s, b in timeline[t].items():
+                hist.setdefault(s, []).append({k: b[k] for k in ("t", "o", "h", "l", "c", "v")})
+                hist[s] = hist[s][-params.get("bars_keep", 120):]
             continue
         break
 

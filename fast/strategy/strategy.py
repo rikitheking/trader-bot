@@ -43,6 +43,9 @@ def momentum(rows, seconds, now):
 
 
 def decide(ctx):
+    if ctx["params"].get("mode") == "orb":  # opening range breakout (owner, 7 Dec 2026): bot/orb.py
+        from bot import orb
+        return orb.decide(ctx)
     p = ctx["params"]
     mem = ctx["memory"]
     now = ctx["now"].timestamp()
