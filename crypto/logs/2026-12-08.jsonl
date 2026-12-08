@@ -1,0 +1,23 @@
+{"type":"tick","equity":98.0157,"cash":34.29,"stocks_open":true,"positions":{"BTC/USD":32.4969,"ETH/USD":31.2287},"t":"2026-12-08T15:04:31+00:00"}
+{"symbol":"ETH/USD","side":"sell","qty":"all","reason":"ETH/USD SuperTrend AI down (score 6.6)","bid":1419.582,"ask":1419.95,"type":"order","id":"8cdbe4d6-dea4-4957-8675-d357b137f517","equity":98.0166,"t":"2026-12-08T15:04:39+00:00"}
+{"type":"tick","equity":97.9936,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5636},"t":"2026-12-08T15:05:33+00:00"}
+{"type":"tick","equity":97.9837,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5537},"t":"2026-12-08T15:06:35+00:00"}
+{"type":"tick","equity":97.9619,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5319},"t":"2026-12-08T15:07:38+00:00"}
+{"type":"tick","equity":97.9832,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5532},"t":"2026-12-08T15:08:39+00:00"}
+{"type":"tick","equity":97.991,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.561},"t":"2026-12-08T15:09:41+00:00"}
+{"type":"tick","equity":97.9738,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5438},"t":"2026-12-08T15:10:44+00:00"}
+{"type":"tick","equity":97.9723,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5423},"t":"2026-12-08T15:11:46+00:00"}
+{"type":"tick","equity":98.0386,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.6086},"t":"2026-12-08T15:12:47+00:00"}
+{"type":"tick","equity":97.9845,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5545},"t":"2026-12-08T15:13:49+00:00"}
+{"type":"protect","symbol":"BTC/USD","stop":26148.294727,"pct":44.161,"t":"2026-12-08T15:14:01+00:00"}
+{"type":"tick","equity":97.9563,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5263},"t":"2026-12-08T15:14:12+00:00"}
+{"type":"tick","equity":97.8921,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.4621},"t":"2026-12-08T15:15:14+00:00"}
+{"type":"tick","equity":97.8657,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.4357},"t":"2026-12-08T15:16:15+00:00"}
+{"type":"tick","equity":97.8155,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.3855},"t":"2026-12-08T15:17:17+00:00"}
+{"type":"tick","equity":97.9388,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5088},"t":"2026-12-08T15:18:20+00:00"}
+{"type":"tick","equity":97.9967,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5667},"t":"2026-12-08T15:19:21+00:00"}
+{"type":"tick","equity":97.9659,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.5359},"t":"2026-12-08T15:20:24+00:00"}
+{"type":"tick","equity":97.974,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.544},"t":"2026-12-08T15:21:25+00:00"}
+{"type":"tick","equity":97.8896,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.4596},"t":"2026-12-08T15:22:28+00:00"}
+{"type":"tick","equity":97.8725,"cash":65.43,"stocks_open":true,"positions":{"BTC/USD":32.4425},"t":"2026-12-08T15:23:30+00:00"}
+{"type":"protect","symbol":"BTC/USD","stop":26086.390721,"pct":44.091,"t":"2026-12-08T15:23:41+00:00"}

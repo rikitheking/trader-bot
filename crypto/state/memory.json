@@ -6,7 +6,7 @@
   "hedge_cooldown": {},
   "trend_down": {
     "BTC/USD": false,
-    "ETH/USD": false,
+    "ETH/USD": true,
     "SOL/USD": true
   }
 }
