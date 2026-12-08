@@ -20,10 +20,10 @@ cijene), samo dionice i ETF-ovi (bez kripta, opcija, shortanja i margine).
 
 ## 0. Prvo provjeri okruženje
 
-`echo $BOT_HOME` mora ispisati `pro`. Ako ne ispiše (npr. `fast`), okruženje
-još nije prebačeno s umirovljenog Scalping bota: **ne trguj**, ne mijenjaj
-ništa, i u zadnjoj poruci napiši: "Okruženje trader-bot-scalping još ima
-BOT_HOME=<vrijednost>; vlasnik ga u postavkama okruženja treba promijeniti u pro."
+`python3 -c "from bot import guard; print(guard.HOME, guard.RULES.get('trailing_death_pct'))"`
+mora ispisati `pro 20.0`. (Okruženje može imati `BOT_HOME=fast` ili `pro`: umirovljena
+mapa `fast/` upućuje na `pro/`.) Ako ispiše nešto drugo, **ne trguj**, ne mijenjaj
+ništa, i u zadnjoj poruci napiši što je ispisalo.
 
 ## Kako bot radi
 

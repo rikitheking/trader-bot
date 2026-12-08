@@ -20,7 +20,22 @@ class GuardError(Exception):
     pass
 
 
-HOME = os.environ.get("BOT_HOME", "").strip().strip("/")  # "fast" for the fast bot, "" for the first one
+def _home():
+    """The bot's folder: BOT_HOME ("" = the Trend bot at the root, "crypto", "pro"). A retired
+    bot's status.json may name its successor in "moved_to" (the Scalping bot's environment
+    still sets BOT_HOME=fast; since 8 Dec 2026 that account is the Profi bot's, in pro/)."""
+    home = os.environ.get("BOT_HOME", "").strip().strip("/")
+    try:
+        with open(os.path.join(ROOT, home, "state", "status.json"), encoding="utf-8") as fh:
+            moved = json.load(fh).get("moved_to")
+        if moved:
+            return moved.strip().strip("/")
+    except (OSError, ValueError, AttributeError):
+        pass
+    return home
+
+
+HOME = _home()
 
 
 def rel(*parts):
