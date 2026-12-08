@@ -7,6 +7,6 @@
   "trend_down": {
     "BTC/USD": false,
     "ETH/USD": true,
-    "SOL/USD": false
+    "SOL/USD": true
   }
 }
