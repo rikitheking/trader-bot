@@ -19,7 +19,8 @@ compare versions, not to promise money.
 
 --per-day (stock bots): every trading day is a new life's first day: $100 at the open,
 target +first_pct by the close (ctx["target"]), death at death_equity, raised to
-the target minus floor_below_pct once reached, as the guard does. Prints each day
+the target minus floor_below_pct once reached, as the guard does; from then on
+ctx["target"] is the next milestone (+first_pct x growth), as live. Prints each day
 and how many days the bot would have passed. A strategy change should pass more
 days than the current version over at least 10 trading days (--days 15).
 """
@@ -125,6 +126,10 @@ def main(argv=None):
     day = None
     m = rules["milestones"]
     day_target = round(start * (1 + (args.target_pct or m.get("first_pct", 1.0)) / 100.0), 2)
+    # as live: once the day's target is reached the guard counts it and the executor's
+    # ctx["target"] becomes the next milestone (8 Dec 2026: the backtest kept day_target,
+    # so it never saw a strategy that holds on after its target)
+    next_target = round(start * (1 + (args.target_pct or m.get("first_pct", 1.0)) * m.get("growth", 1) / 100.0), 2)
     asset_info = lambda s: {"class": "crypto" if alpaca.is_crypto(s) else "us_equity",
                             "tradable": True, "status": "active", "fractionable": True}
 
@@ -191,7 +196,8 @@ def main(argv=None):
                    "equity": view["equity"], "cash": cash, "available": cash, "positions": view["positions"],
                    "prices": dict(last), "quotes": {s: quote(s) for s in last}, "bars": hist, "ticks": ticks,
                    "params": params, "rules": rules, "memory": memory, "pending": set(),
-                   "floor": floor, "target": day_target if args.per_day else None}
+                   "floor": floor,
+                   "target": (next_target if day["passed"] else day_target) if args.per_day else None}
             try:
                 orders = strategy.decide(ctx) or []
             except Exception as e:

@@ -16,8 +16,9 @@ No breakout, no trade: a sideways day stays in cash and costs nothing.
 Exits: the underlying closes back at the range middle (stop "mid") or beyond the
 other side ("opposite"), never ("none": the bet runs to the target or the close);
 the ETF loses stop_loss_pct; equity reaches the day's
-target (ctx["target"]) and after_target is "flat" (then no more entries today: the
-guard raises the death line to just under the target); flat_before_close_min
+target (the first ctx["target"] of the day, kept in memory: the guard moves ctx["target"]
+to the next milestone the moment one is reached) and after_target is "flat" (then no more
+entries today: the guard raises the death line to just under the target); flat_before_close_min
 before the close (1 = sell at 20:59, after the guard's deadline check).
 At most max_trades entries a day.
 """
@@ -83,6 +84,11 @@ def decide(ctx):
     st = day_state(mem, bars)
     mtc = ctx["minutes_to_close"]
     target = ctx.get("target")
+    if target:
+        # The day's target is the first one seen today: once equity reaches it the guard
+        # counts it and ctx["target"] moves on to the next one ($101 -> $102), which would
+        # keep the 3x ETF two per cent above the raised death line (8 Dec 2026).
+        target = st.setdefault("target", target)
     px = ctx["prices"].get(under, bars[-1]["c"])
     rng = ind.opening_range(bars, c["range_min"])
     orders = []
