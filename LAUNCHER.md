@@ -17,7 +17,8 @@ Mijenja ga samo vlasnik, ovdje.
    zadatak (`list_triggers`, ime "Botovi pokretač", `update_trigger` `enabled: false`)
    i idi na korak 7.
 
-3. **Sesije stratega** (`list_sessions` s `children: true`). Bot sesije prepoznaješ
+3. **Sesije stratega** (`list_sessions` s `mine: true`, `limit: 50`; ne samo
+   `children`, jer bot sesiju ponekad pokrene i vlasnikova sesija). Bot sesije prepoznaješ
    po naslovu, koji počinje imenom bota ("Trend bot strateg …", "Profi bot
    strateg …", "Kripto bot strateg …"). Scalping bot je umirovljen 7. 12.: staru
    sesiju "Scalping bot strateg …" samo arhiviraj. Za svaku:
