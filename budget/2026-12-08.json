@@ -14,6 +14,11 @@
       "bot": "Trend bot",
       "cost": 0.5837,
       "at": "2026-12-08T16:55:12+00:00"
+    },
+    "session_01RjwX6G2NmgNPJm85v5PRHb": {
+      "bot": "Profi bot",
+      "cost": 0.3935,
+      "at": "2026-12-08T17:02:03+00:00"
     }
   },
   "notified": false
