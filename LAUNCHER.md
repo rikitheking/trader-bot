@@ -21,6 +21,9 @@ Mijenja ga samo vlasnik, ovdje.
    po naslovu, koji počinje imenom bota ("Trend bot strateg …", "Profi bot
    strateg …", "Kripto bot strateg …"). Scalping bot je umirovljen 7. 12.: staru
    sesiju "Scalping bot strateg …" samo arhiviraj. Za svaku:
+   Sesija **radi** samo ako je `status_bucket` "working" (`session_status` RUNNING).
+   Svaka druga (idle, review_ready, blocked, completed) je **završena**, i kad joj
+   dnevnik kaže da "nastavlja": bez sesije izvršitelj ne radi (vlasnik, 8. 12.).
    - **radi i starija je od 125 minuta:** `interrupt_session`, pa je tretiraj kao završenu;
    - **radi i mlađa je od 125 minuta:** taj bot je zauzet, ne pokreći mu novu;
    - **završena:** `get_session`, uzmi `external_metadata.usage.cost_usd`, pa
