@@ -1,8 +1,18 @@
 {
   "plans": {
-    "2026-12-09-chwy-hod": {
-      "state": "waiting",
-      "symbol": "CHWY"
+    "2026-12-09-chwy-vwap-pb": {
+      "state": "open",
+      "symbol": "CHWY",
+      "stop": 26.494999999999997,
+      "target": 27.6,
+      "trail_after_r": 1.0,
+      "overnight": false,
+      "at": "2026-12-09T18:18:38+00:00",
+      "entry": 26.44,
+      "r": 0.5400000000000027,
+      "best": 27.035,
+      "opened": "2026-12-09T18:18:44+00:00",
+      "last": 26.96
     }
   },
   "results": []
