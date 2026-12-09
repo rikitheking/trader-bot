@@ -1,0 +1,20 @@
+{
+  "sessions": {
+    "session_01RjwX6GF4GdTMMGSN1a728v": {
+      "bot": "Trend bot",
+      "cost": 0.7121,
+      "at": "2026-12-09T15:56:43+00:00"
+    },
+    "session_01RjwX6FaTnwxtgnBKvj1NQB": {
+      "bot": "Profi bot",
+      "cost": 0.4009,
+      "at": "2026-12-09T14:16:35+00:00"
+    },
+    "session_01RjwX6JbLic58XKFBPVUwuo": {
+      "bot": "Kripto bot",
+      "cost": 0.4489,
+      "at": "2026-12-09T14:16:50+00:00"
+    }
+  },
+  "notified": false
+}
