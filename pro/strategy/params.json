@@ -13,17 +13,17 @@
   "crypto": [],
   "plans": [
     {
-      "id": "2026-12-09-chwy-hod",
+      "id": "2026-12-09-chwy-vwap-pb",
       "symbol": "CHWY",
       "entry": {
-        "above": 26.78
+        "below": 26.45
       },
-      "stop": 25.88,
-      "target": 28.6,
+      "stop": 25.9,
+      "target": 27.6,
       "trail_after_r": 1.0,
       "valid_until": "2026-12-09T19:30:00Z",
       "overnight": false,
-      "why": "Proboj vrha dana: gap +28 % na zaradu i podignutu prognozu, rvol 2,6, iznad VWAP-a (25,85), SuperTrend UP; stop ispod VWAP-a/zadnjeg dna, cilj 2R"
+      "why": "Povla\u010denje na VWAP u uzlaznom trendu (zarada +31 %, ADX 55, iznad VWAP-a 26,12); prvi plan (proboj 26,78) pobjegao preko max_chase; stop ispod dna povla\u010denja, cilj 2R"
     }
   ],
   "smart_orders": {
