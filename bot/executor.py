@@ -382,17 +382,34 @@ def main(argv=None):
                     rows.append([round(now_s, 2), prices[s], bid, ask])
                     while rows and rows[0][0] < now_s - keep_ticks:
                         rows.pop(0)
-            if view["equity"] < rules["death_equity"]:
+            if view["equity"] < guard.death_floor(status):
                 # Confirm with a fresh look at the account before anything final:
-                # account and positions are separate requests and can disagree for a moment.
+                # account and positions are separate requests and can disagree for a moment,
+                # and a crypto buy takes the cash before its position shows (9 Dec 2026: three
+                # limit buys left "$0.03" for a few seconds and the guard killed Kripto).
+                # Look again every 3 s while buys are open (up to ~30 s); if they are still
+                # open then, cancel them and look once more.
                 log({"type": "death_check", "equity": view["equity"]})
-                time.sleep(2)
-                acct, pos, oo = alpaca.account(), alpaca.positions(), alpaca.open_orders()
-                base_view = guard.bot_view(acct, pos, g, oo)
-                p2, q2 = latest(symbols)
-                prices.update(p2)
-                quotes.update(q2)
-                view = revalue(base_view, prices)
+                for attempt in range(11):
+                    time.sleep(3)
+                    if attempt == 10 and not DRY:
+                        for o in oo:
+                            if o.get("side") == "buy":
+                                try:
+                                    alpaca.cancel_order(o["id"])
+                                    log({"type": "death_check_cancel", "symbol": o.get("symbol")})
+                                except alpaca.AlpacaError:
+                                    pass
+                        time.sleep(3)
+                    acct, pos, oo = alpaca.account(), alpaca.positions(), alpaca.open_orders()
+                    base_view = guard.bot_view(acct, pos, g, oo)
+                    p2, q2 = latest(symbols)
+                    prices.update(p2)
+                    quotes.update(q2)
+                    view = revalue(base_view, prices)
+                    if view["equity"] >= guard.death_floor(status) or not any(o.get("side") == "buy" for o in oo):
+                        break
+                log({"type": "death_check_done", "equity": view["equity"]})
                 last_poll = time.time()
             status = guard.evaluate(g, view["equity"], persist=not DRY)
             if not status.get("alive", True):
