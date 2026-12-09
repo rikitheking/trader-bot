@@ -84,11 +84,19 @@ def decide(ctx):
     st = day_state(mem, bars)
     mtc = ctx["minutes_to_close"]
     target = ctx.get("target")
+    counted = False
     if target:
         # The day's target is the first one seen today: once equity reaches it the guard
         # counts it and ctx["target"] moves on to the next one ($101 -> $102), which would
         # keep the 3x ETF two per cent above the raised death line (8 Dec 2026).
-        target = st.setdefault("target", target)
+        day_target = st.setdefault("target", target)
+        # The guard ends the executor's part on that tick ("target reached" event), so the
+        # next decide() can see equity back under the day's target (9 Dec: $102.01, then
+        # $101.96 and no sale): a moved-on target means the day's one was reached.
+        counted = target > day_target
+        target = day_target
+        if counted and c["after_target"] == "flat":
+            st["done"] = True
     px = ctx["prices"].get(under, bars[-1]["c"])
     rng = ind.opening_range(bars, c["range_min"])
     orders = []
@@ -99,7 +107,8 @@ def decide(ctx):
         why = None
         if mtc is not None and mtc <= c["flat_before_close_min"]:
             why = "out before the close (%.2f%%)" % pnl
-        elif target and c["after_target"] == "flat" and ctx["equity"] >= target * (1 + c["target_buffer_pct"] / 100.0):
+        elif target and c["after_target"] == "flat" and (
+                counted or ctx["equity"] >= target * (1 + c["target_buffer_pct"] / 100.0)):
             why = "target $%.2f reached: equity $%.2f, flat for the day" % (target, ctx["equity"])
             st["done"] = True
         elif s not in (c["long"], c["short"]):
