@@ -196,7 +196,7 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
      što je strategija radila i s kojim rezultatom.
    - `python3 -m bot.market SPY QQQ BTC/USD ETH/USD` (plus ono što razmatraš).
    - `python3 -m bot.chart` i pogledaj `state/cache/chart.png` (Read); `python3 -m bot.costs`.
-   - Vijesti za dionice: `python3 ~/.claude/skills/trader-news/news.py --tickers SPY QQQ --hours 12 --dry-run`
+   - Vijesti za dionice: `python3 -m bot.news --tickers SPY QQQ --hours 12`
      (ako je blokira dodatak za privatnost, pokreni je sa `SEC_USER_AGENT= `
      ispred). Za kripto web pretraga, ako je imaš.
 

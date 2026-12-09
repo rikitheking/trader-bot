@@ -12,7 +12,7 @@ daily ATR in % (how far it usually moves in a day) and the levels a plan needs:
 yesterday's high, low and close.
 
 Stocks in play move on news: check the headlines before writing a plan, e.g.
-python3 ~/.claude/skills/trader-news/news.py --tickers NVDA AMD --hours 24 --dry-run
+python3 -m bot.news --tickers NVDA AMD --hours 24
 """
 import argparse
 import datetime as dt

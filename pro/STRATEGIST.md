@@ -94,7 +94,7 @@ Ti pišeš **planove** u `strategy/params.json` (popis `plans`), a izvršitelj
 
 - `python3 -m bot.scan` (`--top 15`, `--extra QQQ SPY`): dionice u igri, s
   gapom, relativnim volumenom, ATR %, jučerašnjim vrhom, dnom i zatvaranjem.
-- Vijesti: `python3 ~/.claude/skills/trader-news/news.py --tickers MOD TSLA --hours 24 --dry-run`
+- Vijesti: `python3 -m bot.news --tickers MOD TSLA --hours 24`
   (ako je blokira dodatak za privatnost, pokreni je sa `SEC_USER_AGENT= ` ispred).
 - `python3 -m bot.chart --symbols MOD QQQ --tf 5 --hours 2` pa pogledaj
   `pro/state/cache/chart.png` (Read): svijeće, SuperTrend AI, VWAP, raspon
