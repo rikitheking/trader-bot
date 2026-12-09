@@ -1,33 +1,33 @@
 {
- "alive": true,
- "born": "2026-12-07T18:45:23+00:00",
- "milestones_passed": 0,
- "history": [
-  {
-   "milestone": 1,
-   "postponed": true,
-   "at": "2026-12-07T22:59:03+00:00",
-   "active_hours": 1.85
+  "alive": true,
+  "born": "2026-12-07T18:45:23+00:00",
+  "milestones_passed": 0,
+  "history": [
+    {
+      "milestone": 1,
+      "postponed": true,
+      "at": "2026-12-07T22:59:03+00:00",
+      "active_hours": 1.85
+    },
+    {
+      "milestone": 1,
+      "postponed": true,
+      "at": "2026-12-08T20:59:00+00:00",
+      "active_hours": 3.45
+    },
+    {
+      "revived": true,
+      "at": "2026-12-09T16:16:18+00:00",
+      "note": "vlasnik 9. 12.: la\u017ena smrt u 14:16:19 (\\$0,03 dok su limit kupnje skinule gotovinu prije pozicija) poni\u0161tena; \u010duvar popravljen"
+    }
+  ],
+  "life": 3,
+  "last_check": {
+    "at": "2026-12-09T16:28:12+00:00",
+    "equity": 99.418
   },
-  {
-   "milestone": 1,
-   "postponed": true,
-   "at": "2026-12-08T20:59:00+00:00",
-   "active_hours": 3.45
+  "active_by_period": {
+    "1": 2940.5
   },
-  {
-   "revived": true,
-   "at": "2026-12-09T16:16:18+00:00",
-   "note": "vlasnik 9. 12.: la\u017ena smrt u 14:16:19 (\\$0,03 dok su limit kupnje skinule gotovinu prije pozicija) poni\u0161tena; \u010duvar popravljen"
-  }
- ],
- "life": 3,
- "last_check": {
-  "at": "2026-12-09T14:16:15+00:00",
-  "equity": 97.53
- },
- "active_by_period": {
-  "1": 2280.4
- },
- "postponed": 2
+  "postponed": 2
 }
