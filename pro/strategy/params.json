@@ -1,5 +1,5 @@
 {
-  "_note": "Profi bot: strateg prije otvaranja pi\u0161e planove (skener + vijesti + graf), izvr\u0161itelj ih vodi. Vidi pro/STRATEGIST.md.",
+  "_note": "Profi bot: strateg prije otvaranja piše planove (skener + vijesti + graf), izvršitelj ih vodi. Vidi pro/STRATEGIST.md.",
   "mode": "plan",
   "risk_pct": 1.0,
   "max_positions": 3,
@@ -11,21 +11,7 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [
-    {
-      "id": "2026-12-09-chwy-vwap-pb",
-      "symbol": "CHWY",
-      "entry": {
-        "below": 26.45
-      },
-      "stop": 25.9,
-      "target": 27.6,
-      "trail_after_r": 1.0,
-      "valid_until": "2026-12-09T19:30:00Z",
-      "overnight": false,
-      "why": "Povla\u010denje na VWAP u uzlaznom trendu (zarada +31 %, ADX 55, iznad VWAP-a 26,12); prvi plan (proboj 26,78) pobjegao preko max_chase; stop ispod dna povla\u010denja, cilj 2R"
-    }
-  ],
+  "plans": [],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2

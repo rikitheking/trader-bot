@@ -95,3 +95,24 @@
 {"type":"tick","equity":100.9814,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.9414},"t":"2026-12-09T18:54:44+00:00"}
 {"type":"tick","equity":100.9629,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.9229},"t":"2026-12-09T18:55:44+00:00"}
 {"type":"protect","symbol":"CHWY","stop":26.495,"pct":32.129,"t":"2026-12-09T18:55:54+00:00"}
+{"type":"tick","equity":100.7037,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.6637},"t":"2026-12-09T19:01:18+00:00"}
+{"type":"tick","equity":100.7407,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.7007},"t":"2026-12-09T19:02:18+00:00"}
+{"type":"tick","equity":100.7037,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.6637},"t":"2026-12-09T19:03:23+00:00"}
+{"type":"tick","equity":100.6666,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.6266},"t":"2026-12-09T19:04:28+00:00"}
+{"type":"tick","equity":100.6296,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.5896},"t":"2026-12-09T19:05:28+00:00"}
+{"type":"tick","equity":100.537,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.497},"t":"2026-12-09T19:06:28+00:00"}
+{"type":"tick","equity":100.4815,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.4415},"t":"2026-12-09T19:07:33+00:00"}
+{"type":"tick","equity":100.4259,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.3859},"t":"2026-12-09T19:08:33+00:00"}
+{"type":"tick","equity":100.3518,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.3118},"t":"2026-12-09T19:09:38+00:00"}
+{"type":"tick","equity":100.3055,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.2655},"t":"2026-12-09T19:10:38+00:00"}
+{"type":"protect","symbol":"CHWY","stop":26.495,"pct":31.5,"t":"2026-12-09T19:10:48+00:00"}
+{"type":"tick","equity":100.3148,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.2748},"t":"2026-12-09T19:10:53+00:00"}
+{"type":"tick","equity":100.2037,"cash":51.04,"stocks_open":true,"positions":{"CHWY":49.1637},"t":"2026-12-09T19:11:58+00:00"}
+{"symbol":"CHWY","side":"sell","qty":"all","reason":"plan 2026-12-09-chwy-vwap-pb: stop 26.49 (+0.08R)","bid":26.47,"ask":26.48,"type":"order","id":"71d4abfc-824b-4cbc-bc31-a70a4e4deef8","equity":100.0833,"t":"2026-12-09T19:12:53+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:12:58+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:14:03+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:15:09+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:16:13+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:17:19+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:18:23+00:00"}
+{"type":"tick","equity":100.06,"cash":100.06,"stocks_open":true,"positions":{},"t":"2026-12-09T19:19:28+00:00"}
