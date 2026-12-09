@@ -5,8 +5,8 @@
   "peak": {},
   "hedge_cooldown": {},
   "trend_down": {
-    "BTC/USD": false,
+    "BTC/USD": true,
     "ETH/USD": true,
-    "SOL/USD": false
+    "SOL/USD": true
   }
 }
