@@ -136,6 +136,10 @@ Sve naredbe pokreći iz korijena repozitorija; `BOT_HOME=pro` je već postavljen
    istekao) ili 5 (greška čuvara): stani. Kod 6 (događaj): pogledaj zadnje retke
    loga, odluči, nastavi. Između dijelova kratak pogled; graf i vijesti samo kad
    odlučuješ o planu. Burza zatvorena i nema otvorenih pozicija: ne vrti dijelove.
+   **Radi do isteka leasea** (kod 4), i kad nemaš pozicija ni planova: bez sesije
+   izvršitelj ne radi, pa nitko ne vodi stop ni plan. Ranije stani samo kod 3 ili 5 ili kad
+   je burza zatvorena a nemaš pozicija. Lease uvijek uzmi na 105 minuta, ne produžuj ga i ne
+   najavljuj sljedeću sesiju: novu svaki sat pokreće zakazani zadatak (vlasnik, 9. 12.).
 8. **Kraj:** `python3 -m bot.lease release --holder HOLDER`, redak `Rezultat:` u
    dnevniku, commit i push. **Na kraju dana** (zadnja sesija) dodaj
    `## Pregled dana`: svaki trejd u R, postotak dobitnih, prosječni dobitak i

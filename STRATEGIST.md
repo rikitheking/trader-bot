@@ -135,7 +135,9 @@ minuta sesije (5) daje raspon QQQ-a. Prva 1-min svijeća koja se zatvori iznad
 raspona kupuje TQQQ, ispod raspona SQQQ (3× ETF u tom smjeru). Pozicija se drži
 **bez stopa na raspon** dok vrijednost ne dosegne današnji cilj (`ctx["target"]`, tada
 sve u gotovinu i kraj za taj dan) ili do 20:59 UTC (prodaja nakon provjere roka).
-Jedini stop je gubitak od `stop_loss_pct` (12 %) na ETF-u.
+Jedini stop je gubitak od `stop_loss_pct` na ETF-u: **1,8 %** (vlasnik, 9. 12.; ne mijenjaj ga
+bez vlasnika). Kad je smrt 2 % ispod dosegnutog cilja, čuvar dopušta manju poziciju, a sa
+stopom od 12 % pad TQQQ-a od ~3 % bi ubio bota; 1,8 % ograniči gubitak na ~$1.
 
 Zašto: za cilj od +1 % u jednom danu najviše odlučuje koliko se pozicija miče, ne
 savršeno pogođen smjer. Tri puta poluga na volatilnom indeksu dosegne +1 % većinu dana;
@@ -216,6 +218,11 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    `python3 -m bot.executor --holder HOLDER --minutes 9.5`
    s **timeoutom 600000 ms** dok je izlazni kod 0. Kod 3 (bot mrtav),
    4 (lease istekao) ili 5 (greška čuvara): stani. Kod 6 (događaj): pogledaj, odluči, nastavi.
+   **Radi do isteka leasea** (kod 4), i kad si u gotovini: bez sesije izvršitelj ne radi i
+   nitko ne pazi na pozicije ni nove ulaze. Ranije stani samo kod 3 ili 5, kad je burza
+   zatvorena a nemaš pozicija, ili kad je dnevni cilj dosegnut i bot je u gotovini (gotov
+   za danas). Lease ne produžuj i ne najavljuj sljedeću sesiju: novu svaki sat pokreće
+   zakazani zadatak (vlasnik, 9. 12.).
    - Nakon svakog dijela (svakih ~10 minuta, ili odmah kod izlaznog koda 6) pogledaj sažetak i odluči:
      nastavi isto ili prilagodi params ili strategiju (uz dry-run nakon
      promjene koda). Parametri se učitavaju na početku svakog dijela.

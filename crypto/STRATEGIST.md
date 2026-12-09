@@ -237,6 +237,10 @@ piši doslovno svaki put.
    sažetak; prilagodi params ili strategiju ako treba (uz dry-run nakon
    promjene koda). Kad nema razloga za promjenu, pregled neka bude kratak:
    svaka provjera troši kvotu. Svaku promjenu zapiši jednim retkom u dnevnik.
+   **Radi do isteka leasea** (kod 4), i kad si sav u gotovini: strategija može ući samo dok
+   izvršitelj radi. Ranije stani samo kod 3 ili 5. Lease ne produžuj i ne najavljuj sljedeću
+   sesiju: novu svaki sat od 15 do 21 h po zagrebačkom vremenu pokreće zakazani zadatak, a
+   noću Kripto ne radi (vlasnik, 9. 12.).
 
    Nakon prvog dijela novog života (rađa se `crypto/state/genesis.json`) odmah commit
    i push stanja, da rođenje ne ostane samo u ovom kontejneru.

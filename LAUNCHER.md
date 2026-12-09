@@ -14,7 +14,7 @@ Mijenja ga samo vlasnik, ovdje.
 2. **Pregled:** `python3 -m bot.overview`. Zadnji redak je JSON s popisom botova
    (`bot`, `launch`, `environment_id`, `instructions`). Ako piše `ALL BOTS DEAD`:
    pošalji PushNotification "Sva tri trader bota su mrtva", ugasi svoj zakazani
-   zadatak (`list_triggers`, ime "Botovi pokretač", `update_trigger` `enabled: false`)
+   zadatak i zadatke botova (`list_triggers`, ime "Botovi pokretač" i tri "… bot strateg (svaki sat)", `update_trigger` `enabled: false`)
    i idi na korak 7.
 
 3. **Sesije stratega** (`list_sessions` s `mine: true`, `limit: 50`; ne samo
@@ -36,22 +36,10 @@ Mijenja ga samo vlasnik, ovdje.
    PushNotification "Dnevni budžet botova ($15) je potrošen, nastavljaju sutra"
    i pokreni `python3 -m bot.budget notified`. Zatim idi na korak 6.
 
-5. **Pokreni stratege:** za svakog bota iz JSON-a s `"launch": true` koji nije
-   zauzet, `create_session` s:
-   - `source_url`: `https://github.com/rikitheking/trader-bot`
-   - `environment_id`: iz JSON-a
-   - `title`: `<ime bota> strateg <YYYY-MM-DD HH:MM> UTC`
-   - `model`: `sonnet`, `effort`: `medium` (ako `effort` bude odbijen, ponovi bez njega)
-   - `prompt`: tekst ispod, s imenom bota i `instructions` iz JSON-a:
-
-   > Ti si strateg <ime bota> u paper-trading igri preživljavanja (repozitorij
-   > rikitheking/trader-bot, kloniran kao izvor ove sesije, obično u
-   > /home/user/trader-bot). Pročitaj <instructions> i slijedi ga točno, od
-   > koraka 0 do kraja. Korisnika nema: ne postavljaj pitanja i ne čekaj
-   > odgovore. Ne mijenjaj pravila, čuvara (bot/), genesis.json ni status.json;
-   > ne instaliraj ništa, ne mijenjaj postavke okruženja ni zakazane zadatke i ne
-   > traži ključeve. Budi štedljiv s tokenima: kratki pregledi, samo zadnji retci
-   > logova. Dnevnik piši na hrvatskom.
+5. **Ne pokreći stratege.** Od 10. 12. svaki bot ima svoj zakazani zadatak koji svaki sat
+   otvara novu sesiju u njegovom okruženju ("Trend bot strateg (svaki sat)", "Profi bot
+   strateg (svaki sat)", "Kripto bot strateg (svaki sat)"; vlasnik, 9. 12.). Sesija sama
+   provjeri budžet i lease. Ti samo vodiš knjigu (koraci 3, 4 i 6).
 
 6. **Spremi dnevnik potrošnje:** `git add budget && git commit -q -m "pokretač: budžet" && git push -q`
    (ako push bude odbijen: `git pull -q --rebase origin main` pa push). Ako nema
