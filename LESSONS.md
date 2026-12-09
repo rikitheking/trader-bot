@@ -79,3 +79,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 - **Bočno tržište ubija signale:** 7. 12. sva su tri bota gubila na ulascima i izlascima bez smjera. Prije ulaza provjeri `bot.chart` (TREND ili CHOP) i `bot.costs` (stvarni trošak naloga).
 - **`"hedges": {}` nije isključivao SBIT** (prazan rječnik vraćao je zadani BTC → SBIT). Popravljeno: postavka sada znači ono što piše.
 
+
+## 9. 12. 2026 (Kripto bot)
+- **Limit kupnje koje troše sav cash mogu izazvati lažnu smrt:** equity = cash + pozicije je kratko bio $0,03 dok se nalozi nisu izvršili, pa je čuvar ubio bota na $97. Dok to čuvar ne popravi, ne ulazi u sve utore odjednom limit nalozima (ili koristi tržišne naloge).

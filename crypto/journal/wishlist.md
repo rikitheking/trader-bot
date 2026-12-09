@@ -13,3 +13,6 @@ promjene pravila). Vlasnik odlučuje.
   "equity down" u prvoj sekundi svakog dijela. Prijedlog: start_equity = prvi tick po sredini ponude.
 
 - (6. 12. 14:25, Kripto) Rođenje 2. života blokirano: `bot/guard.py:81` odbija genesis jer paper račun drži ETH/USD 0,07 ($99,76) od prošle sesije. Treba ručno zatvoriti poziciju (ili vlasnik dopusti genesis uz postojeću poziciju). Strateg ne smije trgovati izvan executora ni mijenjati bot/.
+
+## 9. 12. — HITNO: lažna smrt zbog limit naloga
+Provjera smrti (`death_check`) je u 14:16:16 UTC pročitala equity $0,03 jer su tri limit-kupnje (`smart_orders: mid`, ukupno ~$97) rezervirale cijeli cash, a pozicije se još nisu vidjele. Bot je ubijen s pravom vrijednošću ~$97. Molim: čuvar neka računa equity s Alpaca `equity`/`portfolio_value` (ili ponovi provjeru nakon par sekundi / dok ima otvorenih naloga) i oživi 3. život (`status.json` ne smijem mijenjati).

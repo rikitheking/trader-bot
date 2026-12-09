@@ -1,0 +1,6 @@
+{"symbol":"BTC/USD","side":"buy","notional":33.16,"type":"order","limit_price":49555.344,"reason":"hold BTC/USD (slot $33.16) [limit mid]","bid":49551.27,"ask":49559.418,"id":"179160f5-274c-45b2-9398-0be28a89ac40","equity":97.53,"t":"2026-12-09T14:16:15+00:00"}
+{"symbol":"ETH/USD","side":"buy","notional":32.18,"type":"order","limit_price":1476.4245,"reason":"hold ETH/USD (slot $32.18) [limit mid]","bid":1476.249,"ask":1476.6,"id":"db6dc501-4198-46c5-bd44-051cc285a58b","equity":97.53,"t":"2026-12-09T14:16:15+00:00"}
+{"symbol":"SOL/USD","side":"buy","notional":32.17,"type":"order","limit_price":62.028,"reason":"hold SOL/USD (slot $32.18) [limit mid]","bid":62.006,"ask":62.05,"id":"f576dfbf-97a7-4fae-8ec0-b8d414ff7a01","equity":97.53,"t":"2026-12-09T14:16:15+00:00"}
+{"type":"tick","equity":97.53,"cash":97.53,"stocks_open":false,"positions":{},"t":"2026-12-09T14:16:15+00:00"}
+{"type":"death_check","equity":0.03,"t":"2026-12-09T14:16:16+00:00"}
+{"type":"death","reason":"equity $0.0300 fell below $80.00","equity":0.03,"t":"2026-12-09T14:16:19+00:00"}
