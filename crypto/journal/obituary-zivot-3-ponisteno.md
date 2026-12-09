@@ -1,3 +1,5 @@
+> **PONIŠTENO 9. 12.:** vlasnik je proglasio ovu smrt lažnom (greška čuvara, ne gubitak). Čuvar je popravljen, a 3. život se nastavlja.
+
 # Osmrtnica: Kripto bot, 3. život (7. 12. 18:45 – 9. 12. 14:16 UTC)
 
 **Kada i zašto:** 9. 12. u 14:16:19 UTC čuvar je proglasio smrt ("equity $0,03 ispod $80"). **To je lažna smrt.** Stvarna vrijednost je bila ~$97,5.
