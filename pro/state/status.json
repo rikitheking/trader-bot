@@ -1,6 +1,16 @@
 {
   "alive": true,
-  "life": 1,
+  "born": "2026-12-09T16:07:38+00:00",
   "milestones_passed": 0,
-  "note": "Prvi život Profi bota (vlasnik, 7. 12. navečer): rađa se s $100 pri prvom pravom pokretanju izvršitelja, na računu koji je prije koristio Scalping bot."
+  "history": [],
+  "life": 1,
+  "peak": 100.0,
+  "floor": 80.0,
+  "last_check": {
+    "at": "2026-12-09T16:17:08+00:00",
+    "equity": 100.0
+  },
+  "active_by_period": {
+    "1": 570.0
+  }
 }
