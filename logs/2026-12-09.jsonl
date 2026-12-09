@@ -106,3 +106,13 @@
 {"type":"tick","equity":101.7882,"cash":35.38,"stocks_open":true,"positions":{"TQQQ":66.4082},"t":"2026-12-09T15:54:27+00:00"}
 {"type":"tick","equity":101.6602,"cash":35.38,"stocks_open":true,"positions":{"TQQQ":66.2802},"t":"2026-12-09T15:55:33+00:00"}
 {"type":"protect","symbol":"TQQQ","stop":48.1561,"pct":2.002,"t":"2026-12-09T15:56:33+00:00"}
+{"symbol":"TQQQ","side":"sell","qty":"all","reason":"orb: target $102.00 reached: equity $101.65, flat for the day","bid":49.14,"ask":49.15,"type":"order","id":"778ab912-4664-47c9-8fc6-0c5780a6fc9c","equity":101.6467,"t":"2026-12-09T16:07:15+00:00"}
+{"type":"tick","equity":101.6467,"cash":35.38,"stocks_open":true,"positions":{"TQQQ":66.2667},"t":"2026-12-09T16:07:15+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:08:21+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:09:27+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:10:33+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:11:39+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:12:45+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:13:51+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:14:57+00:00"}
+{"type":"tick","equity":101.61,"cash":101.61,"stocks_open":true,"positions":{},"t":"2026-12-09T16:15:57+00:00"}

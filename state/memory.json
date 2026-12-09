@@ -1,9 +1,9 @@
 {
   "orb": {
     "day": "2026-12-09",
-    "trades": 0,
-    "done": false,
-    "side": null,
+    "trades": 1,
+    "done": true,
+    "side": "long",
     "target": 102.0,
     "exiting": null
   }
