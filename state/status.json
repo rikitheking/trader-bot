@@ -1,7 +1,7 @@
 {
   "alive": true,
   "born": "2026-12-08T15:04:21+00:00",
-  "milestones_passed": 1,
+  "milestones_passed": 2,
   "history": [
     {
       "milestone": 1,
@@ -16,17 +16,26 @@
       "at": "2026-12-08T19:23:09+00:00",
       "passed": true,
       "new_floor": 98.98
+    },
+    {
+      "milestone": 2,
+      "required": 102.0,
+      "equity": 102.0106,
+      "at": "2026-12-09T15:09:55+00:00",
+      "passed": true,
+      "new_floor": 99.96
     }
   ],
   "life": 3,
   "postponed": 1,
   "active_by_period": {
     "1": 13428.0,
-    "2": 6324.0
+    "2": 8034.0,
+    "3": 348.0
   },
   "last_check": {
-    "at": "2026-12-09T14:36:04+00:00",
-    "equity": 101.0
+    "at": "2026-12-09T15:09:55+00:00",
+    "equity": 101.9947
   },
-  "floor": 98.98
+  "floor": 99.96
 }
