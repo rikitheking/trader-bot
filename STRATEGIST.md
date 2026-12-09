@@ -218,11 +218,11 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    `python3 -m bot.executor --holder HOLDER --minutes 9.5`
    s **timeoutom 600000 ms** dok je izlazni kod 0. Kod 3 (bot mrtav),
    4 (lease istekao) ili 5 (greška čuvara): stani. Kod 6 (događaj): pogledaj, odluči, nastavi.
-   **Radi do isteka leasea** (kod 4), i kad si u gotovini: bez sesije izvršitelj ne radi i
-   nitko ne pazi na pozicije ni nove ulaze. Ranije stani samo kod 3 ili 5, kad je burza
-   zatvorena a nemaš pozicija, ili kad je dnevni cilj dosegnut i bot je u gotovini (gotov
-   za danas). Lease ne produžuj i ne najavljuj sljedeću sesiju: novu svaki sat pokreće
-   zakazani zadatak (vlasnik, 9. 12.).
+   **Radi do zatvaranja burze**, i kad si u gotovini: bez sesije izvršitelj ne radi i nitko
+   ne pazi na pozicije ni nove ulaze. Kad do isteka leasea ostane manje od 15 minuta, obnovi
+   ga istom naredbom i istim HOLDER-om (korak 2) i nastavi. Ranije stani samo kod 3 ili 5,
+   ili kad je dnevni cilj dosegnut i bot je u gotovini (gotov za danas). Ne najavljuj
+   sljedeću sesiju: ako ova završi prije zatvaranja, novu pokreće vlasnikova sesija (9. 12.).
    - Nakon svakog dijela (svakih ~10 minuta, ili odmah kod izlaznog koda 6) pogledaj sažetak i odluči:
      nastavi isto ili prilagodi params ili strategiju (uz dry-run nakon
      promjene koda). Parametri se učitavaju na početku svakog dijela.
