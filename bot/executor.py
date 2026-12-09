@@ -315,6 +315,7 @@ def main(argv=None):
     smart = params.get("smart_orders") or {}
     today = orders_logged_today()
     start_equity = view["equity"]
+    wake_base = None  # the first equity priced like the loop prices it (see the wake check)
     bars, prices, quotes = {}, {}, {}
     last_bars = last_tick_log = last_clock = last_poll = 0.0
     poll_every = rules.get("account_poll_seconds", rules["tick_seconds"])
@@ -422,8 +423,13 @@ def main(argv=None):
             view["floor"] = floor
             if not DRY:
                 wake = rules.get("wake", {})
-                if view["equity"] < start_equity * (1 - wake.get("drop_pct", 0.5) / 100.0):
-                    event = "equity down %.2f%% in this chunk" % ((1 - view["equity"] / start_equity) * 100)
+                if wake_base is None:
+                    # The account values crypto positions its own way, the loop at quote mids;
+                    # 9 Dec they were ~0.5 % apart and every Kripto part ended at once with a
+                    # false "equity down 0.5 %". Measure the drop from the loop's own first value.
+                    wake_base = view["equity"]
+                if view["equity"] < wake_base * (1 - wake.get("drop_pct", 0.5) / 100.0):
+                    event = "equity down %.2f%% in this chunk" % ((1 - view["equity"] / wake_base) * 100)
                 elif floor > rules["death_equity"] and view["equity"] - floor < wake.get("room_usd", 0.3):
                     event = "only $%.2f above the death line" % (view["equity"] - floor)
                 elif status.get("milestones_passed", 0) > passed_at_start:
