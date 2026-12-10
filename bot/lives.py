@@ -36,12 +36,16 @@ def main(argv=None):
     ap.add_argument("--params", help="a params.json to test instead of the bot's own")
     ap.add_argument("--stock-spread-pct", type=float, default=0.01)
     ap.add_argument("--each", action="store_true", help="print every life")
+    ap.add_argument("--trail", type=float, help="no milestones: death this %% under the peak (default: the rules' "
+                                                "trailing_death_pct, if any)")
+    ap.add_argument("--start-every", type=int, default=1, help="a new life every N trading days")
     args = ap.parse_args(argv)
 
     rules = guard.RULES
-    m = rules.get("milestones") or {}
-    if not m.get("floor_below_pct") and m.get("floor_below_pct") != 0:
-        print("This bot has no milestones with a ratchet (rules.json milestones.floor_below_pct).")
+    trail = args.trail or rules.get("trailing_death_pct")
+    m = {} if trail else (rules.get("milestones") or {})
+    if not trail and not m.get("floor_below_pct") and m.get("floor_below_pct") != 0:
+        print("No milestones with a ratchet (milestones.floor_below_pct) and no trailing death (--trail).")
         return 2
     params = json.load(open(args.params)) if args.params else guard.load("strategy/params.json", {})
     named = [v for v in params.values() if isinstance(v, str) and v.isupper() and 1 < len(v) <= 10]
@@ -60,7 +64,7 @@ def main(argv=None):
         return 2
 
     start = rules["start_equity"]
-    below = m["floor_below_pct"]
+    below = m.get("floor_below_pct", 0.0)
     min_active = (m.get("min_active_hours") or 0) * 3600
     fee = rules.get("fee_pct_per_order", {}).get("us_equity", 0.0) / 100.0
     half = args.stock_spread_pct / 200.0
@@ -68,7 +72,7 @@ def main(argv=None):
     info = {"class": "us_equity", "tradable": True, "status": "active", "fractionable": True}
     need = guard.milestone_required
     last, last_t, hist, ticks = {}, {}, {}, {}
-    lives = []
+    lives, trading_days = [], []
 
     def quote(s):
         return last[s] * (1 - half), last[s] * (1 + half)
@@ -151,7 +155,7 @@ def main(argv=None):
             market_open, mtc = backtest.session(ts)
             date = ts.date().isoformat()
             due = ts.replace(hour=20, minute=59, second=0, microsecond=0)
-            for L in lives:  # deadlines first: at 20:59 the ORB is still holding (it sells on the next tick)
+            for L in ([] if trail else lives):  # deadlines first: at 20:59 the ORB still holds (sells next tick)
                 if L["alive"] and L["days"] and L["days"][-1] not in L["checked"] and ts >= due \
                         and L["days"][-1] == date:
                     L["checked"].add(date)
@@ -161,7 +165,9 @@ def main(argv=None):
                     deadline(L, L["days"][-1], view(L)["equity"], ts)
             if not market_open:
                 continue
-            if not lives or lives[-1]["born"] != date:
+            if not trading_days or trading_days[-1] != date:
+                trading_days.append(date)
+            if (len(trading_days) - 1) % args.start_every == 0 and (not lives or lives[-1]["born"] != date):
                 lives.append({"born": date, "alive": True, "cash": start, "pos": {}, "memory": {}, "passed": 0,
                               "floor": rules["death_equity"], "postponed": 0, "elapsed": 0, "active": {},
                               "days": [], "checked": set(), "trades": 0, "peak": start})
@@ -174,7 +180,9 @@ def main(argv=None):
                 v = view(L)
                 eq = v["equity"]
                 L["peak"] = max(L["peak"], eq)
-                while eq >= need(L["passed"] + 1):  # the ratchet
+                if trail:  # the guard: the death line trails the peak, never under death_equity
+                    L["floor"] = v["floor"] = max(L["floor"], round(L["peak"] * (1 - trail / 100.0), 2))
+                while not trail and eq >= need(L["passed"] + 1):  # the ratchet
                     L["passed"] += 1
                     L["floor"] = round(need(L["passed"]) * (1 - below / 100.0), 2)
                     v["floor"] = L["floor"]
@@ -185,7 +193,7 @@ def main(argv=None):
                        "available": L["cash"], "positions": v["positions"], "prices": dict(last),
                        "quotes": {s: quote(s) for s in last}, "bars": hist, "ticks": ticks, "params": params,
                        "rules": rules, "memory": L["memory"], "pending": set(), "floor": L["floor"],
-                       "backtest": True, "target": need(L["passed"] + 1)}
+                       "backtest": True, "target": None if trail else need(L["passed"] + 1)}
                 try:
                     orders = strategy.decide(ctx) or []
                 except Exception as e:
@@ -209,13 +217,24 @@ def main(argv=None):
         L.setdefault("end", view(L)["equity"])
     done = [L for L in lives if not L["alive"]]
     counts = [L["passed"] for L in lives]
-    print("Lives %s | %s | %d lives from %s to %s (one per trading day)" % (
-        guard.HOME or "trend", args.params or "strategy/params.json", len(lives), lives[0]["born"], lives[-1]["born"]))
+    print("Lives %s | %s | %d lives from %s to %s (one every %d trading days) | %s" % (
+        guard.HOME or "trend", args.params or "strategy/params.json", len(lives), lives[0]["born"], lives[-1]["born"],
+        args.start_every, "death %.0f%% under the peak" % trail if trail else "milestones"))
     if args.each:
         for L in lives:
             print("  %s %d%s milestones | %d days | %d trades | peak $%.2f end $%.2f | %s" % (
                 L["born"], L["passed"], "" if not L["alive"] else "+", len(L["days"]), L["trades"],
                 L["peak"], L["end"], L.get("why", "alive at the end of the bars")))
+    if trail:
+        ends = [L["end"] for L in lives]
+        per20 = [(L["end"] / start) ** (20.0 / max(1, len(L["days"]))) * 100 - 100 for L in lives if len(L["days"]) >= 10]
+        print("end: mean $%.2f | median $%.2f | best $%.2f | worst $%.2f | deaths %d of %d | mean days %.1f" % (
+            statistics.mean(ends), statistics.median(ends), max(ends), min(ends), len(done), len(lives),
+            statistics.mean(len(L["days"]) for L in lives)))
+        if per20:
+            print("per 20 trading days (lives of 10+ days): median %+.1f%% | mean %+.1f%%" % (
+                statistics.median(per20), statistics.mean(per20)))
+        return 0
     dist = {}
     for c in counts:
         dist[c] = dist.get(c, 0) + 1

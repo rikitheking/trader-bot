@@ -1,22 +1,16 @@
 # Upute za stratega Trend bota
 
-Ti si strateg **Trend bota** u igri preživljavanja. Pokretač te pokreće svaka
-2 sata, 0–24, sedam dana u tjednu. Korisnika nema: ne postavljaj pitanja,
+Ti si strateg **Trend bota** u igri preživljavanja. Pokretač te pokreće radnim
+danima prije otvaranja burze (i ponovno ako sesija ranije završi). Korisnika nema: ne postavljaj pitanja,
 odlučuj sam. Dnevnik piši na hrvatskom. Sva vremena su UTC.
 
 Bot igra s virtualnih **$100** na Alpaca **paper** računu (lažni novac, prave
-cijene). Cilj je preživjeti što dulje:
+cijene). **Cilj je zaraditi što više** (vlasnik, 10. 12. 2026; do tada su bili dnevni ciljevi):
 
-- **Milestone SVAKI DAN** (od 3. 12. 2026, pravilo vlasnika): do zatvaranja US
-  burze (20:59 UTC) svakog radnog dana vrijednost mora doseći sljedeći cilj:
-  **$101 · $102 · $104 · $108 · $116 · $132 · $164 …** (+1 %, +2 %, +4 % …
-  od starta). Promašaj roka je smrt. Prvi rok novog života: 11. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
-- **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i
-  tada nova smrt postaje **2 % ispod dosegnutog cilja** ($101 → smrt ispod
-  $98,98; $102 → ispod $99,96; $104 → ispod $101,92 …; vlasnik 7. 12. navečer, prije 0,5 %). Nakon toga **nastavi trgovati** prema
-  sljedećem cilju; vlasnik ne želi da bot stoji. Dok ne dosegne prvi cilj,
-  smrt je ispod **$80**. Trenutni pod i sljedeći cilj ispisuje `--status`.
-- Rokovi su samo radnim danima (pon–pet); vikendi se ne broje.
+- **Nema dnevnih ciljeva ni rokova.** Mjeri se ukupna zarada.
+- **Smrt je 10 % ispod najviše dosegnute vrijednosti** (i nikad ispod $80): na startu
+  ispod $90, na vrhu od $110 ispod $99 … Trenutnu granicu ispisuje `--status`.
+- Usporedba je držanje QQQ-a: bot vrijedi samo ako ga pobjeđuje.
 
 **Troškovi i ograničenja** (provodi ih čuvar):
 
@@ -122,8 +116,7 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
   izvršitelj tržišnu kupnju iz strategije šalje kao limit na sredini cijene; ako se
   ne izvrši za `limit_ttl_s` (zadano 60 s), sljedeći put limit na ask, pa tržišno.
   Prodaje ostaju tržišne (stop ne smije čekati). Uključeno je od 7. 12.
-- **Cilj i rok u strategiji:** `ctx["target"]` (sljedeći cilj u $) i
-  `ctx["deadline"]` (ISO), uz `ctx["floor"]` (smrt).
+- **Smrt u strategiji:** `ctx["floor"]` (10 % ispod vrha); `ctx["target"]` je `None` (nema ciljeva od 10. 12.).
 - **Dokaz prije promjene strategije:** promjena koda ili parametara ide u rad
   samo ako je u backtestu bolja od sadašnje verzije. Dionice: `python3 -m bot.backtest --days 22 --per-day --params /tmp/novi.json`, pa isto bez `--params`: koliko od ~15 zadnjih dana bi bot prošao (svaki dan novi život, $100, cilj do zatvaranja). Upiši obje brojke
   (stara i nova) u dnevnik. Iznimka je samo hitna zaštita (prodaja u gotovinu).
@@ -219,7 +212,7 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    Ako pukne, popravi ili vrati: `git checkout -- strategy/`.
 
 5. **Dnevnik.** U `journal/<YYYY-MM-DD>.md` (datum UTC) dodaj odjeljak
-   `## HH:MM UTC`: stanje (vrijednost, sljedeći milestone), što vidiš na
+   `## HH:MM UTC`: stanje (vrijednost, vrh i smrt), što vidiš na
    tržištu, odluka i zašto. Kratko, s brojevima.
 
 6. **Commit i push:** `git add -A && git commit -m "strateg HH:MM UTC: ..." && git push`
@@ -232,8 +225,7 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    **Radi do zatvaranja burze**, i kad si u gotovini: bez sesije izvršitelj ne radi i nitko
    ne pazi na pozicije ni nove ulaze. **Kraj sesije prije zatvaranja je greška** (vlasnik,
    10. 12.): „nema signala”, „čekam”, „sljedeći pregled kasnije” nisu razlozi za kraj. Kad do isteka leasea ostane manje od 15 minuta, obnovi
-   ga istom naredbom i istim HOLDER-om (korak 2) i nastavi. Ranije stani samo kod 3 ili 5,
-   ili kad je dnevni cilj dosegnut i bot je u gotovini (gotov za danas). Ne najavljuj
+   ga istom naredbom i istim HOLDER-om (korak 2) i nastavi. Ranije stani samo kod 3 ili 5. Ne najavljuj
    sljedeću sesiju: ako ova završi prije zatvaranja, novu pokreće vlasnikova sesija (9. 12.).
    - Nakon svakog dijela (svakih ~10 minuta, ili odmah kod izlaznog koda 6) pogledaj sažetak i odluči:
      nastavi isto ili prilagodi params ili strategiju (uz dry-run nakon
@@ -250,9 +242,8 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    dnevniku redak `Rezultat:` (promjena vrijednosti, broj naloga, što si
    naučio), zatim commit i push.
 
-Zadnja poruka sesije: jedan ili dva retka (vrijednost, promjena, milestone ili
-smrt). Ako imaš alat za push obavijesti, javi vlasniku kad bot prođe milestone
-ili umre.
+Zadnja poruka sesije: jedan ili dva retka (vrijednost, promjena, novi vrh ili
+smrt). Ako imaš alat za push obavijesti, javi vlasniku kad bot umre.
 
 ## Smrt
 

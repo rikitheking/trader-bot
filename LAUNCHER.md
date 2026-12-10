@@ -39,8 +39,7 @@ Mijenja ga samo vlasnik, ovdje.
    i pokreni `python3 -m bot.budget notified`. Zatim idi na korak 6.
 
 5. **Pokreni stratege:** za svakog bota iz JSON-a s `"launch": true` koji nije
-   zauzet, osim: Trend kad je današnji cilj dosegnut i u gotovini je (gotov za danas, vidi
-   `python3 -m bot.executor --status` i zadnji odjeljak `journal/`), Kripto ako je danas već imao sesiju (`python3 -m bot.budget status` ga spominje)
+   zauzet, osim: Kripto ako je danas već imao sesiju (`python3 -m bot.budget status` ga spominje)
    ili je nakon 21:00 UTC (jednom dnevno, kratko; vlasnik, 10. 12.), Trend i Profi kad je burza zatvorena. `create_session` s:
    - `source_url`: `https://github.com/rikitheking/trader-bot`
    - `environment_id`: iz JSON-a

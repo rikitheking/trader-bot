@@ -1,16 +1,8 @@
 {
-  "_comment": "Pravila igre za Trend bota. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik.",
+  "_comment": "Pravila igre za Trend bota. Strateg ih NE smije mijenjati; mijenja ih samo vlasnik. Od 10. 12. 2026 (vlasnik): nema dnevnih ciljeva; smrt je 10 % ispod najviše dosegnute vrijednosti (i nikad ispod $80); mjeri se ukupna zarada.",
   "start_equity": 100.0,
   "death_equity": 80.0,
-  "milestones": {
-    "period_days": 1,
-    "first_pct": 1.0,
-    "growth": 2,
-    "anchor": "2026-12-04T20:59:00+00:00",
-    "floor_below_pct": 2.0,
-    "weekdays_only": true,
-    "min_active_hours": 4.0
-  },
+  "trailing_death_pct": 10.0,
   "tick_seconds": 6,
   "max_orders_per_minute": 10,
   "max_orders_per_day": 2000,
