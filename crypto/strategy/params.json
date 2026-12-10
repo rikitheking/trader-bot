@@ -1,5 +1,5 @@
 {
-  "mode": "hold",
+  "mode": "swing",
   "stocks": [
     "SBIT",
     "ETHD"
@@ -65,5 +65,12 @@
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
+  },
+  "swing": {
+    "rule": "donchian",
+    "entry_days": 30,
+    "exit_days": 15,
+    "stop_pct": 10.0,
+    "keep_days": 90
   }
 }

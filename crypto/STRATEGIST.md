@@ -69,6 +69,31 @@ Kad bot prijeđe cilj, **nastavlja trgovati i zarađivati**: ne prodaje sve i ne
 gleda zaradu i određuje novi cilj i smrt. Strategija čeka samo trend (vidi niže),
 ne cilj.
 
+## Strategija od 10. 12.: dnevni trend, malo trejdova (vlasnik)
+
+`mode: "swing"` (verzija 7, `swing()` u `crypto/strategy/strategy.py`), postavke pod
+`swing`: `rule: "donchian"`, `entry_days: 30`, `exit_days: 15`, `stop_pct: 10`. Svaka
+kovanica iz `hold_symbols` (BTC, ETH, SOL, po trećina) kupi se kad cijena prijeđe
+najviše dnevno zatvaranje zadnjih 30 dana, a proda kad padne ispod najnižeg zatvaranja
+zadnjih 15 dana ili 10 % ispod plaćene cijene (tada nema nove kupnje do sutra).
+Inače gotovina. Dnevna zatvaranja (UTC) strategija drži u memoriji; uživo ih prvi put
+napuni iz 1-satnih svijeća.
+
+Zašto: stari načini (minutni signali, SuperTrend, hold s filtrom) gubili su ~0,5 % na
+dan na ulazima koji ne uspiju i naknadama. Backtest BTC/ETH/SOL (10. 12.):
+- 150 dana (rast od kolovoza do rujna pa pad od ~35 % do prosinca): swing 30/15
+  **+25,5 %**, 6 trejdova, najveći pad 8 %, najniže $99,56; swing 20/10 +25,7 %;
+  samo držanje umre 4. 12.
+- 120 dana: swing 30/15 +1,8 %, sadašnji hold s filtrom −13 % (126 trejdova, $22
+  naknada); brži kanal 10/5 −17 %; SMA 20/50 i momentum 20 −4 do −10 %.
+
+Pazi:
+- **Tjednima u gotovini je normalno** dok nema proboja; to nije greška. Ne vraćaj
+  minutne načine i ne traži ulaze rukom.
+- Promjena pravila ili parametara samo uz bolji backtest na **najmanje 150 dana**
+  (`--days 150`; 7 dana ne govori ništa o dnevnoj strategiji) i bez gledanja unaprijed.
+- Stari `bear` (SBIT/ETHD) i `hold` ostaju u kodu, ali se u ovom načinu ne koriste.
+
 ## Kad kripto pada (vlasnik, 6. 12.)
 
 Alpaca ne dopušta shortanje kripta. Pad možeš (1) preskočiti, tako da budeš u
