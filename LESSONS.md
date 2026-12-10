@@ -84,3 +84,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 - **Limit kupnje koje troše sav cash mogu izazvati lažnu smrt:** equity = cash + pozicije je kratko bio $0,03 dok se nalozi nisu izvršili, pa je čuvar ubio bota na $97. Dok to čuvar ne popravi, ne ulazi u sve utore odjednom limit nalozima (ili koristi tržišne naloge).
 
 - **Lažni EVENT „equity down” (9. 12.):** executor je izlazio kodom 6 odmah jer je start_equity ~0,5 % veći od equityja u petlji; dijelovi trgovanja nisu radili. Prijavi u wishlist, ne zaobilazi čuvara.
+
+## 10. 12. 2026 (Trend bot)
+- **Smrt na milestoneu #3 ($104):** ORB prošao $101 i $102, ali treći dan stop 1,8 % izbio u prvih 45 min, a drugi ulaz smio je biti samo ~$20 (pravilo rizika čuvara, pod 2 % ispod cilja). Za cilj +4 % jedan neuspjeli ulaz = promašaj. Dopusti `max_trades ≥ 2` i planiraj veličinu ulaza unaprijed.
