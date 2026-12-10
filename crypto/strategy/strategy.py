@@ -42,6 +42,7 @@ Version 6 (6. 12., owner): hold mode keeps several coins (hold_symbols), each
 hedged by its own trend: BTC/USD -> SBIT, ETH/USD -> ETHD, coins without an
 inverse ETF -> cash (see hold()). bear() still covers the momentum and dip modes.
 """
+import datetime as _dt
 
 
 def mid(row):
@@ -325,6 +326,159 @@ def bear(ctx, p, mem):
              "reason": "BTC SuperTrend AI down (score %.1f, factor %.1f): %s" % (st["score"], st["factor"], sym)}], True
 
 
+def daily_closes(ctx, mem, coin, keep=90):
+    """UTC daily closes of `coin`, [[YYYY-MM-DD, close], ...] oldest first, built from the
+    1-minute bars as they arrive and kept in memory["daily"]. Live (not ctx["backtest"]) the
+    history is seeded once from 1-hour bars, and again after a gap the bars do not cover."""
+    d = mem.setdefault("daily", {}).setdefault(coin, {"last_t": "", "rows": []})
+    bars = ctx["bars"].get(coin) or []
+    rows = d["rows"]
+    if not ctx.get("backtest") and bars:
+        newest = bars[-1]["t"][:10]
+        gap = (not rows) or len(rows) < keep // 3 or (
+            _day(newest) - _day(rows[-1][0])).days > 1 and bars[0]["t"][:10] > rows[-1][0]
+        if gap and mem.get("daily_seeded_at", 0) < ctx["now"].timestamp() - 3600:
+            mem["daily_seeded_at"] = ctx["now"].timestamp()
+            try:
+                from bot import alpaca
+                start = (ctx["now"] - _dt.timedelta(days=keep + 2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                hourly = alpaca.bars([coin], start, timeframe="1Hour").get(coin) or []
+            except Exception:
+                hourly = []
+            if hourly:
+                seeded = []
+                for b in hourly:
+                    day = b["t"][:10]
+                    if seeded and seeded[-1][0] == day:
+                        seeded[-1][1] = b["c"]
+                    else:
+                        seeded.append([day, b["c"]])
+                rows[:] = seeded
+                d["last_t"] = hourly[-1]["t"]
+    new = []
+    for b in reversed(bars):
+        if b["t"] <= d["last_t"]:
+            break
+        new.append(b)
+    for b in reversed(new):
+        day = b["t"][:10]
+        if rows and rows[-1][0] == day:
+            rows[-1][1] = b["c"]
+        elif not rows or day > rows[-1][0]:
+            rows.append([day, b["c"]])
+        d["last_t"] = b["t"]
+    if len(rows) > keep:
+        del rows[:-keep]
+    return rows
+
+
+def _day(s):
+    return _dt.date(int(s[:4]), int(s[5:7]), int(s[8:10]))
+
+
+def swing_signal(ctx, mem, coin, sw, held):
+    """(want, why) for one coin from its finished daily closes (today's unfinished day is
+    left out). rule "donchian": buy above the highest close of entry_days, sell below
+    the lowest close of exit_days. rule "sma": hold while yesterday's close is above the
+    sma_days average, decided once a day. rule "momentum": hold while the return over
+    lookback_days is above min_return_pct, decided once a day."""
+    rows = daily_closes(ctx, mem, coin, keep=sw.get("keep_days", 90))
+    today = ctx["now"].strftime("%Y-%m-%d")
+    done = [c for d, c in rows if d < today]
+    price = ctx["prices"].get(coin)
+    rule = sw.get("rule", "donchian")
+    if not price:
+        return held, "no price"
+    if rule == "donchian":
+        n, m = sw.get("entry_days", 20), sw.get("exit_days", 10)
+        if len(done) < max(n, m):
+            return held, "warming up (%d/%d days)" % (len(done), max(n, m))
+        upper, lower = max(done[-n:]), min(done[-m:])
+        if held:
+            return (price >= lower), "below the %d-day low %.6g" % (m, lower)
+        return (price > upper), "above the %d-day high %.6g" % (n, upper)
+    if rule == "sma":
+        n = sw.get("sma_days", 20)
+        if len(done) < n:
+            return held, "warming up (%d/%d days)" % (len(done), n)
+        sma = sum(done[-n:]) / n
+        return done[-1] > sma, "close %.6g vs %d-day average %.6g" % (done[-1], n, sma)
+    n = sw.get("lookback_days", 20)
+    if len(done) <= n:
+        return held, "warming up (%d/%d days)" % (len(done), n + 1)
+    ret = (done[-1] / done[-1 - n] - 1) * 100
+    return ret > sw.get("min_return_pct", 0.0), "%d-day return %+.1f%%" % (n, ret)
+
+
+def swing(ctx, p, mem):
+    """Version 7 (10. 12., owner): few trades. Each coin in hold_symbols is held or not by
+    its daily trend (swing_signal, params "swing"), never by minute moves: the old modes
+    lost ~0.5 % a day on entries that failed plus 0.25 % fees (backtests 30/60 days).
+    A coin bought is held until its exit rule says no, or it falls stop_pct below the
+    price paid; then no new buy of it before the next UTC day. Cash otherwise. Stocks
+    (old hedges) are sold when the market opens."""
+    from bot import guard
+    sw = p.get("swing") or {}
+    pos, pending = ctx["positions"], ctx["pending"]
+    want = p.get("hold_symbols", {})
+    total = sum(want.values()) or 1.0
+    today = ctx["now"].strftime("%Y-%m-%d")
+    blocked = mem.setdefault("swing_blocked", {})
+    daily = sw.get("rule", "donchian") in ("sma", "momentum")
+    state = mem.setdefault("swing_state", {})
+    orders = []
+    plan, why = {}, {}
+    for c in want:
+        held = c in pos
+        if daily and state.get(c, {}).get("day") == today:
+            plan[c], why[c] = state[c]["want"], state[c]["why"]
+        else:
+            plan[c], why[c] = swing_signal(ctx, mem, c, sw, held)
+            if daily and not why[c].startswith(("warming", "no price")):
+                state[c] = {"day": today, "want": plan[c], "why": why[c]}
+        if held and plan[c]:
+            q = pos[c]
+            if q.get("avg_entry") and ctx["prices"].get(c, q["avg_entry"]) < q["avg_entry"] * (1 - sw.get("stop_pct", 10.0) / 100.0):
+                plan[c], why[c] = False, "stop %.1f%% under the price paid" % sw.get("stop_pct", 10.0)
+                blocked[c] = today
+        if not held and blocked.get(c) == today:
+            plan[c] = False
+    for s, q in pos.items():
+        if s in pending:
+            continue
+        if "/" not in s:
+            if ctx["market_open"]:
+                orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": "swing mode holds no stocks"})
+        elif not plan.get(s):
+            orders.append({"symbol": s, "side": "sell", "qty": "all", "reason": "%s: %s" % (s, why.get(s, "not in hold_symbols"))})
+            if s in want and why.get(s, "").startswith("stop"):
+                blocked[s] = today
+    if pending or orders:
+        return orders
+    minimum = ctx["rules"]["min_order_usd"]["crypto"]
+    money = ctx.get("available", ctx["cash"]) - 0.02
+    risk = ctx["rules"].get("risk") or {}
+    room_risk = None
+    if risk:
+        room = ctx["equity"] - ctx.get("floor", ctx["rules"]["death_equity"])
+        room_risk = 0.95 * risk.get("max_floor_risk", 0.5) * room - sum(
+            q["market_value"] * guard.shock_pct(s, "crypto" if "/" in s else "us_equity") / 100.0 for s, q in pos.items())
+    for c, w in sorted(want.items(), key=lambda kv: -kv[1]):
+        if not plan.get(c) or c in pos:
+            continue
+        amount = min(money, ctx["equity"] * w / total)
+        shock = guard.shock_pct(c, "crypto") + spread_pct(ctx, c) + 2 * ctx["rules"].get("fee_pct_per_order", {}).get("crypto", 0.0)
+        if room_risk is not None:
+            amount = min(amount, max(0.0, room_risk) / (shock / 100.0))
+        amount = int(amount * 100) / 100.0
+        if amount >= minimum:
+            orders.append({"symbol": c, "side": "buy", "notional": amount, "reason": "%s: %s" % (c, why[c])})
+            money -= amount
+            if room_risk is not None:
+                room_risk -= amount * shock / 100.0
+    return orders
+
+
 def decide(ctx):
     p = ctx["params"]
     mem = ctx["memory"]
@@ -338,6 +492,8 @@ def decide(ctx):
         return [{"symbol": s, "side": "sell", "qty": "all", "reason": "mode flat"} for s in ctx["positions"]]
     if p.get("mode") == "hold":
         return hold(ctx, p, mem)
+    if p.get("mode") == "swing":
+        return swing(ctx, p, mem)
 
     if p.get("bear"):
         extra, skip = bear(ctx, p, mem)

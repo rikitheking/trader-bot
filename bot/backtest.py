@@ -196,7 +196,7 @@ def main(argv=None):
                    "equity": view["equity"], "cash": cash, "available": cash, "positions": view["positions"],
                    "prices": dict(last), "quotes": {s: quote(s) for s in last}, "bars": hist, "ticks": ticks,
                    "params": params, "rules": rules, "memory": memory, "pending": set(),
-                   "floor": floor,
+                   "floor": floor, "backtest": True,
                    "target": (next_target if day["passed"] else day_target) if args.per_day else None}
             try:
                 orders = strategy.decide(ctx) or []
