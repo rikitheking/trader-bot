@@ -11,21 +11,7 @@
   "QQQ"
  ],
  "crypto": [],
- "plans": [
-  {
-   "id": "2026-12-10-sqqq-bear-brk",
-   "symbol": "SQQQ",
-   "entry": {
-    "above": 48.05
-   },
-   "stop": 46.95,
-   "target": 50.3,
-   "trail_after_r": 1.0,
-   "valid_until": "2026-12-10T19:45:00Z",
-   "overnight": false,
-   "why": "Medvje\u0111a ideja kroz inverzni ETF: QQQ -2 % ispod VWAP-a i dna 30-min raspona (CHOP, ali silazno); SQQQ iznad VWAP-a (46,04), SuperTrend UP, konsolidacija ispod vrha dana 48,0; ulaz na proboj, stop ispod dna konsolidacije 46,95, cilj ~2R"
-  }
- ],
+ "plans": [],
  "smart_orders": {
   "buy": "mid",
   "max_tries": 2
