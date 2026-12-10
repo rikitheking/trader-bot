@@ -1,5 +1,5 @@
 {
-  "_note": "vlasnik 7. 12.: proboj 5-min raspona QQQ-a, TQQQ gore / SQQQ dolje, drzi do cilja ili 20:59. 10. 12. (4. zivot): fraction 0.98, max_trades 3; bot.lives 90 dana: 1,25 cilja po zivotu (prije 0,75), $104 u 8/63 zivota (prije 1), prvi dan umre 19/63 (prije 32).",
+  "_note": "vlasnik 7. 12.: proboj 5-min raspona QQQ-a, TQQQ gore / SQQQ dolje, drzi do 20:59. 10. 12. (pravilo: smrt 10 % ispod vrha, bez ciljeva): fraction 0.98, stop 12 % (zastita od sloma). bot.lives 90 dana, 13 zivota: kraj tipicno $138 (stop 1,8 %: $94; drzanje QQQ: $90).",
   "mode": "orb",
   "stocks": [
     "QQQ",
@@ -25,7 +25,7 @@
     "last_entry_min": 60,
     "max_trades": 3,
     "stop": "none",
-    "stop_loss_pct": 1.8,
+    "stop_loss_pct": 12.0,
     "after_target": "flat",
     "target_buffer_pct": 0.0,
     "flat_before_close_min": 1,

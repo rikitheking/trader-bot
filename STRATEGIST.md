@@ -117,45 +117,34 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
   ne izvrši za `limit_ttl_s` (zadano 60 s), sljedeći put limit na ask, pa tržišno.
   Prodaje ostaju tržišne (stop ne smije čekati). Uključeno je od 7. 12.
 - **Smrt u strategiji:** `ctx["floor"]` (10 % ispod vrha); `ctx["target"]` je `None` (nema ciljeva od 10. 12.).
-- **Dokaz prije promjene strategije:** promjena koda ili parametara ide u rad
-  samo ako je u backtestu bolja od sadašnje verzije. Dionice: `python3 -m bot.backtest --days 22 --per-day --params /tmp/novi.json`, pa isto bez `--params`: koliko od ~15 zadnjih dana bi bot prošao (svaki dan novi život, $100, cilj do zatvaranja). Upiši obje brojke
-  (stara i nova) u dnevnik. Iznimka je samo hitna zaštita (prodaja u gotovinu).
-  **Glavni dokaz od 10. 12.: test cijelih života** (vlasnik): `python3 -m bot.lives --days 90
-  --params /tmp/novi.json`, pa isto bez `--params` (svaki traje ~5 minuta, timeout 600000 ms).
-  Pušta novi život od svakog dana i prati ga do smrti po pravilima čuvara; nova verzija mora
-  imati veći prosjek ciljeva po životu (`milestones per life: mean`). Upiši obje brojke.
+- **Dokaz prije promjene strategije** (vlasnik, 10. 12.): promjena koda ili parametara ide u
+  rad samo ako je u testu cijelih života bolja od sadašnje verzije:
+  `python3 -m bot.lives --days 90 --start-every 5 --params /tmp/novi.json`, pa isto bez
+  `--params` (pokreni oba u pozadini; svaki traje ~20 minuta). Svakih 5 trgovačkih dana rađa
+  se novi život s $100 i prati se do smrti (10 % ispod vrha) ili do danas; usporedi
+  `end: median` i `per 20 trading days`. Upiši obje brojke (stara i nova) u dnevnik.
+  Iznimka je samo hitna zaštita (prodaja u gotovinu).
 
-## Strategija od 8. 12.: proboj raspona otvaranja (vlasnik, 7. 12. navečer)
+## Strategija: proboj raspona otvaranja (vlasnik, od 7. 12.; postavke od 10. 12.)
 
 `mode: "orb"` (kod u `bot/orb.py`, postavke pod `orb` u params). Prvih `range_min`
 minuta sesije (5) daje raspon QQQ-a. Prva 1-min svijeća koja se zatvori iznad
-raspona kupuje TQQQ, ispod raspona SQQQ (3× ETF u tom smjeru). Pozicija se drži
-**bez stopa na raspon** dok vrijednost ne dosegne današnji cilj (`ctx["target"]`, tada
-sve u gotovinu i kraj za taj dan) ili do 20:59 UTC (prodaja nakon provjere roka).
-Jedini stop je gubitak od `stop_loss_pct` na ETF-u: **1,8 %** (vlasnik, 9. 12.; ne mijenjaj ga
-bez vlasnika). Kad je smrt 2 % ispod dosegnutog cilja, čuvar dopušta manju poziciju, a sa
-stopom od 12 % pad TQQQ-a od ~3 % bi ubio bota; 1,8 % ograniči gubitak na ~$1.
+raspona kupuje TQQQ, ispod raspona SQQQ (3× ETF u tom smjeru), s 98 % gotovine
+(`fraction`). Pozicija se drži do 20:59 UTC (prodaja minutu prije zatvaranja); noću je bot
+u gotovini. `stop_loss_pct` **12 %** (vlasnik, 10. 12.) je samo zaštita od sloma: uži stop
+izbija u bočnom kretanju, a cijena zatim ode u smjeru proboja bez bota.
 
-Zašto: za cilj od +1 % u jednom danu najviše odlučuje koliko se pozicija miče, ne
-savršeno pogođen smjer. Tri puta poluga na volatilnom indeksu dosegne +1 % većinu dana;
-čekanje signala i stopovi na raspon gube na spreadu i propuštaju dan (7. 12.).
-Backtest 30 trgovačkih dana (26. 10. – 7. 12., svaki dan novi život, cilj +1 %):
-ova strategija (QQQ) 24/30 dana; stara (drži TQQQ cijeli dan) 20/30; proboj 30-min raspona sa stopom 16–19/30; ista strategija na SOXX-u (Scalping bot) 29/30.
-
-**4. život (od 11. 12.): `fraction` 0,98 i `max_trades` 3** (vlasnik, 10. 12.). Test cijelih
-života na 90 dana (63 života, rujan–prosinac): 1,25 cilja po životu (prije 0,75; bolje u obje
-polovice razdoblja), $104 dosegnut u 8 od 63 života (prije 1), prvi dan umre 19 (prije 32),
-prosječno 2,2 dana života (prije 1,7). Lošije su bile: drugi stop (1 %, 3 %), stop na sredinu
-raspona, raspon 15 ili 30 min, VWAP filtar. „Drži i nakon cilja” dosegne nešto više ciljeva, ali
-umire brže (29 smrti ispod poda) i ostavlja manje novca, pa ostaje `after_target: flat`.
+Test cijelih života (rujan–prosinac, 13 života, smrt 10 % ispod vrha), kraj tipično:
+stop 12 % **$138** (najbolje $156, najgore $91, oko +25 % na 20 trgovačkih dana); stop 4 % $98;
+stop 1,8 % $94; samo držanje QQQ-a $90. Pazi: životi se preklapaju i dobitak dolazi uglavnom
+od kraja rujna do sredine studenog; životi rođeni 23. 11., 1. 12. i 8. 12. umrli su za 3–8
+dana na ~$91–93. Bočno tržište je slabost ove strategije.
 
 Pazi:
-- Kasniji dani života imaju smrt 2 % ispod dosegnutog cilja (prije 0,5 %), pa pravilo
-  rizika čuvara dopušta manju poziciju nego prvi dan. Backtest drugog dana (`--per-day
-  --floor-pct 2`): SOXX 18/30 dana, QQQ 17/30; s 0,5 % bilo je 8/30 i 3/30.
-- Unutar dana vrijednost zna pasti i 5–10 % prije nego dosegne cilj; to je očekivano.
-  Ne prodaji zbog toga, osim ako dođe do `stop_loss_pct`.
-- Mijenjaj samo uz bolji test cijelih života (`bot.lives --days 90`, vidi gore).
+- Unutar dana vrijednost zna pasti i 5–10 %; to je očekivano. Ne prodaji zbog toga ručno.
+- Pad TQQQ-a od ~10 % u jednom danu (QQQ ~−3,3 %) s punom pozicijom ubija bota. To je
+  cijena ove strategije; smanji `fraction` samo uz bolji test cijelih života.
+- Mijenjaj samo uz bolji test cijelih života (vidi gore).
 
 ## Štedljivost (vlasnik, 6. 12.)
 
@@ -208,7 +197,7 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
 
 4. **Odluka.** Zadrži strategiju ili je promijeni (params ili kod). Nakon
    svake promjene koda obavezno: `python3 -m bot.executor --dry-run`.
-   Prije toga backtest `--per-day` nove i stare verzije (vidi "Graf, troškovi i dokaz").
+   Prije toga test cijelih života nove i stare verzije (vidi "Dokaz prije promjene strategije").
    Ako pukne, popravi ili vrati: `git checkout -- strategy/`.
 
 5. **Dnevnik.** U `journal/<YYYY-MM-DD>.md` (datum UTC) dodaj odjeljak
@@ -250,7 +239,7 @@ smrt). Ako imaš alat za push obavijesti, javi vlasniku kad bot umre.
 Ako je bot mrtav, a `journal/obituary.md` još ne postoji:
 
 1. Napiši `journal/obituary.md`: kada i zašto je umro, tijek vrijednosti,
-   koliko je milestonea prošao, koje su strategije radile, a koje nisu, i što
+   najviša vrijednost i ukupna zarada, koje su strategije radile, a koje nisu, i što
    bi sljedeći bot trebao raditi drugačije.
 2. Commit i push. Pokretač će vidjeti smrt i ugasiti raspored.
 
