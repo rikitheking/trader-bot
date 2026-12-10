@@ -127,6 +127,10 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
 - **Dokaz prije promjene strategije:** promjena koda ili parametara ide u rad
   samo ako je u backtestu bolja od sadašnje verzije. Dionice: `python3 -m bot.backtest --days 22 --per-day --params /tmp/novi.json`, pa isto bez `--params`: koliko od ~15 zadnjih dana bi bot prošao (svaki dan novi život, $100, cilj do zatvaranja). Upiši obje brojke
   (stara i nova) u dnevnik. Iznimka je samo hitna zaštita (prodaja u gotovinu).
+  **Glavni dokaz od 10. 12.: test cijelih života** (vlasnik): `python3 -m bot.lives --days 90
+  --params /tmp/novi.json`, pa isto bez `--params` (svaki traje ~5 minuta, timeout 600000 ms).
+  Pušta novi život od svakog dana i prati ga do smrti po pravilima čuvara; nova verzija mora
+  imati veći prosjek ciljeva po životu (`milestones per life: mean`). Upiši obje brojke.
 
 ## Strategija od 8. 12.: proboj raspona otvaranja (vlasnik, 7. 12. navečer)
 
@@ -145,13 +149,20 @@ savršeno pogođen smjer. Tri puta poluga na volatilnom indeksu dosegne +1 % ve�
 Backtest 30 trgovačkih dana (26. 10. – 7. 12., svaki dan novi život, cilj +1 %):
 ova strategija (QQQ) 24/30 dana; stara (drži TQQQ cijeli dan) 20/30; proboj 30-min raspona sa stopom 16–19/30; ista strategija na SOXX-u (Scalping bot) 29/30.
 
+**4. život (od 11. 12.): `fraction` 0,98 i `max_trades` 3** (vlasnik, 10. 12.). Test cijelih
+života na 90 dana (63 života, rujan–prosinac): 1,25 cilja po životu (prije 0,75; bolje u obje
+polovice razdoblja), $104 dosegnut u 8 od 63 života (prije 1), prvi dan umre 19 (prije 32),
+prosječno 2,2 dana života (prije 1,7). Lošije su bile: drugi stop (1 %, 3 %), stop na sredinu
+raspona, raspon 15 ili 30 min, VWAP filtar. „Drži i nakon cilja” dosegne nešto više ciljeva, ali
+umire brže (29 smrti ispod poda) i ostavlja manje novca, pa ostaje `after_target: flat`.
+
 Pazi:
 - Kasniji dani života imaju smrt 2 % ispod dosegnutog cilja (prije 0,5 %), pa pravilo
   rizika čuvara dopušta manju poziciju nego prvi dan. Backtest drugog dana (`--per-day
   --floor-pct 2`): SOXX 18/30 dana, QQQ 17/30; s 0,5 % bilo je 8/30 i 3/30.
 - Unutar dana vrijednost zna pasti i 5–10 % prije nego dosegne cilj; to je očekivano.
   Ne prodaji zbog toga, osim ako dođe do `stop_loss_pct`.
-- Mijenjaj samo uz bolji `--per-day` backtest na `--days 45` (vidi gore).
+- Mijenjaj samo uz bolji test cijelih života (`bot.lives --days 90`, vidi gore).
 
 ## Štedljivost (vlasnik, 6. 12.)
 
