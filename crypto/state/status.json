@@ -19,15 +19,21 @@
       "revived": true,
       "at": "2026-12-09T16:16:18+00:00",
       "note": "vlasnik 9. 12.: la\u017ena smrt u 14:16:19 (\\$0,03 dok su limit kupnje skinule gotovinu prije pozicija) poni\u0161tena; \u010duvar popravljen"
+    },
+    {
+      "milestone": 1,
+      "postponed": true,
+      "at": "2026-12-10T14:10:40+00:00",
+      "active_hours": 2.71
     }
   ],
   "life": 3,
   "last_check": {
-    "at": "2026-12-09T20:10:45+00:00",
+    "at": "2026-12-10T14:29:54+00:00",
     "equity": 97.62
   },
   "active_by_period": {
-    "1": 9767.6
+    "1": 1140.8
   },
-  "postponed": 2
+  "postponed": 3
 }
