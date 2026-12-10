@@ -26,7 +26,7 @@ Mijenja ga samo vlasnik, ovdje.
    Sesija **radi** samo ako je `status_bucket` "working" (`session_status` RUNNING).
    Svaka druga (idle, review_ready, blocked, completed) je **završena**, i kad joj
    dnevnik kaže da "nastavlja": bez sesije izvršitelj ne radi (vlasnik, 8. 12.).
-   Sesije rade do zatvaranja burze (Kripto do 21:00 UTC) i same obnavljaju lease.
+   Sesije rade do zatvaranja burze (Kripto jednom dnevno, kratko) i same obnavljaju lease.
    - **radi i starija je od 8 sati:** `interrupt_session`, pa je tretiraj kao završenu;
    - **radi:** taj bot je zauzet, ne pokreći mu novu;
    - **završena:** `get_session`, uzmi `external_metadata.usage.cost_usd`, pa
@@ -40,8 +40,8 @@ Mijenja ga samo vlasnik, ovdje.
 
 5. **Pokreni stratege:** za svakog bota iz JSON-a s `"launch": true` koji nije
    zauzet, osim: Trend kad je današnji cilj dosegnut i u gotovini je (gotov za danas, vidi
-   `python3 -m bot.executor --status` i zadnji odjeljak `journal/`), Kripto nakon 21:00 UTC
-   (noću ne radi), Trend i Profi kad je burza zatvorena. `create_session` s:
+   `python3 -m bot.executor --status` i zadnji odjeljak `journal/`), Kripto ako je danas već imao sesiju (`python3 -m bot.budget status` ga spominje)
+   ili je nakon 21:00 UTC (jednom dnevno, kratko; vlasnik, 10. 12.), Trend i Profi kad je burza zatvorena. `create_session` s:
    - `source_url`: `https://github.com/rikitheking/trader-bot`
    - `environment_id`: iz JSON-a
    - `title`: `<ime bota> strateg <YYYY-MM-DD HH:MM> UTC`
@@ -51,7 +51,8 @@ Mijenja ga samo vlasnik, ovdje.
    > Ti si strateg <ime bota> u paper-trading igri preživljavanja (repozitorij
    > rikitheking/trader-bot, kloniran kao izvor ove sesije, obično u
    > /home/user/trader-bot). Pročitaj <instructions> i slijedi ga točno, od
-   > koraka 0 do kraja. Korisnika nema: ne postavljaj pitanja i ne čekaj
+   > koraka 0 do kraja; sesija traje koliko korak 7 kaže (Trend i Profi do
+   > zatvaranja burze), raniji kraj je greška. Korisnika nema: ne postavljaj pitanja i ne čekaj
    > odgovore. Ne mijenjaj pravila, čuvara (bot/), genesis.json ni status.json;
    > ne instaliraj ništa, ne mijenjaj postavke okruženja ni zakazane zadatke i ne
    > traži ključeve. Budi štedljiv s tokenima: kratki pregledi, samo zadnji retci

@@ -10,7 +10,7 @@ cijene). Cilj je preživjeti što dulje:
 - **Milestone SVAKI DAN** (od 3. 12. 2026, pravilo vlasnika): do zatvaranja US
   burze (20:59 UTC) svakog radnog dana vrijednost mora doseći sljedeći cilj:
   **$101 · $102 · $104 · $108 · $116 · $132 · $164 …** (+1 %, +2 %, +4 % …
-  od starta). Promašaj roka je smrt. Prvi rok novog života: 8. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
+  od starta). Promašaj roka je smrt. Prvi rok novog života: 11. 12. u 20:59 UTC. Ako bot do roka nije mogao raditi dovoljno (npr. potrošen dnevni budžet ili kvota), rok se sam pomiče jedan dan.
 - **Pod se diže (zaporni mehanizam):** cilj se računa čim ga dosegneš, i
   tada nova smrt postaje **2 % ispod dosegnutog cilja** ($101 → smrt ispod
   $98,98; $102 → ispod $99,96; $104 → ispod $101,92 …; vlasnik 7. 12. navečer, prije 0,5 %). Nakon toga **nastavi trgovati** prema
@@ -219,7 +219,8 @@ doslovno svaki put. Sve naredbe pokreći iz korijena repozitorija.
    s **timeoutom 600000 ms** dok je izlazni kod 0. Kod 3 (bot mrtav),
    4 (lease istekao) ili 5 (greška čuvara): stani. Kod 6 (događaj): pogledaj, odluči, nastavi.
    **Radi do zatvaranja burze**, i kad si u gotovini: bez sesije izvršitelj ne radi i nitko
-   ne pazi na pozicije ni nove ulaze. Kad do isteka leasea ostane manje od 15 minuta, obnovi
+   ne pazi na pozicije ni nove ulaze. **Kraj sesije prije zatvaranja je greška** (vlasnik,
+   10. 12.): „nema signala”, „čekam”, „sljedeći pregled kasnije” nisu razlozi za kraj. Kad do isteka leasea ostane manje od 15 minuta, obnovi
    ga istom naredbom i istim HOLDER-om (korak 2) i nastavi. Ranije stani samo kod 3 ili 5,
    ili kad je dnevni cilj dosegnut i bot je u gotovini (gotov za danas). Ne najavljuj
    sljedeću sesiju: ako ova završi prije zatvaranja, novu pokreće vlasnikova sesija (9. 12.).

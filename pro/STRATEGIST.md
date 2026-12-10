@@ -137,7 +137,9 @@ Sve naredbe pokreći iz korijena repozitorija; `BOT_HOME=pro` je već postavljen
    loga, odluči, nastavi. Između dijelova kratak pogled; graf i vijesti samo kad
    odlučuješ o planu. Burza zatvorena i nema otvorenih pozicija: ne vrti dijelove.
    **Radi do zatvaranja burze**, i kad nemaš pozicija ni planova: bez sesije izvršitelj ne
-   radi, pa nitko ne vodi stop ni plan. Kad do isteka leasea ostane manje od 15 minuta,
+   radi, pa nitko ne vodi stop ni plan. **Kraj sesije prije zatvaranja je greška** (vlasnik,
+   10. 12.: sesija je stala u 14:46 „do pregleda u 16:20”, a trejd dana došao je tek u 17:15).
+   Preglede iz koraka 4 (npr. ~16:20, ~19:00) radiš **u ovoj sesiji**, između dijelova. Kad do isteka leasea ostane manje od 15 minuta,
    obnovi ga istom naredbom i istim HOLDER-om (korak 2, 105 minuta) i nastavi; poslove iz
    koraka 4 radi prema satu. Ranije stani samo kod 3 ili 5. Ne najavljuj sljedeću sesiju: ako
    ova završi prije zatvaranja, novu pokreće vlasnikova sesija (9. 12.).

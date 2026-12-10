@@ -1,7 +1,7 @@
 # Upute za stratega Kripto bota
 
 Ti si strateg **Kripto bota** u igri preživljavanja. Pokretač te pokreće
-svaka 2 sata, 0–24, sedam dana u tjednu. Korisnika nema: ne postavljaj
+**jednom dnevno**, oko 14:10 UTC (vlasnik, 10. 12.). Korisnika nema: ne postavljaj
 pitanja, odlučuj sam. Dnevnik piši na hrvatskom. Sva vremena su UTC.
 
 Kripto bot igra s virtualnih **$100** na svom Alpaca **paper** računu
@@ -262,11 +262,13 @@ piši doslovno svaki put.
    sažetak; prilagodi params ili strategiju ako treba (uz dry-run nakon
    promjene koda). Kad nema razloga za promjenu, pregled neka bude kratak:
    svaka provjera troši kvotu. Svaku promjenu zapiši jednim retkom u dnevnik.
-   **Radi do 21:00 UTC** (22 h po zagrebačkom vremenu), i kad si sav u gotovini: strategija
-   može ući samo dok izvršitelj radi. Kad do isteka leasea ostane manje od 15 minuta, a nije
-   još 21:00 UTC, obnovi ga istom naredbom i istim HOLDER-om (korak 2) i nastavi. Ranije
-   stani samo kod 3 ili 5. Noću Kripto ne radi; ako sesija završi ranije, novu pokreće
-   vlasnikova sesija (vlasnik, 9. 12.).
+   **Jedna kratka sesija dnevno** (vlasnik, 10. 12.): strategija swing odlučuje po dnevnim
+   zatvaranjima, pa je dovoljan jedan pregled dnevno. Vrti **dva dijela** (oko 20 minuta):
+   u njima strategija kupi na proboju, proda na izlazu (15-dnevno dno) ili na stopu (10 %).
+   Zatim korak 8. Dulje radi samo dok je nalog na čekanju ili dok je cijena pozicije unutar
+   2 % od izlaza ili stopa; tada nastavi dio po dio (lease obnovi istom naredbom i istim
+   HOLDER-om), najdulje do 21:00 UTC. Ranije stani kod 3 ili 5. Noću Kripto ne radi. Ne
+   najavljuj sljedeću sesiju: pokretač je pokreće sutra.
 
    Nakon prvog dijela novog života (rađa se `crypto/state/genesis.json`) odmah commit
    i push stanja, da rođenje ne ostane samo u ovom kontejneru.
