@@ -8,3 +8,52 @@
 {"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:15:49+00:00"}
 {"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:16:55+00:00"}
 {"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:18:01+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:18:48+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:19:54+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:21:00+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:22:06+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:23:12+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:24:18+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:25:24+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:26:30+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:27:36+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:28:20+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":false,"positions":{},"t":"2026-12-11T14:29:26+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:30:32+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:31:38+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:32:44+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:33:50+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:34:56+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:36:02+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:37:08+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:37:52+00:00"}
+{"symbol":"SQQQ","side":"buy","notional":97.99,"type":"order","limit_price":49.22,"reason":"orb: QQQ closed 632.41 below the 5-min range 633.31-636.45 (trade 1) [limit mid]","bid":49.21,"ask":49.23,"id":"44eaf6c7-56a2-463d-b423-f49911e9e92c","equity":100.0,"t":"2026-12-11T14:38:58+00:00"}
+{"type":"tick","equity":100.0,"cash":100.0,"stocks_open":true,"positions":{},"t":"2026-12-11T14:38:58+00:00"}
+{"type":"tick","equity":99.7413,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.7113},"t":"2026-12-11T14:40:05+00:00"}
+{"type":"tick","equity":100.0598,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":98.0298},"t":"2026-12-11T14:41:10+00:00"}
+{"type":"tick","equity":100.1793,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":98.1493},"t":"2026-12-11T14:42:16+00:00"}
+{"type":"tick","equity":99.5223,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.4923},"t":"2026-12-11T14:43:17+00:00"}
+{"type":"tick","equity":99.9205,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.8905},"t":"2026-12-11T14:44:22+00:00"}
+{"type":"tick","equity":100.3087,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":98.2787},"t":"2026-12-11T14:45:29+00:00"}
+{"type":"tick","equity":99.9802,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.9502},"t":"2026-12-11T14:46:34+00:00"}
+{"type":"protect","symbol":"SQQQ","stop":45.320279,"pct":7.66,"t":"2026-12-11T14:47:22+00:00"}
+{"type":"tick","equity":99.7911,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.7611},"t":"2026-12-11T14:47:25+00:00"}
+{"type":"tick","equity":100.0598,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":98.0298},"t":"2026-12-11T14:48:31+00:00"}
+{"type":"tick","equity":99.4427,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.4127},"t":"2026-12-11T14:49:37+00:00"}
+{"type":"event","event":"equity down 0.51% in this chunk","equity":99.2834,"t":"2026-12-11T14:49:55+00:00"}
+{"type":"protect","symbol":"SQQQ","stop":45.292732,"pct":7.32,"t":"2026-12-11T14:49:55+00:00"}
+{"type":"tick","equity":99.3232,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.2932},"t":"2026-12-11T14:49:58+00:00"}
+{"type":"event","event":"equity down 0.54% in this chunk","equity":98.7857,"t":"2026-12-11T14:50:22+00:00"}
+{"type":"protect","symbol":"SQQQ","stop":45.266301,"pct":6.879,"t":"2026-12-11T14:50:22+00:00"}
+{"type":"tick","equity":99.0246,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":96.9946},"t":"2026-12-11T14:50:24+00:00"}
+{"type":"tick","equity":99.1341,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.1041},"t":"2026-12-11T14:51:30+00:00"}
+{"type":"event","event":"equity down 0.50% in this chunk","equity":98.5269,"t":"2026-12-11T14:52:30+00:00"}
+{"type":"protect","symbol":"SQQQ","stop":45.222052,"pct":6.72,"t":"2026-12-11T14:52:30+00:00"}
+{"type":"tick","equity":98.5269,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":96.4969},"t":"2026-12-11T14:52:31+00:00"}
+{"type":"tick","equity":99.0146,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":96.9846},"t":"2026-12-11T14:53:37+00:00"}
+{"type":"tick","equity":98.7459,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":96.7159},"t":"2026-12-11T14:54:43+00:00"}
+{"type":"tick","equity":98.6662,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":96.6362},"t":"2026-12-11T14:55:49+00:00"}
+{"type":"tick","equity":99.0943,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.0643},"t":"2026-12-11T14:56:55+00:00"}
+{"type":"tick","equity":99.3431,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.3131},"t":"2026-12-11T14:58:01+00:00"}
+{"type":"tick","equity":100.02,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":97.99},"t":"2026-12-11T14:59:07+00:00"}
+{"type":"tick","equity":100.3186,"cash":2.03,"stocks_open":true,"positions":{"SQQQ":98.2886},"t":"2026-12-11T15:00:10+00:00"}
