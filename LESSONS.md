@@ -87,3 +87,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 ## 10. 12. 2026 (Trend bot)
 - **Smrt na milestoneu #3 ($104):** ORB prošao $101 i $102, ali treći dan stop 1,8 % izbio u prvih 45 min, a drugi ulaz smio je biti samo ~$20 (pravilo rizika čuvara, pod 2 % ispod cilja). Za cilj +4 % jedan neuspjeli ulaz = promašaj. Dopusti `max_trades ≥ 2` i planiraj veličinu ulaza unaprijed.
+
+## 11. 12. 2026 (Trend bot)
+- **ORB je 11. 12. ušao u SQQQ i QQQ je cijeli dan rastao (+1,7 %):** −3,8 % u prvom danu 4. života. Slabost je lažni proboj na dolje; svaki filtar treba proći test cijelih života prije uvođenja.
