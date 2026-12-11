@@ -1,5 +1,10 @@
 {
-  "plans": {},
+  "plans": {
+    "2026-12-11-qqq-vwap-pb": {
+      "state": "waiting",
+      "symbol": "QQQ"
+    }
+  },
   "results": [
     {
       "id": "2026-12-09-chwy-vwap-pb",

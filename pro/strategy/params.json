@@ -11,21 +11,7 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [
-    {
-      "id": "2026-12-11-qqq-vwap-pb",
-      "symbol": "QQQ",
-      "entry": {
-        "below": 639.8
-      },
-      "stop": 636.2,
-      "target": 647.0,
-      "trail_after_r": 1.0,
-      "valid_until": "2026-12-11T19:15:00Z",
-      "overnight": false,
-      "why": "povla\u010denje na VWAP u uzlaznom trendu: QQQ TREND (ER 0,40), SuperTrend gore, iznad VWAP-a 636,7 i raspona 30 min; ulaz na povla\u010denju, stop ispod vrha raspona/VWAP-a, cilj 2R"
-    }
-  ],
+  "plans": [],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
