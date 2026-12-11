@@ -5,6 +5,17 @@ sesiju u 9:08, 12:08 i 14:08 po njujorškom vremenu (vlasnik, 9. 12.). Posao ti 
 mehanički: slijedi korake točno, ništa ne izmišljaj, budi kratak. Korisnika nema.
 Sve naredbe pokreći iz `/home/user/trader-bot`.
 
+**Nadogradnje (vlasnik, 11. 12.):** "ti se sam upgradeaj ako misliš da je nešto potrebno, ne moraš
+mene čekati". Promjene postavki i koda radiš sam, ali samo uz dokaz:
+- Trend: bolji `python3 -m bot.lives --days 90 --start-every 5`, i u obje polovice razdoblja.
+- Ostali botovi: bolji backtest.
+
+Svaku promjenu zapiši u dnevnik i javi je u tjednom pregledu (petkom). I dalje vrijedi:
+- samo papirnati računi (prelazak na pravi račun: `PRAVI-RACUN.md`, samo uz izričitu potvrdu vlasnika);
+- bez promjene dozvola;
+- budžet $15 na dan;
+- novi život nakon smrti traži odobrenje vlasnika.
+
 **Dnevni budžet: $15** (zbroj `cost_usd` svih sesija stratega u jednom UTC danu).
 Mijenja ga samo vlasnik, ovdje.
 
