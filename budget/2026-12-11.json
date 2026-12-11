@@ -4,6 +4,16 @@
       "bot": "Kripto bot",
       "cost": 0.417,
       "at": "2026-12-11T14:35:20+00:00"
+    },
+    "session_01RjwX6HrYF1fctoMQTsGmFa": {
+      "bot": "Trend bot",
+      "cost": 1.2774,
+      "at": "2026-12-11T22:09:00+00:00"
+    },
+    "session_01RjwX6HGWcAyaeRAX1PcF7R": {
+      "bot": "Profi bot",
+      "cost": 1.1568,
+      "at": "2026-12-11T22:09:00+00:00"
     }
   },
   "notified": false
