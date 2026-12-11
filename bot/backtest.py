@@ -47,8 +47,10 @@ def load_bars(symbols, days):
     raw = alpaca.bars(symbols, guard.iso(guard.now_utc() - dt.timedelta(days=days)), feed="sip",
                       end_iso=guard.iso(guard.now_utc() - dt.timedelta(minutes=16)))
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as fh:
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w") as fh:
         json.dump(raw, fh)
+    os.replace(tmp, path)  # atomic: parallel runs never read a half-written cache
     return raw
 
 
