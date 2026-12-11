@@ -21,6 +21,11 @@ to the next milestone the moment one is reached) and after_target is "flat" (the
 entries today: the guard raises the death line to just under the target); flat_before_close_min
 before the close (1 = sell at 20:59, after the guard's deadline check).
 At most max_trades entries a day.
+
+dir_filter "gap" (owner, 11 Dec 2026): a breakout only in the direction of the opening
+gap (the session's first price against the previous session's close): up only after a
+gap up, down only after a gap down. Needs bars back to the previous session's close
+(bars_keep ~1200, bars_minutes ~4400 for Mondays); without it the filter lets all through.
 """
 from bot import guard, indicators as ind
 
@@ -41,6 +46,7 @@ DEFAULTS = {
     "target_buffer_pct": 0.05,
     "flat_before_close_min": 1,
     "fraction": 0.98,
+    "dir_filter": "none",
 }
 
 
@@ -59,6 +65,24 @@ def day_state(mem, bars):
         st.clear()
         st.update(day=day, trades=0, done=False, side=None)
     return st
+
+
+def gap_pct(bars, st):
+    """The opening gap in % (session open against the previous session's close), once a day."""
+    if "gap" in st:
+        return st["gap"]
+    s = ind.session_bars(bars)
+    if not s:
+        return None
+    today = ind._ny(s[0]["t"]).date()
+    prev = None
+    for b in reversed(bars):
+        ny = ind._ny(b["t"])
+        if ny.date() < today and (9, 30) <= (ny.hour, ny.minute) < (16, 0):
+            prev = b["c"]
+            break
+    st["gap"] = (s[0]["o"] / prev - 1) * 100 if prev else None
+    return st["gap"]
 
 
 def size(ctx, sym, money):
@@ -149,6 +173,10 @@ def decide(ctx):
     side = "long" if up else "short"
     if side == st.get("side"):  # stopped out on this side already: only the other side may follow
         return []
+    if c["dir_filter"] == "gap":
+        gap = gap_pct(bars, st)
+        if gap is not None and ((up and gap < 0) or (down and gap > 0)):
+            return []
     edge = rng["high"] if up else rng["low"]
     if abs(px / edge - 1) * 100 > c["max_chase_pct"]:
         return []
