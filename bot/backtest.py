@@ -126,7 +126,7 @@ def main(argv=None):
     daily = {}
     days = []  # --per-day: one record per trading day
     day = None
-    m = rules["milestones"]
+    m = rules.get("milestones") or {}  # Trend has none since 10 Dec (trailing_death_pct)
     day_target = round(start * (1 + (args.target_pct or m.get("first_pct", 1.0)) / 100.0), 2)
     # as live: once the day's target is reached the guard counts it and the executor's
     # ctx["target"] becomes the next milestone (8 Dec 2026: the backtest kept day_target,
