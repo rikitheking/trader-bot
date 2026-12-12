@@ -241,6 +241,15 @@ Ako je bot mrtav, a `journal/obituary.md` još ne postoji:
 1. Napiši `journal/obituary.md`: kada i zašto je umro, tijek vrijednosti,
    najviša vrijednost i ukupna zarada, koje su strategije radile, a koje nisu, i što
    bi sljedeći bot trebao raditi drugačije.
-2. Commit i push. Pokretač će vidjeti smrt i ugasiti raspored.
+2. Dopiši 1–3 lekcije u `LESSONS.md` (što sljedeći život mora raditi drugačije).
+3. Commit i push. Pokretač te sutradan oživljava s novih $100 (vlasnik, 12. 12.).
 
 Ako `journal/obituary.md` već postoji, samo završi.
+
+## Novi život
+
+Ako `state/status.json` ima `note` "oživljen …" ili je ovo prva sesija novog života:
+pročitaj osmrtnicu prošlog života (`journal/obituary-zivot-N.md`) i `LESSONS.md`. U
+dnevniku napiši što ovaj život radi drugačije. Postavke mijenjaš samo uz dokaz iz
+testa cijelih života (kao i inače). Ako test ne pokaže ništa bolje, ista taktika
+ide ponovno: jedan loš dan nije razlog za promjenu.

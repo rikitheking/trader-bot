@@ -14,7 +14,7 @@ Svaku promjenu zapiši u dnevnik i javi je u tjednom pregledu (petkom). I dalje 
 - samo papirnati računi (prelazak na pravi račun: `PRAVI-RACUN.md`, samo uz izričitu potvrdu vlasnika);
 - bez promjene dozvola;
 - budžet $15 na dan;
-- novi život nakon smrti traži odobrenje vlasnika.
+- mrtvi bot se sutradan sam oživljava (korak 1b, vlasnik 12. 12.).
 
 **Dnevni budžet: $15** (zbroj `cost_usd` svih sesija stratega u jednom UTC danu).
 Mijenja ga samo vlasnik, ovdje.
@@ -23,11 +23,15 @@ Mijenja ga samo vlasnik, ovdje.
 
 1. **Svježe stanje:** `git checkout -q -B main origin/main 2>/dev/null; git pull -q --rebase origin main`
 
+1b. **Oživljavanje** (vlasnik 12. 12.: "oživiš sutradan kad umru da probaju ponovno i da ispravljaju
+   greške"): `python3 -m bot.revive`. Oživljava mrtvog bota koji ima napisanu osmrtnicu i umro je
+   prethodnog UTC dana. Ako u zadnjem retku `revived` nije prazan: commit ("pokretač: oživljen
+   <bot>, život N") i push, pa korisniku javi da je bot oživljen i koji je to život. Nova sesija
+   tog bota ide normalno kroz korake 3–5.
+
 2. **Pregled:** `python3 -m bot.overview`. Zadnji redak je JSON s popisom botova
    (`bot`, `launch`, `environment_id`, `instructions`). Ako piše `ALL BOTS DEAD`:
-   pošalji PushNotification "Sva tri trader bota su mrtva", ugasi svoj zakazani
-   zadatak (`list_triggers`, ime "Botovi pokretač (ja)", `update_trigger` `enabled: false`)
-   i idi na korak 7.
+   ne gasi raspored (sutra ih oživljava korak 1b); javi korisniku i idi na korak 7.
 
 3. **Sesije stratega** (`list_sessions` s `mine: true`, `limit: 50`; ne samo
    `children`, jer bot sesiju ponekad pokrene i vlasnikova sesija). Bot sesije prepoznaješ

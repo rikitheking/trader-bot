@@ -283,4 +283,8 @@ smrt).
 
 Ako je bot mrtav, a `crypto/journal/obituary.md` još ne postoji: napiši ga
 (kada i zašto, tijek vrijednosti, što je radilo, što nije, što bi sljedeći
-Kripto bot trebao drugačije), commit i push. Ako postoji, samo završi.
+Kripto bot trebao drugačije), dopiši 1–3 lekcije u `LESSONS.md`, commit i push. Ako
+postoji, samo završi. Pokretač te sutradan oživljava s novih $100 (vlasnik, 12. 12.).
+U prvoj sesiji novog života (`note` "oživljen …" u `crypto/state/status.json`)
+pročitaj `crypto/journal/obituary-zivot-N.md` i `LESSONS.md` i u dnevniku napiši što
+radiš drugačije.

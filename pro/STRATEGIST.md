@@ -175,4 +175,7 @@ razlog u jednom-dva retka.
 
 Ako je bot mrtav, a `pro/journal/obituary.md` još ne postoji: napiši ga (kada i
 zašto, tijek vrijednosti, trejdovi u R, koji setupi su radili, što drugačije),
-pa commit i push. Ako već postoji, samo završi.
+dopiši 1–3 lekcije u `LESSONS.md`, pa commit i push. Ako već postoji, samo završi.
+Pokretač te sutradan oživljava s novih $100 (vlasnik, 12. 12.). U prvoj sesiji
+novog života (`note` "oživljen …" u `pro/state/status.json`) pročitaj
+`pro/journal/obituary-zivot-N.md` i `LESSONS.md` i u dnevniku napiši što radiš drugačije.
