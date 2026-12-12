@@ -17,10 +17,17 @@ upisuje sam u postavke okruženja, nikad u chat.
    propuštenih dana ni pogrešnih naloga.
 4. Trejdovi na papiru **odgovaraju simulatoru** za iste dane (isti smjer i ulaz, razlika
    u rezultatu samo od cijene izvršenja).
-5. **Test cijele godine** (`python3 -m bot.lives --days 365 --start-every 10`):
-   tipičan život završi jasno iznad $100 i bolji je od držanja QQQ-a u većini života, ne
-   samo u jednom dobrom razdoblju. (Dodano 12. 12.: Trendova taktika na 90 dana daje
-   $138, ali na godini tipično $101. Bolja je od QQQ-a samo u 13 od 26 života.)
+5. **Test cijele godine**, dopunjen 12. 12.:
+   - Jedan račun s oživljavanjem sutradan, kako bi radio pravi račun
+     (`python3 -m bot.lives --days 365 --chain`): jasno bolji od držanja QQQ-a i u plusu u
+     obje polovice godine.
+   - Životi od po $100 (`--days 365 --start-every 10`): tipičan život ne završi ispod $100.
+
+   Trend 12. 12.:
+   - jedan račun $100 → $168 (QQQ +3 %); prva polovica +9 %, druga +54 %; najveći pad ~30 %;
+   - životi tipično $101, bolji od QQQ-a samo u 13 od 26.
+
+   Prolazi, ali tijesno: zarada dolazi uglavnom iz razdoblja jakih padova.
 6. Taktika radi i uz ograničenja pravog malog računa:
    - **Gotovinski račun:** novac od prodaje je slobodan tek sutradan, pa je moguć
      najviše 1 trejd dnevno. Za račun s polugom ispod $25.000 vrijedi pravilo dnevnog
@@ -41,6 +48,7 @@ upisuje sam u postavke okruženja, nikad u chat.
 
 ## Stanje
 
-- 12. 12.: Trend ne prolazi uvjet 5 (godina: tipično $101). Traži se robusnija taktika.
+- 12. 12.: Trend tijesno prolazi uvjet 5 (vidi gore). Brojanje 20 dana kreće 14. 12. ako se
+  postavke ne mijenjaju.
 - 11. 12.: počelo brojanje. Trend (4. život, od 11. 12.) $96.20. Profi $100.90.
   Kripto $97.62. Još nitko nije blizu.

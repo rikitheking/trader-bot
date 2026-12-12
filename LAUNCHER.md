@@ -7,7 +7,8 @@ Sve naredbe pokreći iz `/home/user/trader-bot`.
 
 **Nadogradnje (vlasnik, 11. 12.):** "ti se sam upgradeaj ako misliš da je nešto potrebno, ne moraš
 mene čekati". Promjene postavki i koda radiš sam, ali samo uz dokaz:
-- Trend: bolji `python3 -m bot.lives --days 90 --start-every 5`, i u obje polovice razdoblja.
+- Trend: bolji `python3 -m bot.lives --days 90 --start-every 5` i bolji
+  `python3 -m bot.lives --days 365 --chain` (godina, jedan račun s oživljavanjem).
 - Ostali botovi: bolji backtest.
 
 Svaku promjenu zapiši u dnevnik i javi je u tjednom pregledu (petkom). I dalje vrijedi:

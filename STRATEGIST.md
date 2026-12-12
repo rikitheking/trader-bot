@@ -123,6 +123,10 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
   `--params` (pokreni oba u pozadini; svaki traje ~20 minuta). Svakih 5 trgovačkih dana rađa
   se novi život s $100 i prati se do smrti (10 % ispod vrha) ili do danas; usporedi
   `end: median` i `per 20 trading days`. Upiši obje brojke (stara i nova) u dnevnik.
+  Od 12. 12. promjena mora biti bolja i na cijeloj godini, kao jedan račun s
+  oživljavanjem: `python3 -m bot.lives --days 365 --chain --params /tmp/novi.json`
+  (~30 min; najviše dva takva testa odjednom, inače ponestane memorije). 90 dana je
+  premalo: taktika koja tamo pobijedi može na godini gubiti.
   Iznimka je samo hitna zaštita (prodaja u gotovinu).
 
 ## Strategija: proboj raspona otvaranja (vlasnik, od 7. 12.; postavke od 10. 12.)
@@ -139,6 +143,15 @@ stop 12 % **$138** (najbolje $156, najgore $91, oko +25 % na 20 trgovačkih dana
 stop 1,8 % $94; samo držanje QQQ-a $90. Pazi: životi se preklapaju i dobitak dolazi uglavnom
 od kraja rujna do sredine studenog; životi rođeni 23. 11., 1. 12. i 8. 12. umrli su za 3–8
 dana na ~$91–93. Bočno tržište je slabost ove strategije.
+
+Godina (prosinac 2025 – prosinac 2026, test 12. 12.):
+- Jedan račun s oživljavanjem sutradan: $100 → **$168** (+68 %; QQQ +3 %), 12 smrti, najveći pad
+  ~30 %. Prva polovica +9 %, druga +54 %.
+- Zarađuje kad tržište snažno pada ili ima jasne trend-dane. Gubi kad QQQ mirno raste
+  (travanj–lipanj 2026).
+- Isti test za druge postavke: izlaz na suprotnoj strani raspona −4 %, izlaz na sredini +7 %,
+  SPY umjesto QQQ −4 %.
+- Životi od po $100 (start svakih 10 dana): tipično $101, bolji od QQQ-a u 13 od 26.
 
 Pazi:
 - Unutar dana vrijednost zna pasti i 5–10 %; to je očekivano. Ne prodaji zbog toga ručno.
