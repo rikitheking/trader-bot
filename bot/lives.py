@@ -2,6 +2,7 @@
 
   python3 -m bot.lives --days 90
   python3 -m bot.lives --days 90 --params /tmp/try.json --each
+  python3 -m bot.lives --days 365 --chain --each   # one account with revival, as a real account would run
 
 bot.backtest --per-day asks "does the strategy pass one day?". A life is more: the
 target doubles every day ($101, $102, $104, $108 ...) and the death line climbs
@@ -39,6 +40,9 @@ def main(argv=None):
     ap.add_argument("--trail", type=float, help="no milestones: death this %% under the peak (default: the rules' "
                                                 "trailing_death_pct, if any)")
     ap.add_argument("--start-every", type=int, default=1, help="a new life every N trading days")
+    ap.add_argument("--chain", action="store_true",
+                    help="one account, as with revival (owner, 12 Dec): when a life dies the next one starts the "
+                         "next trading day with the money left (sold at the bid), death trailing its own peak")
     args = ap.parse_args(argv)
 
     rules = guard.RULES
@@ -73,6 +77,7 @@ def main(argv=None):
     need = guard.milestone_required
     last, last_t, hist, ticks = {}, {}, {}, {}
     lives, trading_days = [], []
+    curve = []  # --chain: (date, account equity) at each close and at each birth
 
     def quote(s):
         return last[s] * (1 - half), last[s] * (1 + half)
@@ -88,7 +93,10 @@ def main(argv=None):
                 "positions": positions, "floor": L["floor"]}
 
     def die(L, when, why):
-        L.update(alive=False, died=when.isoformat()[:16], why=why, end=view(L)["equity"])
+        end = view(L)["equity"]
+        if args.chain:  # the executor sells everything at death: the next life gets this
+            end = L["cash"] + sum(p["qty"] * quote(s)[0] * (1 - fee) for s, p in L["pos"].items())
+        L.update(alive=False, died=when.isoformat()[:16], why=why, end=end)
 
     def deadline(L, date, eq, when):
         """The guard's check at a trading day's 20:59 UTC deadline."""
@@ -167,10 +175,18 @@ def main(argv=None):
                 continue
             if not trading_days or trading_days[-1] != date:
                 trading_days.append(date)
-            if (len(trading_days) - 1) % args.start_every == 0 and (not lives or lives[-1]["born"] != date):
-                lives.append({"born": date, "alive": True, "cash": start, "pos": {}, "memory": {}, "passed": 0,
-                              "floor": rules["death_equity"], "postponed": 0, "elapsed": 0, "active": {},
-                              "days": [], "checked": set(), "trades": 0, "peak": start})
+            if args.chain:
+                born = not lives or (not lives[-1]["alive"] and lives[-1]["died"][:10] < date)
+                money = (lives[-1]["end"] if lives else start) if born else start
+            else:
+                born = (len(trading_days) - 1) % args.start_every == 0 and (not lives or lives[-1]["born"] != date)
+                money = start
+            if born:
+                lives.append({"born": date, "alive": True, "cash": money, "pos": {}, "memory": {}, "passed": 0,
+                              "floor": round(rules["death_equity"] * money / start, 2), "postponed": 0, "elapsed": 0,
+                              "active": {}, "days": [], "checked": set(), "trades": 0, "peak": money, "start": money})
+                if args.chain:
+                    curve.append((date, money))
             for L in lives:
                 if not L["alive"]:
                     continue
@@ -180,6 +196,8 @@ def main(argv=None):
                 v = view(L)
                 eq = v["equity"]
                 L["peak"] = max(L["peak"], eq)
+                if args.chain and k == 3 and mtc is not None and mtc <= 1.0:
+                    curve.append((date, eq))
                 if trail:  # the guard: the death line trails the peak, never under death_equity
                     L["floor"] = v["floor"] = max(L["floor"], round(L["peak"] * (1 - trail / 100.0), 2))
                 while not trail and eq >= need(L["passed"] + 1):  # the ratchet
@@ -219,12 +237,30 @@ def main(argv=None):
     counts = [L["passed"] for L in lives]
     print("Lives %s | %s | %d lives from %s to %s (one every %d trading days) | %s" % (
         guard.HOME or "trend", args.params or "strategy/params.json", len(lives), lives[0]["born"], lives[-1]["born"],
-        args.start_every, "death %.0f%% under the peak" % trail if trail else "milestones"))
-    if args.each:
+        args.start_every, "death %.0f%% under the peak" % trail if trail else "milestones")
+          if not args.chain else "Lives %s | %s | one account from %s, revived the next trading day after each death | "
+          "death %.0f%% under each life's peak" % (guard.HOME or "trend", args.params or "strategy/params.json",
+                                                   lives[0]["born"], trail or 0))
+    if args.each and not args.chain:
         for L in lives:
             print("  %s %d%s milestones | %d days | %d trades | peak $%.2f end $%.2f | %s" % (
                 L["born"], L["passed"], "" if not L["alive"] else "+", len(L["days"]), L["trades"],
                 L["peak"], L["end"], L.get("why", "alive at the end of the bars")))
+    if args.chain:
+        if not trail:
+            print("--chain needs a trailing death (rules trailing_death_pct or --trail).")
+            return 2
+        end = lives[-1]["end"]
+        top, dd = start, 0.0
+        for _d, e in curve:
+            top = max(top, e)
+            dd = max(dd, 1 - e / top)
+        print("chain: $%.2f -> $%.2f (%+.1f%%) over %d trading days | %d lives, %d deaths | max drawdown %.1f%%" % (
+            start, end, (end / start - 1) * 100, len(trading_days), len(lives), len(done), dd * 100))
+        if args.each:
+            for L in lives:
+                print("  life from %s: $%.2f -> $%.2f in %d days" % (L["born"], L["start"], L["end"], len(L["days"])))
+        return 0
     if trail:
         ends = [L["end"] for L in lives]
         per20 = [(L["end"] / start) ** (20.0 / max(1, len(L["days"]))) * 100 - 100 for L in lives if len(L["days"]) >= 10]
