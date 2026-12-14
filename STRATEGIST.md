@@ -127,7 +127,11 @@ svaki ulaz i izlaz plaćao je spread i naknade. Zato od 8. 12.:
   oživljavanjem: `python3 -m bot.lives --days 365 --chain --params /tmp/novi.json`
   (~30 min; najviše dva takva testa odjednom, inače ponestane memorije). 90 dana je
   premalo: taktika koja tamo pobijedi može na godini gubiti.
-  Iznimka je samo hitna zaštita (prodaja u gotovinu).
+  Iznimka je samo hitna zaštita (prodaja u gotovinu, npr. privremeno uži `stop_loss_pct`).
+  Hitna promjena vrijedi samo do zatvaranja. Na kraju dana (nakon 20:59 UTC) vrati
+  dokazane postavke i to zapiši u dnevnik. Povratak na dokazano ne treba novi test
+  (pokretač, 14. 12.: stop 4 % ostao je nakon hitne zaštite, a na testu daje $98 naspram
+  $138 za 12 %).
 
 ## Strategija: proboj raspona otvaranja (vlasnik, od 7. 12.; postavke od 10. 12.)
 
