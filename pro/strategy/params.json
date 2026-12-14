@@ -11,21 +11,7 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [
-    {
-      "id": "2026-12-14-qqq-hod-brk",
-      "symbol": "QQQ",
-      "entry": {
-        "above": 650.6
-      },
-      "stop": 646.8,
-      "target": 658.2,
-      "trail_after_r": 1.0,
-      "valid_until": "2026-12-14T18:45:00Z",
-      "overnight": false,
-      "why": "proboj dnevnog vrha uz TREND (ER 0,39), SuperTrend UP, cijena iznad rastu\u0107eg VWAP-a (647,5); stop ispod VWAP-a/zadnjeg dna; cilj 2R"
-    }
-  ],
+  "plans": [],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
