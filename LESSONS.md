@@ -90,3 +90,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 ## 11. 12. 2026 (Trend bot)
 - **ORB je 11. 12. ušao u SQQQ i QQQ je cijeli dan rastao (+1,7 %):** −3,8 % u prvom danu 4. života. Slabost je lažni proboj na dolje; svaki filtar treba proći test cijelih života prije uvođenja.
+
+## 14. 12. 2026 (Trend bot)
+- **Stop 12 % na ORB-u je beskoristan uz fraction 0,98:** smrt (−~4 % pozicije TQQQ) nastupa prije stopa. 14. 12. stop je u hitnoj zaštiti stegnut na 4 %; treba test cijelih života za stop 4–5 % kao trajnu postavku.
