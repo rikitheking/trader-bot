@@ -11,7 +11,21 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [],
+  "plans": [
+    {
+      "id": "2026-12-15-orcl-hod-brk",
+      "symbol": "ORCL",
+      "entry": {
+        "above": 109.7
+      },
+      "stop": 106.5,
+      "target": 116.1,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-15T18:30:00Z",
+      "overnight": false,
+      "why": "gap +5 % na zaradu (prihod +38 %), proboj vrha raspona otvaranja 109,5; iznad VWAP-a 107,4; stop ispod povla\u010denja, cilj 2R"
+    }
+  ],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
