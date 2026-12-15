@@ -1,5 +1,10 @@
 {
-  "plans": {},
+  "plans": {
+    "2026-12-15-orcl-hod-brk": {
+      "state": "waiting",
+      "symbol": "ORCL"
+    }
+  },
   "results": [
     {
       "id": "2026-12-09-chwy-vwap-pb",
