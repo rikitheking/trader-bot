@@ -1,8 +1,20 @@
 {
   "plans": {
     "2026-12-15-orcl-hod-brk": {
-      "state": "waiting",
-      "symbol": "ORCL"
+      "state": "done",
+      "symbol": "ORCL",
+      "stop": 106.5,
+      "target": 116.1,
+      "trail_after_r": 1.0,
+      "overnight": false,
+      "at": "2026-12-15T16:54:28+00:00",
+      "entry": 109.744,
+      "r": 3.2439999999999998,
+      "best": 110.22,
+      "opened": "2026-12-15T16:54:34+00:00",
+      "last": 109.265,
+      "result_r": -0.2,
+      "closed": "2026-12-15T20:55:08+00:00"
     }
   },
   "results": [
@@ -19,6 +31,13 @@
       "r": 0.88,
       "pct": 1.98,
       "closed": "2026-12-10T20:55:07+00:00"
+    },
+    {
+      "id": "2026-12-15-orcl-hod-brk",
+      "symbol": "ORCL",
+      "r": -0.2,
+      "pct": -0.59,
+      "closed": "2026-12-15T20:55:08+00:00"
     }
   ]
 }
