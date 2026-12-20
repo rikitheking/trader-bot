@@ -48,6 +48,10 @@ upisuje sam u postavke okruženja, nikad u chat.
 
 ## Stanje
 
+- 20. 12.: Trend ima tek 2 dana trgovanja s istim postavkama (14. i 15. 12.). Od 16. do 18. 12. nije trgovao zbog
+  limita korištenja. Uvjet 3 (10 dana bez tehničkih grešaka) nije ispunjen: 15. i 16. 12. sesije su stale.
+  Profi $102.45, bolji od QQQ-a ($97.14), ali ima tek 6 dana trgovanja. Kripto još nije trgovao.
+  Nitko još nije blizu.
 - 12. 12.: Trend tijesno prolazi uvjet 5 (vidi gore). Brojanje 20 dana kreće 14. 12. ako se
   postavke ne mijenjaju.
 - 11. 12.: počelo brojanje. Trend (4. život, od 11. 12.) $96.20. Profi $100.90.
