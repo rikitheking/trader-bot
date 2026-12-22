@@ -1,5 +1,5 @@
 {
- "_note": "Profi bot: strateg prije otvaranja pi\u0161e planove (skener + vijesti + graf), izvr\u0161itelj ih vodi. Vidi pro/STRATEGIST.md.",
+ "_note": "Profi bot: strateg prije otvaranja piše planove (skener + vijesti + graf), izvršitelj ih vodi. Vidi pro/STRATEGIST.md.",
  "mode": "plan",
  "risk_pct": 1.0,
  "max_positions": 3,
@@ -13,17 +13,17 @@
  "crypto": [],
  "plans": [
   {
-   "id": "2026-12-16-alks-hod-brk",
-   "symbol": "ALKS",
+   "id": "2026-12-22-sqqq-bear-pb",
+   "symbol": "SQQQ",
    "entry": {
-    "above": 66.3
+    "below": 41.3
    },
-   "stop": 64.6,
-   "target": 69.7,
+   "stop": 40.9,
+   "target": 42.1,
    "trail_after_r": 1.0,
-   "valid_until": "2026-12-16T19:30:00Z",
+   "valid_until": "2026-12-22T19:30:00Z",
    "overnight": false,
-   "why": "gap +23 % na pozitivan phase 2 (vijest), rvol 2.6, TREND ADX 57, iznad VWAP-a; proboj vrha dana, stop ispod konsolidacije/SuperTrenda, cilj 2R"
+   "why": "medvjedja ideja: QQQ -2 % (izvozna ogranicenja za cipove), ispod 30-min raspona i VWAP-a; povratak SQQQ na probijeni vrh raspona 41,28, stop ispod VWAP-a i dna povlacenja, cilj 2R"
   }
  ],
  "smart_orders": {
