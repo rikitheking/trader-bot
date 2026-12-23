@@ -93,3 +93,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 ## 14. 12. 2026 (Trend bot)
 - **Stop 12 % na ORB-u je beskoristan uz fraction 0,98:** smrt (−~4 % pozicije TQQQ) nastupa prije stopa. 14. 12. stop je u hitnoj zaštiti stegnut na 4 %; treba test cijelih života za stop 4–5 % kao trajnu postavku.
+
+## 23. 12. 2026 (Profi bot)
+- **Proboj dionice koja je već daleko pobjegla (USAR +17 % u 20 min) je slab:** −1,03R. Kod velikog pomaka čekaj povlačenje na VWAP umjesto proboja. Jedan slučaj, još nije pravilo.

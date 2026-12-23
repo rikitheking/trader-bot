@@ -11,34 +11,7 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [
-    {
-      "id": "2026-12-23-usar-orb",
-      "symbol": "USAR",
-      "entry": {
-        "above": 6.58
-      },
-      "stop": 6.27,
-      "target": 7.22,
-      "trail_after_r": 1.0,
-      "valid_until": "2026-12-23T17:00:00Z",
-      "overnight": false,
-      "why": "proboj raspona otvaranja; vijest: moguća kineska ograničenja rijetkih zemalja, gap +9 %, rvol >1 već nakon 18 min, iznad VWAP-a"
-    },
-    {
-      "id": "2026-12-23-tqqq-orb",
-      "symbol": "TQQQ",
-      "entry": {
-        "above": 52.8
-      },
-      "stop": 52.95,
-      "target": 54.65,
-      "trail_after_r": 1.0,
-      "valid_until": "2026-12-23T17:00:00Z",
-      "overnight": false,
-      "why": "proboj 15-min raspona na QQQ (lider) iznad VWAP-a i jučerašnjeg vrha; stop ispod VWAP-a/sredine raspona"
-    }
-  ],
+  "plans": [],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
