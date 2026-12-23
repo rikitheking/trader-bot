@@ -1,20 +1,47 @@
 {
- "_note": "Profi bot: strateg prije otvaranja piše planove (skener + vijesti + graf), izvršitelj ih vodi. Vidi pro/STRATEGIST.md.",
- "mode": "plan",
- "risk_pct": 1.0,
- "max_positions": 3,
- "max_position_pct": 60,
- "max_chase_pct": 0.4,
- "flat_before_close_min": 5,
- "stocks": [
-  "SPY",
-  "QQQ"
- ],
- "crypto": [],
- "plans": [],
- "smart_orders": {
-  "buy": "mid",
-  "max_tries": 2
- },
- "limit_ttl_s": 20
+  "_note": "Profi bot: strateg prije otvaranja piše planove (skener + vijesti + graf), izvršitelj ih vodi. Vidi pro/STRATEGIST.md.",
+  "mode": "plan",
+  "risk_pct": 1.0,
+  "max_positions": 3,
+  "max_position_pct": 60,
+  "max_chase_pct": 0.4,
+  "flat_before_close_min": 5,
+  "stocks": [
+    "SPY",
+    "QQQ"
+  ],
+  "crypto": [],
+  "plans": [
+    {
+      "id": "2026-12-23-usar-orb",
+      "symbol": "USAR",
+      "entry": {
+        "above": 6.58
+      },
+      "stop": 6.27,
+      "target": 7.22,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-23T17:00:00Z",
+      "overnight": false,
+      "why": "proboj raspona otvaranja; vijest: moguća kineska ograničenja rijetkih zemalja, gap +9 %, rvol >1 već nakon 18 min, iznad VWAP-a"
+    },
+    {
+      "id": "2026-12-23-tqqq-orb",
+      "symbol": "TQQQ",
+      "entry": {
+        "above": 52.8
+      },
+      "stop": 51.9,
+      "target": 54.65,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-23T17:00:00Z",
+      "overnight": false,
+      "why": "proboj 15-min raspona na QQQ (lider) iznad VWAP-a i jučerašnjeg vrha; stop ispod VWAP-a/sredine raspona"
+    }
+  ],
+  "smart_orders": {
+    "buy": "mid",
+    "max_tries": 2
+  },
+  "limit_ttl_s": 20
 }
