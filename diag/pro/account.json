@@ -1,0 +1,16 @@
+{
+ "account_blocked": false,
+ "buying_power": "199931.88",
+ "cash": "99965.94",
+ "created_at": "2026-12-02T15:31:10.204727Z",
+ "crypto_status": "ACTIVE",
+ "currency": "USD",
+ "daytrade_count": null,
+ "equity": "99965.94",
+ "last_equity": "99965.99",
+ "multiplier": "2",
+ "pattern_day_trader": null,
+ "shorting_enabled": true,
+ "status": "ACTIVE",
+ "trading_blocked": false
+}
