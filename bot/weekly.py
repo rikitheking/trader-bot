@@ -59,7 +59,10 @@ def price_at(series, when):
 
 def bench(symbol, start, end, cache):
     """Percent change of `symbol` between two instants, from 1-minute bars."""
-    if symbol not in cache:
+    have = cache.get(symbol)
+    # the cache is shared by every bot's week and life: refetch when this start is older
+    # than the cached series (a life that began before the week got the week's first bar)
+    if not have or guard.parse(have[0]["t"]) > start:
         frm = guard.iso(start - dt.timedelta(days=4))
         if alpaca.is_crypto(symbol):
             cache[symbol] = alpaca.bars([symbol], frm, timeframe="1Min").get(symbol, [])

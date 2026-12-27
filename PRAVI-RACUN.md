@@ -48,6 +48,12 @@ upisuje sam u postavke okruženja, nikad u chat.
 
 ## Stanje
 
+- 27. 12.: Nitko nije blizu. Trend: postavke iste od 14. 12. (9 dana burze), ali je trgovao samo
+  3 dana (14., 15. i 23. 12.). Od 14. 12.: $96.20 → $101.17 (+5,2 %), a QQQ +5,7 %, pa uvjet 2 nije
+  ispunjen. Uvjet 3 nije ispunjen: 16.–18., 21., 22. i 24. 12. izvršitelj nije radio (limiti i kašnjenje
+  zadataka). Profi $100.11, lošiji od QQQ-a ($103.63). Kripto $97.62, bez trejda od 10. 12.
+  Ispravak: zapis od 20. 12. ("Profi bolji od QQQ-a, $97.14") bio je kriv zbog greške u `bot.weekly`
+  (popravljeno 27. 12.). Točno je QQQ $103.68, pa je Profi tada bio lošiji od QQQ-a.
 - 20. 12.: Trend ima tek 2 dana trgovanja s istim postavkama (14. i 15. 12.). Od 16. do 18. 12. nije trgovao zbog
   limita korištenja. Uvjet 3 (10 dana bez tehničkih grešaka) nije ispunjen: 15. i 16. 12. sesije su stale.
   Profi $102.45, bolji od QQQ-a ($97.14), ali ima tek 6 dana trgovanja. Kripto još nije trgovao.
