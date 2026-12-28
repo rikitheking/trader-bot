@@ -4,13 +4,13 @@
   "milestones_passed": 0,
   "history": [],
   "life": 4,
-  "peak": 101.17,
-  "floor": 91.05,
+  "peak": 101.7406,
+  "floor": 91.57,
   "last_check": {
-    "at": "2026-12-23T21:02:18+00:00",
-    "equity": 101.17
+    "at": "2026-12-28T21:05:53+00:00",
+    "equity": 99.06
   },
   "active_by_period": {
-    "1": 70530.4
+    "1": 93816.4
   }
 }
