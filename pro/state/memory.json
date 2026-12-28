@@ -3,6 +3,20 @@
     "2026-12-28-soxs-orb": {
       "state": "waiting",
       "symbol": "SOXS"
+    },
+    "2026-12-28-usar-vwap": {
+      "state": "open",
+      "symbol": "USAR",
+      "stop": 6.44,
+      "target": 7.02,
+      "trail_after_r": 1.0,
+      "overnight": false,
+      "at": "2026-12-28T16:37:05+00:00",
+      "entry": 6.59,
+      "r": 0.14999999999999947,
+      "best": 6.645,
+      "opened": "2026-12-28T16:37:10+00:00",
+      "last": 6.595
     }
   },
   "results": [
