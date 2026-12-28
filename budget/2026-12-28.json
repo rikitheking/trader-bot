@@ -4,6 +4,11 @@
       "bot": "Kripto bot",
       "cost": 0.29,
       "at": "2026-12-28T14:29:31+00:00"
+    },
+    "session_01RjwX6GQu7XmaeS6TqTJMTq": {
+      "bot": "Profi bot",
+      "cost": 1.67,
+      "at": "2026-12-28T21:01:11+00:00"
     }
   },
   "notified": false
