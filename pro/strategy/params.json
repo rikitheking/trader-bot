@@ -24,6 +24,19 @@
       "valid_until": "2026-12-28T17:00:00Z",
       "overnight": false,
       "why": "medvjeđe poluvodiči (čipovi/Kina, OpenAI): proboj vrha 15-min raspona 39,28 (iznad VWAP-a); stop ispod VWAP-a, cilj ~2,2R"
+    },
+    {
+      "id": "2026-12-28-usar-vwap",
+      "symbol": "USAR",
+      "entry": {
+        "below": 6.59
+      },
+      "stop": 6.44,
+      "target": 7.02,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-28T18:30:00Z",
+      "overnight": false,
+      "why": "vijest (zakon o čipovima, rijetke zemlje), gap drži iznad jučerašnjeg vrha 6,18; povlačenje na rastući VWAP (6,54), stop ispod dna konsolidacije, cilj vrh dana ~2,9R"
     }
   ],
   "smart_orders": {
