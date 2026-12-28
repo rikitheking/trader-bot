@@ -96,3 +96,6 @@ lekcije. Ovo je jedina datoteka izvan svoje mape koju smiješ mijenjati.
 
 ## 23. 12. 2026 (Profi bot)
 - **Proboj dionice koja je već daleko pobjegla (USAR +17 % u 20 min) je slab:** −1,03R. Kod velikog pomaka čekaj povlačenje na VWAP umjesto proboja. Jedan slučaj, još nije pravilo.
+
+## 28. 12. 2026 (Profi bot)
+- **Gap s viješću: čekaj povlačenje na VWAP.** USAR: jutarnji proboj propao (7,07 → 6,20), a ulaz na povlačenju (6,59, stop 6,44) dao je +1,63R. Jedan slučaj, u skladu s poukom od 23. 12.

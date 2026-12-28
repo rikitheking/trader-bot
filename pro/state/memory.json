@@ -1,9 +1,5 @@
 {
   "plans": {
-    "2026-12-28-soxs-orb": {
-      "state": "waiting",
-      "symbol": "SOXS"
-    },
     "2026-12-28-usar-vwap": {
       "state": "done",
       "symbol": "USAR",
@@ -19,6 +15,10 @@
       "last": 6.835,
       "result_r": 1.63,
       "closed": "2026-12-28T17:36:26+00:00"
+    },
+    "2026-12-28-usar-vwap2": {
+      "state": "waiting",
+      "symbol": "USAR"
     }
   },
   "results": [
