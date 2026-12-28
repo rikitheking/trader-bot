@@ -11,7 +11,21 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [],
+  "plans": [
+    {
+      "id": "2026-12-28-soxs-orb",
+      "symbol": "SOXS",
+      "entry": {
+        "above": 39.32
+      },
+      "stop": 38.75,
+      "target": 40.6,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-28T17:00:00Z",
+      "overnight": false,
+      "why": "medvjeđe poluvodiči (čipovi/Kina, OpenAI): proboj vrha 15-min raspona 39,28 (iznad VWAP-a); stop ispod VWAP-a, cilj ~2,2R"
+    }
+  ],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2

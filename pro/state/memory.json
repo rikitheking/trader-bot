@@ -1,38 +1,5 @@
 {
-  "plans": {
-    "2026-12-23-usar-orb": {
-      "state": "done",
-      "symbol": "USAR",
-      "stop": 6.27,
-      "target": 7.22,
-      "trail_after_r": 1.0,
-      "overnight": false,
-      "at": "2026-12-23T14:54:53+00:00",
-      "entry": 6.59,
-      "r": 0.3200000000000003,
-      "best": 6.69,
-      "opened": "2026-12-23T14:54:58+00:00",
-      "last": 6.26,
-      "result_r": -1.03,
-      "closed": "2026-12-23T15:16:56+00:00"
-    },
-    "2026-12-23-tqqq-orb": {
-      "state": "done",
-      "symbol": "TQQQ",
-      "stop": 52.95,
-      "target": 54.65,
-      "trail_after_r": 1.0,
-      "overnight": false,
-      "at": "2026-12-23T15:01:25+00:00",
-      "entry": 52.81,
-      "r": 0.9100000000000037,
-      "best": 53.69,
-      "opened": "2026-12-23T15:01:30+00:00",
-      "last": 53.71,
-      "result_r": 0.99,
-      "closed": "2026-12-23T20:55:19+00:00"
-    }
-  },
+  "plans": {},
   "results": [
     {
       "id": "2026-12-09-chwy-vwap-pb",
