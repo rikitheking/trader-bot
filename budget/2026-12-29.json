@@ -9,6 +9,11 @@
       "bot": "Profi bot",
       "cost": 1.21,
       "at": "2026-12-29T21:00:51+00:00"
+    },
+    "session_01RjwX6HrV28mK4rp4Fzj9uV": {
+      "bot": "Trend bot",
+      "cost": 1.3,
+      "at": "2026-12-29T21:09:50+00:00"
     }
   },
   "notified": false
