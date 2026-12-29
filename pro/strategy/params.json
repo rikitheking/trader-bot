@@ -11,7 +11,34 @@
     "QQQ"
   ],
   "crypto": [],
-  "plans": [],
+  "plans": [
+    {
+      "id": "2026-12-29-usar-vwap",
+      "symbol": "USAR",
+      "entry": {
+        "below": 7.45
+      },
+      "stop": 7.22,
+      "target": 7.95,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-29T17:00:00Z",
+      "overnight": false,
+      "why": "povlačenje na VWAP: gap +9 %, visok rvol, iznad jučerašnjeg vrha 7,15"
+    },
+    {
+      "id": "2026-12-29-soxs-orb",
+      "symbol": "SOXS",
+      "entry": {
+        "above": 37.45
+      },
+      "stop": 36.78,
+      "target": 38.95,
+      "trail_after_r": 1.0,
+      "valid_until": "2026-12-29T17:00:00Z",
+      "overnight": false,
+      "why": "medvjeđi proboj 15-min raspona: poluvodiči slabi (SOXL -4 %, NAND vijest), iznad VWAP-a"
+    }
+  ],
   "smart_orders": {
     "buy": "mid",
     "max_tries": 2
