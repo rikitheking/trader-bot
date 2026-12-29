@@ -133,15 +133,21 @@
       "postponed": true,
       "at": "2026-12-28T14:09:57+00:00",
       "active_hours": 0.32
+    },
+    {
+      "milestone": 1,
+      "postponed": true,
+      "at": "2026-12-29T14:09:35+00:00",
+      "active_hours": 0.32
     }
   ],
   "life": 3,
   "last_check": {
-    "at": "2026-12-28T14:29:05+00:00",
+    "at": "2026-12-29T14:28:43+00:00",
     "equity": 97.62
   },
   "active_by_period": {
-    "1": 1140.6
+    "1": 1140.2
   },
-  "postponed": 21
+  "postponed": 22
 }
