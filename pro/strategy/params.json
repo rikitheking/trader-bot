@@ -13,30 +13,17 @@
   "crypto": [],
   "plans": [
     {
-      "id": "2026-12-29-usar-vwap",
-      "symbol": "USAR",
+      "id": "2026-12-29-ionq-vwap",
+      "symbol": "IONQ",
       "entry": {
-        "below": 7.45
+        "below": 33.5
       },
-      "stop": 7.22,
-      "target": 7.95,
+      "stop": 33.1,
+      "target": 34.45,
       "trail_after_r": 1.0,
-      "valid_until": "2026-12-29T17:00:00Z",
+      "valid_until": "2026-12-29T18:00:00Z",
       "overnight": false,
-      "why": "povlačenje na VWAP: gap +9 %, visok rvol, iznad jučerašnjeg vrha 7,15"
-    },
-    {
-      "id": "2026-12-29-soxs-orb",
-      "symbol": "SOXS",
-      "entry": {
-        "above": 37.45
-      },
-      "stop": 36.78,
-      "target": 38.95,
-      "trail_after_r": 1.0,
-      "valid_until": "2026-12-29T17:00:00Z",
-      "overnight": false,
-      "why": "medvjeđi proboj 15-min raspona: poluvodiči slabi (SOXL -4 %, NAND vijest), iznad VWAP-a"
+      "why": "povlačenje na rastući VWAP: gap +13 % (ulazak u S&P MidCap 400), cilj vrh dana"
     }
   ],
   "smart_orders": {

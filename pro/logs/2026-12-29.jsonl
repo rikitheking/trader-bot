@@ -33,3 +33,57 @@
 {"type":"tick","equity":101.8,"cash":101.8,"stocks_open":true,"positions":{},"t":"2026-12-29T14:43:45+00:00"}
 {"type":"tick","equity":101.8,"cash":101.8,"stocks_open":true,"positions":{},"t":"2026-12-29T14:44:45+00:00"}
 {"type":"tick","equity":101.8,"cash":101.8,"stocks_open":true,"positions":{},"t":"2026-12-29T14:45:49+00:00"}
+{"type":"tick","equity":101.8,"cash":101.8,"stocks_open":true,"positions":{},"t":"2026-12-29T14:47:21+00:00"}
+{"symbol":"SOXS","side":"buy","notional":54.5,"type":"order","limit_price":37.45,"reason":"plan 2026-12-29-soxs-orb: above 37.48, stop 36.78, target 38.95, risk $1.02 (medvje\u0111i proboj 15-min raspona: poluvodi\u010di slabi (SOXL -4 %, NAND vijest), iznad) [limit mid]","bid":37.44,"ask":37.46,"id":"7d0ff233-dc2f-4a8a-956c-df71c0b156ef","equity":101.8,"t":"2026-12-29T14:47:26+00:00"}
+{"symbol":"USAR","side":"buy","notional":34.31,"type":"order","limit_price":7.4399999999999995,"reason":"plan 2026-12-29-usar-vwap: dip to 7.44, stop 7.22, target 7.95, risk $1.01 (povla\u010denje na VWAP: gap +9 %, visok rvol, iznad ju\u010dera\u0161njeg vrha 7,15) [limit mid]","bid":7.43,"ask":7.45,"id":"e89dbc87-6a13-4687-9bf8-706473e74b26","equity":101.4653,"t":"2026-12-29T14:48:06+00:00"}
+{"type":"tick","equity":101.4968,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.1507,"USAR":34.3561},"t":"2026-12-29T14:48:26+00:00"}
+{"type":"tick","equity":101.6934,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.2089,"USAR":34.4945},"t":"2026-12-29T14:49:31+00:00"}
+{"type":"tick","equity":102.1205,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.2672,"USAR":34.8634},"t":"2026-12-29T14:50:32+00:00"}
+{"type":"tick","equity":102.4409,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.3108,"USAR":35.1401},"t":"2026-12-29T14:51:36+00:00"}
+{"type":"tick","equity":102.5077,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.2162,"USAR":35.3015},"t":"2026-12-29T14:52:41+00:00"}
+{"type":"tick","equity":102.8584,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.2672,"USAR":35.6012},"t":"2026-12-29T14:53:46+00:00"}
+{"type":"tick","equity":103.2394,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.3254,"USAR":35.924},"t":"2026-12-29T14:54:46+00:00"}
+{"type":"tick","equity":102.7675,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.1071,"USAR":35.6704},"t":"2026-12-29T14:55:51+00:00"}
+{"type":"protect","symbol":"SOXS","stop":36.78,"pct":18.056,"t":"2026-12-29T14:56:51+00:00"}
+{"type":"protect","symbol":"USAR","stop":7.585,"pct":18.056,"t":"2026-12-29T14:56:51+00:00"}
+{"type":"tick","equity":102.9775,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.0634,"USAR":35.924},"t":"2026-12-29T14:57:04+00:00"}
+{"type":"tick","equity":102.3636,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.7724,"USAR":35.6012},"t":"2026-12-29T14:58:09+00:00"}
+{"type":"tick","equity":102.7762,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.816,"USAR":35.9702},"t":"2026-12-29T14:59:14+00:00"}
+{"type":"tick","equity":102.7372,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.9615,"USAR":35.7857},"t":"2026-12-29T15:00:19+00:00"}
+{"type":"tick","equity":102.5163,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.0634,"USAR":35.4629},"t":"2026-12-29T15:01:24+00:00"}
+{"type":"tick","equity":102.4023,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.9033,"USAR":35.509},"t":"2026-12-29T15:02:29+00:00"}
+{"type":"tick","equity":102.6099,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.9033,"USAR":35.7165},"t":"2026-12-29T15:03:34+00:00"}
+{"type":"tick","equity":102.5456,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.816,"USAR":35.7396},"t":"2026-12-29T15:04:39+00:00"}
+{"type":"tick","equity":102.9727,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.8742,"USAR":36.1085},"t":"2026-12-29T15:05:44+00:00"}
+{"type":"protect","symbol":"SOXS","stop":36.78,"pct":18.046,"t":"2026-12-29T15:06:34+00:00"}
+{"type":"protect","symbol":"USAR","stop":7.63,"pct":18.046,"t":"2026-12-29T15:06:34+00:00"}
+{"type":"tick","equity":102.9266,"cash":12.99,"stocks_open":true,"positions":{"SOXS":53.8742,"USAR":36.0624},"t":"2026-12-29T15:06:47+00:00"}
+{"type":"tick","equity":103.1328,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.0343,"USAR":36.1085},"t":"2026-12-29T15:07:51+00:00"}
+{"type":"tick","equity":103.0708,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.1798,"USAR":35.901},"t":"2026-12-29T15:08:57+00:00"}
+{"type":"tick","equity":102.799,"cash":12.99,"stocks_open":true,"positions":{"SOXS":54.0925,"USAR":35.7165},"t":"2026-12-29T15:10:01+00:00"}
+{"symbol":"USAR","side":"sell","qty":"all","reason":"plan 2026-12-29-usar-vwap: stop 7.63 (+0.77R)","bid":7.61,"ask":7.62,"type":"order","id":"a6c9d127-2627-454d-828c-380855e1fecd","equity":102.1765,"t":"2026-12-29T15:10:47+00:00"}
+{"type":"tick","equity":102.2016,"cash":48.08,"stocks_open":true,"positions":{"SOXS":54.1216},"t":"2026-12-29T15:11:02+00:00"}
+{"type":"tick","equity":102.3326,"cash":48.08,"stocks_open":true,"positions":{"SOXS":54.2526},"t":"2026-12-29T15:12:02+00:00"}
+{"type":"tick","equity":102.2453,"cash":48.08,"stocks_open":true,"positions":{"SOXS":54.1653},"t":"2026-12-29T15:13:06+00:00"}
+{"type":"tick","equity":102.2235,"cash":48.08,"stocks_open":true,"positions":{"SOXS":54.1435},"t":"2026-12-29T15:14:06+00:00"}
+{"type":"tick","equity":102.2307,"cash":48.08,"stocks_open":true,"positions":{"SOXS":54.1507},"t":"2026-12-29T15:15:06+00:00"}
+{"type":"tick","equity":101.896,"cash":48.08,"stocks_open":true,"positions":{"SOXS":53.816},"t":"2026-12-29T15:16:06+00:00"}
+{"symbol":"SOXS","side":"sell","qty":"all","reason":"plan 2026-12-29-soxs-orb: stop 36.78 (-1.00R)","bid":36.79,"ask":36.81,"type":"order","id":"6ddf7596-13c5-4714-8ff1-6a3a96b8d472","equity":101.605,"t":"2026-12-29T15:16:12+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:16:17+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:17:22+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:18:27+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:19:32+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:20:37+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:21:42+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:22:47+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:23:52+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:24:57+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:25:47+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:26:52+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:27:58+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:29:02+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:30:08+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:31:12+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:32:18+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:33:22+00:00"}
+{"type":"tick","equity":101.63,"cash":101.63,"stocks_open":true,"positions":{},"t":"2026-12-29T15:34:28+00:00"}
